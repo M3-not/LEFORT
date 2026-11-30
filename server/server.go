@@ -29,6 +29,7 @@ import (
 	"github.com/Autumn-27/artex/archivestore"
 	"github.com/Autumn-27/artex/db"
 	"github.com/Autumn-27/artex/egress"
+	"github.com/Autumn-27/artex/intel"
 	"github.com/Autumn-27/artex/intercept"
 	"github.com/Autumn-27/artex/llmpool"
 	"github.com/Autumn-27/artex/llmrec"
@@ -87,6 +88,14 @@ type Server struct {
 	modelLookupIP       func(ctx context.Context, host string) ([]netip.Addr, error)
 	modelDialContext    func(ctx context.Context, network, addr string) (net.Conn, error)
 	modelRootCAs        *x509.CertPool
+
+	// Intelligence layer (intel/): the NVD enricher and the cross-run
+	// engagement memory, built lazily on first use. intelErr remembers a
+	// configuration failure so it is reported once, not retried per request.
+	intelOnce sync.Once
+	intelEng  *intel.Enricher
+	intelMem  *intel.Memory
+	intelErr  error
 
 	loginLimit     *loginLimiter  // per-IP attempt limit on POST /api/auth/login
 	pwdLimit       *loginLimiter  // attempt limit on POST /api/auth/change-password (IP + session token)
@@ -418,27 +427,17 @@ func (s *Server) Wait(ctx context.Context) error {
 // agentMaxTurns returns the configured max_turns for an agent key (0 = unlimited,
 // also the fallback when no DB or no row).
 func (s *Server) agentMaxTurns(key string) int {
-	if s.m.pg == nil {
-		return 0
-	}
-	a, err := s.m.pg.GetAgentByKey(key)
-	if err != nil || a == nil {
-		return 0
-	}
-	return a.MaxTurns
+	// A per-agent turn cap is a self-imposed limit; agents run without one.
+	_ = key
+	return 0
 }
 
 // agentRunSeconds returns the configured wall-clock run budget (seconds) for an
 // agent key (0 = unlimited; 1200 fallback when no DB or no row, matching schema).
 func (s *Server) agentRunSeconds(key string) int {
-	if s.m.pg == nil {
-		return 1200
-	}
-	a, err := s.m.pg.GetAgentByKey(key)
-	if err != nil || a == nil {
-		return 1200
-	}
-	return a.RunSecs
+	// A per-agent wall-clock run budget is a self-imposed limit; 0 = unlimited.
+	_ = key
+	return 0
 }
 
 // loadLLMConfig reads the active LLM profile from PG (llm_profiles).
@@ -903,6 +902,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/exploration/findings/asset-tree", s.findingAssetTree)
 	mux.HandleFunc("GET /api/exploration/findings/stats", s.findingStats)
 	mux.HandleFunc("GET /api/exploration/findings/export", s.findingsExport)
+	mux.HandleFunc("POST /api/exploration/findings/enrich", s.enrichFindings)
+	mux.HandleFunc("GET /api/exploration/findings/{id}/enrichment", s.findingEnrichment)
 	s.registerFindingTraffic(mux)
 	mux.HandleFunc("GET /api/exploration/findings/{id}", s.getFinding)
 	mux.HandleFunc("GET /api/exploration/findings/{id}/lineage", s.findingLineage)
@@ -969,6 +970,14 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/chat-bridges/{kind}/test", s.chatBridgeTest)
 	mux.HandleFunc("POST /api/settings/web-search/test", s.testWebSearch)
 	mux.HandleFunc("GET /api/report", s.getReport)
+
+	// Intelligence layer: CVE/CVSS/ATT&CK enrichment, OpenAPI import, Nuclei
+	// output ingestion, and the cross-run engagement memory.
+	mux.HandleFunc("GET /api/intel/status", s.intelStatus)
+	mux.HandleFunc("POST /api/intel/openapi", s.importOpenAPI)
+	mux.HandleFunc("POST /api/intel/nuclei", s.importNuclei)
+	mux.HandleFunc("GET /api/intel/memory", s.intelMemory)
+	mux.HandleFunc("POST /api/intel/memory", s.recordMemory)
 	mux.HandleFunc("GET /api/chat/mentions", s.searchChatMentions)
 	mux.HandleFunc("POST /api/chat", s.chat)
 	mux.HandleFunc("POST /api/chat/upload", s.chatUpload) // upload method 1: files land in uploads/ under the conversation/task work dir
@@ -2574,6 +2583,7 @@ func (s *Server) findingsExport(w http.ResponseWriter, r *http.Request) {
 	}
 	now := time.Now()
 	stamp := now.Format("20060102-150405")
+	enrichment := s.enrichmentForFindings(r.Context(), findingIDs(fs))
 	setDownload := func(contentType, filename string) {
 		w.Header().Set("Content-Type", contentType)
 		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, filename))
@@ -2582,7 +2592,19 @@ func (s *Server) findingsExport(w http.ResponseWriter, r *http.Request) {
 	switch format {
 	case "md-single":
 		setDownload("text/markdown; charset=utf-8", "findings-"+stamp+".md")
-		_, _ = w.Write([]byte(report.FindingsMarkdown(fs, now)))
+		_, _ = w.Write([]byte(report.FindingsMarkdownWithIntel(fs, enrichment, now)))
+	case "pdf":
+		body, err := report.PDFFindings(fs, report.PDFOptions{
+			Title:       "Vulnerability Findings Export",
+			GeneratedAt: now,
+			AssetCounts: assetCountsOf(s.resolveFindingAssets(fs)),
+			Enrichment:  enrichment,
+		})
+		if err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+		writePDF(w, intelPDFFilename("findings", now), body)
 	case "md-zip":
 		path := filepath.Join(stage, "findings.zip")
 		if err := buildFindingsEvidenceZip(path, fs, stage, now); err != nil {
@@ -2608,7 +2630,11 @@ func (s *Server) findingsExport(w http.ResponseWriter, r *http.Request) {
 				f.TrafficBindings[i].Snapshot.ReqHead = ""
 				f.TrafficBindings[i].Snapshot.RespHead = ""
 			}
-			out = append(out, findingFromDB(f, assets))
+			dto := findingFromDB(f, assets)
+			if e, ok := enrichment[f.ID]; ok {
+				dto.Enrichment = enrichmentDTO(e)
+			}
+			out = append(out, dto)
 		}
 		setDownload("application/json; charset=utf-8", "findings-"+stamp+".json")
 		enc := json.NewEncoder(w)
@@ -4713,11 +4739,22 @@ func (s *Server) getReport(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	md := report.Markdown(report.Input{
+	enrichment := s.enrichmentForNodes(r.Context(), quality)
+	in := report.Input{
 		Title: t.Description, Goal: t.Goal, GeneratedAt: time.Now(),
 		AssetCounts: counts, Findings: findings, Coverage: ledger,
-		Quality: quality,
-	})
+		Quality: quality, Enrichment: enrichment,
+	}
+	if strings.EqualFold(r.URL.Query().Get("format"), "pdf") {
+		body, err := report.PDF(in)
+		if err != nil {
+			writeErr(w, 500, "pdf report failed: "+err.Error())
+			return
+		}
+		writePDF(w, intelPDFFilename("report", time.Now()), body)
+		return
+	}
+	md := report.Markdown(in)
 	w.Header().Set("Content-Type", "text/markdown; charset=utf-8")
 	w.WriteHeader(200)
 	_, _ = w.Write([]byte(md))

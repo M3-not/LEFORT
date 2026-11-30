@@ -13,6 +13,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/Autumn-27/artex/db"
+	"github.com/Autumn-27/artex/intel"
 	"golang.org/x/text/unicode/norm"
 )
 
@@ -39,13 +40,30 @@ func findingTitle(f *db.DBFinding) string {
 // FindingsMarkdown combines a batch of findings into a summary report (summary + grouped by severity,
 // each entry with class/status/owning task/evidence/detailed report).
 func FindingsMarkdown(fs []*db.DBFinding, generatedAt time.Time) string {
+	return FindingsMarkdownWithIntel(fs, nil, generatedAt)
+}
+
+// FindingsMarkdownWithIntel is FindingsMarkdown plus the per-finding
+// intelligence block (CVSS/CVE/CWE/ATT&CK). A nil or empty map produces the
+// same document FindingsMarkdown always produced.
+func FindingsMarkdownWithIntel(fs []*db.DBFinding, enrichment map[int64]db.FindingEnrichment, generatedAt time.Time) string {
 	items := append([]*db.DBFinding(nil), fs...)
 	sortFindingsForExport(items)
 
 	var b strings.Builder
 	b.WriteString("# Vulnerability Findings Summary Report\n\n")
 	fmt.Fprintf(&b, "- **Generated at**: %s\n", generatedAt.Format("2006-01-02 15:04:05"))
-	fmt.Fprintf(&b, "- **Total findings**: %d\n\n", len(items))
+	fmt.Fprintf(&b, "- **Total findings**: %d\n", len(items))
+	if len(enrichment) > 0 {
+		enriched := 0
+		for _, f := range items {
+			if e, ok := enrichment[f.ID]; ok && e.State == intel.StateEnriched {
+				enriched++
+			}
+		}
+		fmt.Fprintf(&b, "- **Enriched from NVD**: %d of %d\n", enriched, len(items))
+	}
+	b.WriteString("\n")
 
 	// Summary: counts per severity.
 	counts := map[string]int{}
@@ -80,6 +98,7 @@ func FindingsMarkdown(fs []*db.DBFinding, generatedAt time.Time) string {
 		fmt.Fprintf(&b, "- **Found at**: %s\n", f.CreatedAt.Format("2006-01-02 15:04:05"))
 		q := qualityFromDBFinding(f)
 		b.WriteString(qualityBullets(q, false))
+		b.WriteString(enrichmentBullets(enrichment[f.ID]))
 		if s := strings.TrimSpace(f.Summary); s != "" {
 			fmt.Fprintf(&b, "%s\n\n", s)
 		}

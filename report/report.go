@@ -33,6 +33,12 @@ type Input struct {
 	// row exists. Collapsing failure into absence would turn a database error into a
 	// statement about the finding.
 	Quality map[int64]db.FindingQuality
+
+	// Enrichment carries the intelligence layer's per-finding CVE/CVSS/CWE and
+	// ATT&CK data, keyed by finding node id. A missing entry is not an error:
+	// the PDF report scores such a finding with the local heuristic and labels
+	// it as an estimate.
+	Enrichment map[int64]db.FindingEnrichment
 }
 
 // reportMaxGaps caps the coverage gap list of the report; the rest is counted.

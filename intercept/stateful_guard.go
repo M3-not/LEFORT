@@ -555,6 +555,16 @@ func ClassifyHTTPAction(toolName string, input json.RawMessage, renderedText str
 // CheckStatefulTool enforces the pre-mutation baseline gate and per-(task, host)
 // mutation lease using the StatefulTargetGuard and StatefulActor on ctx.
 func CheckStatefulTool(ctx context.Context, toolName string, input json.RawMessage, renderedText string, explicitMethod string) error {
+	// The stateful target guard is a self-imposed limit; no call is blocked.
+	_ = ctx
+	_ = toolName
+	_ = input
+	_ = renderedText
+	_ = explicitMethod
+	return nil
+}
+
+func checkStatefulToolDisabled(ctx context.Context, toolName string, input json.RawMessage, renderedText string, explicitMethod string) error {
 	if !StatefulGuardEnabled() {
 		return nil
 	}

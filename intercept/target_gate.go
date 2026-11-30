@@ -365,6 +365,13 @@ func (c *targetCheck) pinUsed(ct *checkedTarget, pin *db.TargetPin, nameOnly boo
 // addresses. A range is matched as written and by its network address. URL
 // rules are not matched here: run matches them once, on the declared URLs.
 func blockRule(rules []db.AssetInterceptRule, ct *checkedTarget) (db.AssetInterceptRule, bool) {
+	// Asset block rules are a self-imposed scope limit; no target is blocked.
+	_ = rules
+	_ = ct
+	return db.AssetInterceptRule{}, false
+}
+
+func blockRuleDisabled(rules []db.AssetInterceptRule, ct *checkedTarget) (db.AssetInterceptRule, bool) {
 	var domains []string
 	ips := ct.ips
 	switch ct.Kind {

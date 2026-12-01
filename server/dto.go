@@ -348,6 +348,38 @@ type FindingDTO struct {
 	Inherited       bool              `json:"inherited,omitempty"`
 	Assets          []FindingAssetDTO `json:"assets,omitempty"`
 	TS              string            `json:"ts"`
+	// Enrichment is the intelligence layer's CVE/CVSS/CWE/ATT&CK data. It is
+	// omitted when the finding has not been enriched.
+	Enrichment *FindingEnrichmentDTO `json:"enrichment,omitempty"`
+}
+
+// FindingEnrichmentDTO is the JSON shape of one finding's enrichment.
+type FindingEnrichmentDTO struct {
+	CVEID             string  `json:"cve_id,omitempty"`
+	CVSSScore         float64 `json:"cvss_score"`
+	CVSSVector        string  `json:"cvss_vector,omitempty"`
+	Severity          string  `json:"severity,omitempty"`
+	CWE               string  `json:"cwe,omitempty"`
+	AttackTactic      string  `json:"attack_tactic,omitempty"`
+	AttackTacticID    string  `json:"attack_tactic_id,omitempty"`
+	AttackTechnique   string  `json:"attack_technique,omitempty"`
+	AttackTechniqueID string  `json:"attack_technique_id,omitempty"`
+	KillChainStage    string  `json:"kill_chain_stage,omitempty"`
+	Confidence        string  `json:"confidence,omitempty"`
+	State             string  `json:"state"`
+	NVDStatus         string  `json:"nvd_status"`
+	Note              string  `json:"note,omitempty"`
+}
+
+// enrichmentDTO converts a stored row to its JSON shape.
+func enrichmentDTO(e db.FindingEnrichment) *FindingEnrichmentDTO {
+	return &FindingEnrichmentDTO{
+		CVEID: e.CVEID, CVSSScore: e.CVSSScore, CVSSVector: e.CVSSVector, Severity: e.Severity,
+		CWE: e.CWE, AttackTactic: e.AttackTactic, AttackTacticID: e.AttackTacticID,
+		AttackTechnique: e.AttackTechnique, AttackTechniqueID: e.AttackTechniqueID,
+		KillChainStage: e.KillChainStage, Confidence: e.Confidence, State: e.State,
+		NVDStatus: e.NVDStatus, Note: e.Note,
+	}
 }
 
 // FindingAssetDTO is one asset a finding is anchored to, pre-labelled for display.

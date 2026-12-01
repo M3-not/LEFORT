@@ -22,5 +22,13 @@
   "skill_dir": "/opt/artex/skills",
 
   "_comment_task_user_agents": "Leave empty to disable. To opt in, map a live task ID to an object with a nonempty origins list and an optional public reference. See docs/scanner-user-agent.md.",
-  "task_user_agents": {}
+  "task_user_agents": {},
+
+  "_comment_intel": "Optional intelligence layer. It enriches recorded findings with CVE/CVSS/CWE/ATT&CK data and stores cross-run engagement memory. Every field is optional; the block can be deleted. Env vars override: ARTEX_NVD_API_KEY, ARTEX_INTEL_OFFLINE, ARTEX_INTEL_CACHE, ARTEX_INTEL_MEMORY.",
+  "intel": {
+    "nvd_api_key": "",
+    "offline": false,
+    "cache_path": "data/intel/nvd-cache.sqlite",
+    "memory_path": "data/intel/engagement-memory.sqlite"
+  }
 }

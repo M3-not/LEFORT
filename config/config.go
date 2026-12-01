@@ -32,6 +32,9 @@ type Config struct {
 	Database       Database       `json:"database"`
 	SkillDir       string         `json:"skill_dir"`
 	TaskUserAgents TaskUserAgents `json:"task_user_agents,omitempty"`
+	// Intel is the optional intelligence-layer block (NVD cache, engagement
+	// memory). Absent means the defaults in intel.go apply.
+	Intel Intel `json:"intel,omitempty"`
 }
 
 // BaseDir is the directory that anchors all runtime artifacts (config.json and

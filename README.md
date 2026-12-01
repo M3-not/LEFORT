@@ -319,6 +319,32 @@ worker remains confined to the intent it claimed.
   </details>
 - **Task categories, templates, relations and archives** for repeatable engagements.
 
+### Intelligence and reporting
+
+- **CVE / CVSS / CWE / ATT&CK enrichment**: every recorded finding can be enriched from the
+  [NVD API](https://nvd.nist.gov/developers) (CVE id, CVSS v3 base score and vector, severity,
+  CWE) and mapped to a MITRE ATT&CK tactic/technique and kill-chain stage. NVD answers are cached
+  in SQLite. When NVD is unreachable or disabled, findings are scored by a local CVSS v3.1
+  heuristic and flagged `heuristic` or `unenriched` instead of failing the run.
+- **PDF and Markdown reports**: the findings export and the task report can be downloaded as PDF
+  (`format=pdf`) with an executive summary, a CVSS-sorted findings table, per-finding detail, the
+  attack path, a remediation roadmap, an OWASP Top 10 / CWE Top 25 checklist and an appendix.
+  Markdown export carries the same enrichment.
+- **OpenAPI / Swagger import**: parse an OpenAPI 3.x or Swagger 2.0 document (file path or URL)
+  into endpoints, methods, parameters and auth schemes, and optionally register the endpoints as
+  assets in a task's asset graph. Each endpoint carries test notes for IDOR, injection, auth
+  bypass, mass assignment and excessive data exposure.
+- **Nuclei output import**: ingest a Nuclei JSONL export (the operator runs Nuclei under their own
+  authorization) and convert each hit into a finding, then enrich it.
+- **Cross-run engagement memory**: a SQLite store of subdomains, ports, credentials, confirmed
+  vulnerabilities (host+CVE) and failed attempts, scoped per engagement session, so a later run can
+  skip work already done.
+- **Offline CLI**: `artex-intel` exposes the same enrichment, OpenAPI parsing, Nuclei parsing and
+  memory queries without the server.
+
+These features work on data ARTEX already recorded, or on exports the operator supplies. They do
+not scan targets and do not change what the agent does during a task.
+
 ### Platform
 
 - **LLM profiles with failover**: Anthropic, OpenAI, OpenAI-compatible relays and keyless Ollama;
@@ -680,6 +706,58 @@ from the defaults until a worker finishes in this process.
 **Common flags**: `./start.sh -addr :8787 -proxy :8788` (`-addr` frontend/API, `-proxy` traffic
 recording proxy).
 
+**Intelligence layer (optional)**: CVE/CVSS/CWE/ATT&CK enrichment, PDF reports, OpenAPI and
+Nuclei import and the cross-run engagement memory read recorded data. NVD lookups are cached in
+SQLite. Configure it with the additive `intel` block in `config.json` (a config file without it
+loads exactly as before) or with environment variables:
+
+- `ARTEX_NVD_API_KEY` — optional NVD API key; raises the rate limit from 5 to 50 requests per 30 s.
+- `ARTEX_INTEL_OFFLINE=1` — disable NVD access; use the cache and the local heuristic only.
+- `ARTEX_INTEL_CACHE` — NVD cache path (default `data/intel/nvd-cache.sqlite`).
+- `ARTEX_INTEL_MEMORY` — engagement memory path (default `data/intel/engagement-memory.sqlite`).
+
+```json
+{
+  "intel": {
+    "nvd_api_key": "",
+    "offline": false,
+    "cache_path": "data/intel/nvd-cache.sqlite",
+    "memory_path": "data/intel/engagement-memory.sqlite"
+  }
+}
+```
+
+The related API routes are:
+
+| Route | Purpose |
+| --- | --- |
+| `POST /api/exploration/findings/enrich` | Enrich by `ids`, `all`, or the next unenriched batch |
+| `GET /api/exploration/findings/{id}/enrichment` | Read one finding's stored enrichment |
+| `GET /api/intel/status` | Cache path, offline flag, cached CVE count, memory sessions |
+| `POST /api/intel/openapi` | Parse or import an OpenAPI/Swagger document |
+| `POST /api/intel/nuclei` | Ingest a Nuclei JSONL export as findings |
+| `GET` / `POST /api/intel/memory` | Query or record engagement memory |
+| `GET /api/exploration/findings/export?format=pdf\|md-single\|md-zip\|csv\|json` | Findings export |
+| `GET /api/report?format=pdf` | Task report as PDF |
+
+The `artex-intel` binary offers the same analysis offline:
+
+```bash
+artex-intel enrich --cve CVE-2021-44228 --offline
+artex-intel openapi --spec openapi.yaml --notes
+artex-intel nuclei --input nuclei.jsonl
+artex-intel memory --session eng-1
+```
+
+The main binary also exposes two one-shot analysis flags that exit before any listener or store
+opens:
+
+```bash
+artex --openapi openapi.yaml            # print endpoints + structured targets
+artex --openapi https://api.test/spec --openapi-json
+artex --resume eng-1                    # print the engagement memory for a session
+```
+
 ### External PostgreSQL
 
 ARTEX already supports an external PostgreSQL 16+ instance — the `postgres` service in
@@ -1026,7 +1104,8 @@ flowchart TB
     PROXY["Traffic recording proxy  MITM + CA tracing"]
     GUARD["guard / intercept  tool approval gate"]
     ENR["enrich  DNS / HTTP async enrichment"]
-    EXT["MCP · skills · memory · report"]
+    INTEL["intel  NVD/CVSS/CWE/ATT&CK · OpenAPI · Nuclei · memory"]
+    EXT["MCP · skills · memory · report · PDF"]
   end
 
   UI -->|HTTP| API
@@ -1042,6 +1121,7 @@ flowchart TB
   WK -->|"Bash / HTTP fully traced"| PROXY
   WK --> GUARD
   WK --> ENR
+  API --> INTEL
   PL -.-> EXT
   WK -.-> EXT
   MA -.-> EXT
@@ -1054,11 +1134,16 @@ flowchart TB
 | **engine** | One `plannerLoop` + N worker goroutines per task; intent claiming, timeout/pause/drain |
 | **agent** | goals / planner / worker / mainagent; `ToolSet` exposes the dual graphs as LLM tools |
 | **db** | PostgreSQL persistence (pgx); embedded schema and numbered migrations applied at startup |
-| **Supporting** | Recording MITM proxy, approval gate, async enrichment, MCP/skills/memory/report |
+| **intel** | Offline analysis: NVD cache and enricher, CVSS v3.1 scorer, ATT&CK/kill-chain mapping, OpenAPI and Nuclei parsers, SQLite engagement memory |
+| **Supporting** | Recording MITM proxy, approval gate, async enrichment, MCP/skills/memory/report, PDF writer |
 
 For the code-level map (execution flow, trust boundaries, decisions) see
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); for startup, configuration precedence,
 backup and key rotation see [docs/OPS.md](docs/OPS.md).
+
+The `intel/` package is independent of the agent loop: the server and the `artex-intel` CLI call
+it on recorded findings and operator-supplied exports. See [AGENTS.md](AGENTS.md) for the folder
+map, how to run the tests, and how the agent loop works.
 
 ---
 

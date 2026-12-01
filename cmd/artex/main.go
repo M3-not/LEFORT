@@ -73,12 +73,24 @@ const banner = `
 /_/   \_\_| \_\|_| |_____/_/\_\
 `
 
-// printBanner writes the startup banner + version/runtime info to stdout.
-func printBanner(addr string) {
+// printBanner writes the startup banner + version/runtime info to stdout. A
+// one-shot analysis mode does not listen, so it says so instead of printing a
+// listen address.
+func printBanner(addr string, oneShot bool) {
 	fmt.Print(banner)
 	fmt.Println("  AI autonomous penetration testing system")
-	fmt.Printf("  version %s  ·  %s/%s  ·  %s  ·  listening on %s\n\n",
-		version, runtime.GOOS, runtime.GOARCH, runtime.Version(), addr)
+	if oneShot {
+		fmt.Printf("  version %s  ·  %s/%s  ·  %s  ·  one-shot analysis\n",
+			version, runtime.GOOS, runtime.GOARCH, runtime.Version())
+	} else {
+		fmt.Printf("  version %s  ·  %s/%s  ·  %s  ·  listening on %s\n",
+			version, runtime.GOOS, runtime.GOARCH, runtime.Version(), addr)
+	}
+	// The intelligence layer (CVE/CVSS/ATT&CK enrichment, PDF reports) is
+	// analysis only; it never contacts a target. The banner states the
+	// authorization boundary once, at startup, where it cannot be missed.
+	fmt.Println("  AUTHORIZED TESTING ONLY — use ARTEX solely against systems you own or are engaged to assess.")
+	fmt.Println()
 }
 
 // main maps run's result onto the process exit code. The body lives in a
@@ -118,6 +130,14 @@ func run() int {
 		sharedBrowserLockTimeout = flag.Duration("shared-browser-lock-timeout", envDuration("ARTEX_SHARED_BROWSER_LOCK_TIMEOUT", server.DefaultSharedBrowserLockTimeout), "how long an idle operator take-over or ask_operator hold keeps the shared browser before automatically expiring (env ARTEX_SHARED_BROWSER_LOCK_TIMEOUT)")
 		// Development escape of the isolation self-test, off by default.
 		devNoIsolation = flag.Bool(server.DevNoIsolationFlag, false, "DEVELOPMENT ONLY: on Linux as root, start even when the agent isolation self-test fails; agent processes and file tools may then read the server's keys, config and database credentials")
+		// One-shot intelligence modes. They parse operator-supplied data and
+		// exit before any listener or store opens; they never scan a target.
+		openapiSpec   = flag.String("openapi", "", "parse an OpenAPI 3.x / Swagger 2.0 document (file path or URL), print its endpoints and targets, then exit")
+		openapiJSON   = flag.Bool("openapi-json", false, "with -openapi, print the parsed document as JSON")
+		resumeSession = flag.String("resume", "", "print the stored engagement memory for a session, then exit (read-only)")
+		resumeKind    = flag.String("resume-kind", "", "with -resume, limit the listing to one kind: subdomain | port | credential | vulnerability | attempt")
+		resumeDB      = flag.String("resume-db", "", "with -resume, memory database path (default: the intel.memory_path config)")
+		resumeJSON    = flag.Bool("resume-json", false, "with -resume, print JSON")
 	)
 	flag.Parse()
 
@@ -126,7 +146,17 @@ func run() int {
 	server.BuildVersion = version
 	server.BuildCommit = revision
 
-	printBanner(*addr)
+	oneShot := *openapiSpec != "" || *resumeSession != ""
+	printBanner(*addr, oneShot)
+
+	// One-shot analysis modes run before the server opens a listener, a store or
+	// an agent process. They are safe to run offline and exit immediately.
+	if *openapiSpec != "" {
+		return runOpenAPIMode(context.Background(), *openapiSpec, *openapiJSON, os.Stdout, os.Stderr)
+	}
+	if *resumeSession != "" {
+		return runResumeMode(context.Background(), *resumeSession, *resumeKind, *resumeDB, *resumeJSON, os.Stdout, os.Stderr)
+	}
 
 	// capture backend logs into the in-memory sink (still to stderr) so the /logs
 	// page can show a live log stream. Do this first, to catch startup logs too.

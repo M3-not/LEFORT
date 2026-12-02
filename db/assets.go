@@ -1,6 +1,7 @@
 package db
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -570,6 +571,33 @@ ON CONFLICT (domain, COALESCE(record_type,'')) WHERE type = 'subdomain' DO UPDAT
     last_seen    = now()
 RETURNING id`, domain, rootDomain, recordType, recordValueArr, ipVal, csegVal, icpVal, companyID, taskIDs).Scan(&id)
 	return id, err
+}
+
+// SetSubdomainTakeover records a takeover verdict on an existing subdomain
+// asset's extra JSONB. status is "vulnerable", "confirmed", "not_vulnerable" or
+// "unknown"; detail is a short human-readable reason. It is a no-op (no error)
+// when the subdomain is not in the asset graph yet.
+func (s *AssetStore) SetSubdomainTakeover(domain, status, detail string) error {
+	domain = DomainKey(domain)
+	if domain == "" {
+		return fmt.Errorf("domain is required")
+	}
+	exec := func(q string, args ...any) error {
+		if s.tx != nil {
+			_, err := s.tx.Exec(q, args...)
+			return err
+		}
+		_, err := s.db.ExecContext(context.Background(), q, args...)
+		return err
+	}
+	return exec(`
+UPDATE assets
+SET extra = extra || jsonb_build_object(
+        'takeover_status', $2::text,
+        'takeover_detail', $3::text,
+        'takeover_checked_at', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')),
+    last_seen = now()
+WHERE type = 'subdomain' AND domain = $1`, domain, status, detail)
 }
 
 // =====================================================================

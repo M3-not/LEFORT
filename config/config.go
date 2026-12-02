@@ -49,6 +49,15 @@ type Config struct {
 	WebSocket  WSConfig         `json:"websocket,omitempty"`
 	Coord      CoordConfig      `json:"coord,omitempty"`
 	Memory     MemoryConfig     `json:"memory,omitempty"`
+	// Red-team expansion blocks. Like the blocks above they are optional and
+	// additive; a config file without them keeps loading with package defaults.
+	Nuclei     NucleiConfig     `json:"nuclei,omitempty"`
+	YAML       YAMLConfig       `json:"yaml_templates,omitempty"`
+	OSINT      OSINTConfig      `json:"osint,omitempty"`
+	Secrets    SecretsConfig    `json:"secrets,omitempty"`
+	Dedup      DedupConfig      `json:"dedup,omitempty"`
+	Screenshot ScreenshotConfig `json:"screenshot,omitempty"`
+	UAPool     UAPoolConfig     `json:"ua_pool,omitempty"`
 }
 
 // BaseDir is the directory that anchors all runtime artifacts (config.json and
@@ -151,6 +160,9 @@ func Load() (Config, error) {
 	}
 	if disk.LegacyTaskUserAgents != nil {
 		return Config{}, fmt.Errorf("parse config file %s: assessment_identification was replaced by task_user_agents. Move each task entry to task_user_agents with its origins list", path)
+	}
+	if err := disk.Config.validateRedteam(); err != nil {
+		return Config{}, fmt.Errorf("parse config file %s: %w", path, err)
 	}
 	return disk.Config, nil
 }

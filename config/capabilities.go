@@ -21,6 +21,15 @@ type EgressProfile struct {
 	// it supplies the rate/burst/concurrency defaults and the fields above
 	// override them.
 	Profile string `json:"profile,omitempty"`
+	// SOCKS5 routes target traffic through a SOCKS5 endpoint ("socks5://host:port").
+	// Tor is shorthand for the local Tor SOCKS port (127.0.0.1:9050). When either
+	// is set the endpoint is bootstrapped once and a failure is fatal: traffic
+	// never falls back to a direct connection.
+	SOCKS5 string `json:"socks5,omitempty"`
+	Tor    bool   `json:"tor,omitempty"`
+	// ProxyDNS resolves target hostnames through the SOCKS5 endpoint (the
+	// default when SOCKS5/Tor is set) instead of locally, so DNS does not leak.
+	ProxyDNS bool `json:"proxy_dns,omitempty"`
 }
 
 // AuthConfig configures the credential store, password spray policy, and hash
@@ -58,6 +67,11 @@ type EnrichConfig struct {
 	SubdomainTakeover bool `json:"subdomain_takeover"`
 	CertTransparency  bool `json:"cert_transparency"`
 	ASNPivot          bool `json:"asn_pivot"`
+	// Subdomain brute-force settings.
+	WordlistPath string   `json:"wordlist_path,omitempty"`
+	MaxWords     int      `json:"max_words,omitempty"`
+	Resolvers    []string `json:"resolvers,omitempty"`
+	Concurrency  int      `json:"concurrency,omitempty"`
 }
 
 // SynthesizeConfig configures Nuclei template generation.
@@ -75,8 +89,8 @@ type ChainConfig struct {
 
 // GraphQLConfig configures the GraphQL auditor.
 type GraphQLConfig struct {
-	Enabled bool `json:"enabled"`
-	MaxDepth int `json:"max_depth,omitempty"`
+	Enabled  bool `json:"enabled"`
+	MaxDepth int  `json:"max_depth,omitempty"`
 }
 
 // WSConfig configures the WebSocket fuzzer.

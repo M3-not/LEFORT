@@ -30,5 +30,62 @@
     "offline": false,
     "cache_path": "data/intel/nvd-cache.sqlite",
     "memory_path": "data/intel/engagement-memory.sqlite"
+  },
+
+  "_comment_redteam": "Optional red-team expansion. Every block is additive; delete any block to keep the package defaults. Secrets (OSINT keys) may also live in the credential store. Env overrides: ARTEX_NUCLEI_BINARY, ARTEX_NUCLEI_RATE, ARTEX_NUCLEI_CONCURRENCY, ARTEX_NUCLEI_TIMEOUT_SECONDS, ARTEX_YAML_TEMPLATES, ARTEX_OSINT_CACHE, ARTEX_SECRETS_RULES, ARTEX_SCREENSHOT_DIR, ARTEX_SUBDOMAIN_WORDLIST.",
+  "nuclei": {
+    "binary": "",
+    "template_dir": "",
+    "severities": ["critical", "high", "medium"],
+    "rate_limit": 50,
+    "concurrency": 25,
+    "timeout_seconds": 900
+  },
+  "yaml_templates": {
+    "enabled": true,
+    "template_dir": "data/yamltpl",
+    "max_body_bytes": 1048576
+  },
+  "osint": {
+    "enabled": false,
+    "shodan_key": "",
+    "censys_id": "",
+    "censys_secret": "",
+    "fofa_email": "",
+    "fofa_key": "",
+    "cache_path": "data/osint/cache.sqlite",
+    "timeout_seconds": 30,
+    "cache_max_age_hours": 24
+  },
+  "secrets": {
+    "enabled": true,
+    "rules_path": "data/secrets/rules.yaml",
+    "suppressions": [],
+    "min_entropy": 0,
+    "max_body_bytes": 1048576
+  },
+  "dedup": {
+    "enabled": true,
+    "path_template": true,
+    "similarity_threshold": 0.85
+  },
+  "screenshot": {
+    "enabled": false,
+    "full_page": true,
+    "viewport_width": 1440,
+    "viewport_height": 900,
+    "hash_distance": 8,
+    "dir": "data/screenshots"
+  },
+  "ua_pool": {
+    "enabled": false,
+    "strategy": "per_host_session",
+    "sticky": true,
+    "entries": []
+  },
+  "egress": {
+    "socks5": "",
+    "tor": false,
+    "proxy_dns": true
   }
 }

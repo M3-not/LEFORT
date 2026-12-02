@@ -1,0 +1,26 @@
+id: missing-security-headers
+info:
+  name: Missing common security headers
+  severity: low
+  description: The response omits X-Frame-Options and Content-Security-Policy, which weakens clickjacking and injection defenses.
+  tags: [misconfig, headers]
+  classification:
+    cwe-id: [CWE-693]
+    cvss-score: 3.1
+    cvss-metrics: CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:N/I:L/A:N
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status: [200]
+      - type: word
+        part: header
+        words: ["x-frame-options"]
+        negative: true
+      - type: word
+        part: header
+        words: ["content-security-policy"]
+        negative: true

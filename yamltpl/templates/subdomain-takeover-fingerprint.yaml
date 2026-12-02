@@ -1,0 +1,18 @@
+id: subdomain-takeover-fingerprint
+info:
+  name: Subdomain takeover fingerprint
+  severity: high
+  description: The CNAME points at a third-party service commonly vulnerable to subdomain takeover.
+  tags: [takeover, dns]
+  classification:
+    cwe-id: [CWE-350]
+    cvss-score: 7.5
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N
+dns:
+  - name: "{{FQDN}}"
+    type: CNAME
+    matchers-condition: or
+    matchers:
+      - type: word
+        part: answer
+        words: ["github.io", "herokuapp.com", "myshopify.com", "fastly.net", "trafficmanager.net", "s3.amazonaws.com", "cloudfront.net", "pantheonsite.io", "azurewebsites.net", "wordpress.com"]

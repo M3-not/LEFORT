@@ -4,6 +4,9 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"os"
+	"strconv"
+	"strings"
 	"sync"
 
 	"github.com/Autumn-27/norma/llm"
@@ -81,9 +84,12 @@ func addUsage(s Spend, u llm.Usage) Spend {
 // BudgetsFromEnv reads ARTEX_TASK_BUDGET_{TOKENS,TURNS} and
 // ARTEX_INTENT_BUDGET_{TOKENS,TURNS}. Unset, 0 or invalid = Unlimited.
 func BudgetsFromEnv() (task, intent Budget) {
-	// Run budgets are a self-imposed limit; ARTEX no longer applies them, so
-	// both levels are unlimited no matter what the environment sets.
-	return NewBudget(0, 0), NewBudget(0, 0)
+	env := func(k string) int64 {
+		n, _ := strconv.ParseInt(strings.TrimSpace(os.Getenv(k)), 10, 64)
+		return n
+	}
+	return NewBudget(env("ARTEX_TASK_BUDGET_TOKENS"), env("ARTEX_TASK_BUDGET_TURNS")),
+		NewBudget(env("ARTEX_INTENT_BUDGET_TOKENS"), env("ARTEX_INTENT_BUDGET_TURNS"))
 }
 
 // BudgetLedger meters one task. The total is restored from llm_usage when the

@@ -435,8 +435,9 @@ func (c Config) NewProvider() (llm.Provider, error) {
 	lc.RetryInterval = c.Retry.ConnectInterval
 	lc.EmptyResponseRetries = c.Retry.EmptyAttempts
 	lc.EmptyResponseInterval = c.Retry.EmptyInterval
-	// Client-side LLM request throttling is a self-imposed limit; ARTEX no
-	// longer applies it.
+	if c.RatePerSecond > 0 || c.RatePerMinute > 0 {
+		lc.RateLimit = &llm.RateLimit{PerSecond: c.RatePerSecond, PerMinute: c.RatePerMinute}
+	}
 	return llm.NewProvider(lc)
 }
 

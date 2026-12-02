@@ -13,7 +13,7 @@ import (
 // Login attempts are limited per client IP, never per account: a per-account
 // lockout would let anyone lock the admin out by failing on purpose.
 const (
-	loginMaxAttempts = 1 << 30          // attempts allowed per IP per window (effectively unlimited)
+	loginMaxAttempts = 10               // attempts allowed per IP per window
 	loginWindow      = time.Minute      // the counting window
 	loginBaseBlock   = time.Minute      // length of the first block
 	loginMaxBlock    = 15 * time.Minute // cap on the block; an entry idle this long is dropped

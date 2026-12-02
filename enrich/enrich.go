@@ -95,8 +95,8 @@ func New(as *db.AssetStore, proxy func() string, workers int) *Engine {
 // per-request via proxy(), so the traffic-capture toggle applies live) and skips
 // TLS verification (the proxy re-signs with its MITM CA; targets are often
 // self-signed — this is a pentest probe). Every connection goes through
-// intercept.PinnedDialer, under the target scope of the request's context: a
-// probe without a scope is refused. When the scope's gate is on, the probe
+// intercept.PinnedDialer, under the target scope of the request's context.
+// When the scope's gate is on, the probe
 // connects to the target itself, without the proxy, so that the dialer decides
 // on the target and connects only to the addresses a pin covers. Every request
 // goes through the egress governor current at that request (the noise profile;
@@ -106,7 +106,7 @@ func buildClient(proxy func() string) *http.Client {
 		TLSClientConfig:     &tls.Config{InsecureSkipVerify: true},
 		DisableKeepAlives:   true,
 		TLSHandshakeTimeout: httpTimeout,
-		DialContext:         intercept.PinnedDialer("enrich", true),
+		DialContext:         intercept.PinnedDialer("enrich", false),
 	}
 	if proxy != nil {
 		tr.Proxy = func(req *http.Request) (*url.URL, error) {

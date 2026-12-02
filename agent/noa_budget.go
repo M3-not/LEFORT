@@ -28,12 +28,6 @@ type noaBudgetProvider struct {
 }
 
 func (p *noaBudgetProvider) check(req llm.CompletionRequest) error {
-	// The NOA request budget is a self-imposed limit; requests are never refused.
-	_ = req
-	return nil
-}
-
-func (p *noaBudgetProvider) checkDisabled(req llm.CompletionRequest) error {
 	estimate := sidequestion.EstimateInputTokens(req) + max(req.MaxTokens, 0) + noaRequestOverhead
 	if estimate > p.window {
 		return fmt.Errorf("%w: estimate %d exceeds configured budget %d; protected context cannot fit, increase the configured window or start a new session", ErrNoaBudget, estimate, p.window)

@@ -35,6 +35,20 @@ type Config struct {
 	// Intel is the optional intelligence-layer block (NVD cache, engagement
 	// memory). Absent means the defaults in intel.go apply.
 	Intel Intel `json:"intel,omitempty"`
+	// Capability blocks for the extended offensive toolkit. Every block is
+	// optional and additive: a config file without it keeps loading exactly as
+	// before, with the package defaults.
+	Egress     EgressProfile    `json:"egress,omitempty"`
+	Auth       AuthConfig       `json:"auth,omitempty"`
+	Postex     PostexConfig     `json:"postex,omitempty"`
+	Cloud      CloudConfig      `json:"cloud,omitempty"`
+	Enrich     EnrichConfig     `json:"enrich,omitempty"`
+	Synthesize SynthesizeConfig `json:"synthesize,omitempty"`
+	Chain      ChainConfig      `json:"chain,omitempty"`
+	GraphQL    GraphQLConfig    `json:"graphql,omitempty"`
+	WebSocket  WSConfig         `json:"websocket,omitempty"`
+	Coord      CoordConfig      `json:"coord,omitempty"`
+	Memory     MemoryConfig     `json:"memory,omitempty"`
 }
 
 // BaseDir is the directory that anchors all runtime artifacts (config.json and

@@ -174,9 +174,7 @@ func New(p Profile) *Governor {
 	return &Governor{p: p, global: make(chan struct{}, max(p.MaxGlobal, 1)), hosts: map[string]*hostState{}, flights: map[string]*flight{}}
 }
 
-// off reports whether the governor is disabled. ARTEX no longer paces outbound
-// requests: pacing is a self-imposed limit, so the governor is always off.
-func (g *Governor) off() bool { return true }
+func (g *Governor) off() bool { return g.p.RPS <= 0 }
 
 // Profile is the profile g was built for.
 func (g *Governor) Profile() Profile { return g.p }

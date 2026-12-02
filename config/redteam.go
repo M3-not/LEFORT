@@ -40,7 +40,190 @@ func (c Config) validateRedteam() error {
 	if c.Secrets.MinEntropy < 0 {
 		return fmt.Errorf("secrets: min_entropy must not be negative")
 	}
+	if err := c.validateExpansion(); err != nil {
+		return err
+	}
 	return nil
+}
+
+// EvasionConfig configures WAF/IDS fingerprinting and adaptive evasion.
+type EvasionConfig struct {
+	Enabled      bool   `json:"enabled"`
+	StrategyFile string `json:"strategy_file,omitempty"`
+}
+
+// TimingConfig configures the standalone request-timing engine.
+type TimingConfig struct {
+	Enabled      bool     `json:"enabled"`
+	Distribution string   `json:"distribution,omitempty"` // uniform | gaussian | exponential
+	MinMillis    int      `json:"min_millis,omitempty"`
+	MaxMillis    int      `json:"max_millis,omitempty"`
+	PerHostRPS   float64  `json:"per_host_rps,omitempty"`
+	Burst        int      `json:"burst,omitempty"`
+	LowAndSlow   bool     `json:"low_and_slow,omitempty"`
+	WindowHours  int      `json:"window_hours,omitempty"`
+	BatchSize    int      `json:"batch_size,omitempty"`
+	DecoyRate    float64  `json:"decoy_rate,omitempty"`
+	DecoyPaths   []string `json:"decoy_paths,omitempty"`
+}
+
+// OAuthConfig configures the OAuth/OIDC analyzer.
+type OAuthConfig struct {
+	Enabled bool `json:"enabled"`
+}
+
+// JWTConfig configures the JWT attack suite.
+type JWTConfig struct {
+	Enabled        bool   `json:"enabled"`
+	WordlistPath   string `json:"wordlist_path,omitempty"`
+	MaxSecretTries int    `json:"max_secret_tries,omitempty"`
+}
+
+// SAMLConfig configures the SAML analyzer.
+type SAMLConfig struct {
+	Enabled bool `json:"enabled"`
+}
+
+// ProxyConfig configures the HTTP/2 and HTTP/3 extensions.
+type ProxyConfig struct {
+	H2  bool `json:"h2"`
+	H2C bool `json:"h2c"`
+	H3  bool `json:"h3"`
+}
+
+// ProtoConfig configures the gRPC/Protobuf fuzzer.
+type ProtoConfig struct {
+	Enabled     bool `json:"enabled"`
+	MaxDepth    int  `json:"max_depth,omitempty"`
+	MaxRepeated int  `json:"max_repeated,omitempty"`
+}
+
+// RaceConfig configures the race-condition detector.
+type RaceConfig struct {
+	Enabled     bool `json:"enabled"`
+	Concurrency int  `json:"concurrency,omitempty"`
+}
+
+// LogicConfig configures the business-logic analyzer.
+type LogicConfig struct {
+	Enabled bool `json:"enabled"`
+}
+
+// CloudMetaConfig configures the IMDS prober.
+type CloudMetaConfig struct {
+	Enabled bool `json:"enabled"`
+}
+
+// K8sConfig configures the Kubernetes scanner.
+type K8sConfig struct {
+	Enabled bool  `json:"enabled"`
+	Ports   []int `json:"ports,omitempty"`
+}
+
+// PlannerConfig configures the autonomous attack-path scorer.
+type PlannerConfig struct {
+	Enabled             bool    `json:"enabled"`
+	MaxLLMCallsPerRound int     `json:"max_llm_calls_per_round,omitempty"`
+	MinConfidence       float64 `json:"min_confidence,omitempty"`
+	Manual              bool    `json:"manual,omitempty"`
+}
+
+// FuzzConfig configures prototype pollution and mass assignment.
+type FuzzConfig struct {
+	Enabled bool `json:"enabled"`
+}
+
+// DeserConfig configures the deserialization gadget detector.
+type DeserConfig struct {
+	Enabled     bool   `json:"enabled"`
+	CallbackURL string `json:"callback_url,omitempty"`
+}
+
+func (c Config) validateExpansion() error {
+	switch strings.ToLower(strings.TrimSpace(c.Timing.Distribution)) {
+	case "", "uniform", "gaussian", "exponential":
+	default:
+		return fmt.Errorf("timing: unknown distribution %q", c.Timing.Distribution)
+	}
+	if c.Timing.MinMillis < 0 || c.Timing.MaxMillis < 0 || c.Timing.PerHostRPS < 0 || c.Timing.Burst < 0 || c.Timing.WindowHours < 0 || c.Timing.BatchSize < 0 {
+		return fmt.Errorf("timing: numeric fields must not be negative")
+	}
+	if c.Timing.MaxMillis > 0 && c.Timing.MinMillis > c.Timing.MaxMillis {
+		return fmt.Errorf("timing: min_millis must not exceed max_millis")
+	}
+	if c.Timing.DecoyRate < 0 || c.Timing.DecoyRate > 1 {
+		return fmt.Errorf("timing: decoy_rate must be between 0 and 1")
+	}
+	if c.Race.Concurrency < 0 || c.Race.Concurrency > 50 {
+		return fmt.Errorf("race: concurrency must be between 0 and 50")
+	}
+	if c.Proto.MaxDepth < 0 || c.Proto.MaxRepeated < 0 {
+		return fmt.Errorf("proto: max_depth and max_repeated must not be negative")
+	}
+	if c.Planner.MinConfidence < 0 || c.Planner.MinConfidence > 1 {
+		return fmt.Errorf("planner: min_confidence must be between 0 and 1")
+	}
+	if c.Planner.MaxLLMCallsPerRound < 0 {
+		return fmt.Errorf("planner: max_llm_calls_per_round must not be negative")
+	}
+	if c.JWT.MaxSecretTries < 0 {
+		return fmt.Errorf("jwt: max_secret_tries must not be negative")
+	}
+	return nil
+}
+
+// EvasionStrategyFile resolves the evasion strategy YAML path.
+func (c Config) EvasionStrategyFile() string {
+	if v := strings.TrimSpace(os.Getenv("ARTEX_EVASION_STRATEGIES")); v != "" {
+		return v
+	}
+	if v := strings.TrimSpace(c.Evasion.StrategyFile); v != "" {
+		return v
+	}
+	return filepath.Join(BaseDir(), "data", "evasion", "strategies.yaml")
+}
+
+// JWTWordlistPath resolves the JWT weak-secret wordlist.
+func (c Config) JWTWordlistPath() string {
+	if v := strings.TrimSpace(os.Getenv("ARTEX_JWT_WORDLIST")); v != "" {
+		return v
+	}
+	if v := strings.TrimSpace(c.JWT.WordlistPath); v != "" {
+		return v
+	}
+	return filepath.Join(BaseDir(), "data", "wordlists", "jwt-secrets.txt")
+}
+
+// TimingWindow resolves the low-and-slow window (default 2h).
+func (c Config) TimingWindow() time.Duration {
+	if c.Timing.WindowHours > 0 {
+		return time.Duration(c.Timing.WindowHours) * time.Hour
+	}
+	return 2 * time.Hour
+}
+
+// TimingDistribution resolves the jitter distribution (default uniform).
+func (c Config) TimingDistribution() string {
+	if v := strings.ToLower(strings.TrimSpace(c.Timing.Distribution)); v != "" {
+		return v
+	}
+	return "uniform"
+}
+
+// TimingMin resolves the minimum jitter (default 100ms).
+func (c Config) TimingMin() time.Duration {
+	if c.Timing.MinMillis > 0 {
+		return time.Duration(c.Timing.MinMillis) * time.Millisecond
+	}
+	return 100 * time.Millisecond
+}
+
+// TimingMax resolves the maximum jitter (default 2s).
+func (c Config) TimingMax() time.Duration {
+	if c.Timing.MaxMillis > 0 {
+		return time.Duration(c.Timing.MaxMillis) * time.Millisecond
+	}
+	return 2 * time.Second
 }
 
 // NucleiConfig configures the native Nuclei runner. An empty Binary means the

@@ -710,7 +710,7 @@ func splitLines(s string) []string {
 
 // WorkerTools returns the tool set for a work agent.
 func (t *ToolSet) WorkerTools() []actool.CoreTool {
-	return []actool.CoreTool{
+	return append([]actool.CoreTool{
 		// list_findings stays: check the task's confirmed findings before reporting, to
 		// avoid reporting the same finding twice.
 		t.listFindings(),
@@ -754,12 +754,12 @@ func (t *ToolSet) WorkerTools() []actool.CoreTool {
 		// planner/main (reading context, cross-work retrospection are planning duties; a
 		// worker only executes and writes back its single intent):
 		// list_facts / list_companies / list_worker_traces.
-	}
+	}, t.offensiveTools()...)
 }
 
 // MainAgentTools returns the human-interface tool set.
 func (t *ToolSet) MainAgentTools() []actool.CoreTool {
-	return []actool.CoreTool{
+	return append([]actool.CoreTool{
 		t.graphOverview(), t.listFindings(), t.listFacts(), t.nodeDetail(),
 		t.expandDigest(), // cold-digest §6.1
 		t.getWorkerOutput(), t.getWorkerTrace(), t.searchAllWorkerTraces(), t.addHint(), t.addIntent(),
@@ -780,7 +780,9 @@ func (t *ToolSet) MainAgentTools() []actool.CoreTool {
 		// (by type + paginated), and decide on supplementary testing yourself.
 		t.listUntestedAssets(),
 		t.scanNuclei(), t.scanYAML(), t.osintLookup(), t.scanSecrets(), t.captureScreenshot(),
-	}
+		// Group 1-6 offensive tools (evasion, timing, auth suites, protocol,
+		// race/logic, cloud-native, scoring, fuzzing).
+	}, t.offensiveTools()...)
 }
 
 // AllDomainTools returns the union of all domain tools across all agent types,

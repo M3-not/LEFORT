@@ -83,6 +83,45 @@
     "sticky": true,
     "entries": []
   },
+  "_comment_offensive": "Group 1-6 offensive expansion. Every block is optional and additive. Target traffic still goes through egress. Env overrides: ARTEX_EVASION_STRATEGIES, ARTEX_JWT_WORDLIST.",
+  "evasion": {
+    "enabled": false,
+    "strategy_file": "data/evasion/strategies.yaml"
+  },
+  "timing": {
+    "enabled": false,
+    "distribution": "uniform",
+    "min_millis": 100,
+    "max_millis": 2000,
+    "per_host_rps": 2,
+    "burst": 4,
+    "low_and_slow": false,
+    "window_hours": 2,
+    "batch_size": 20,
+    "decoy_rate": 0.2,
+    "decoy_paths": ["/favicon.ico", "/robots.txt", "/static/css/app.css", "/static/js/app.js", "/sitemap.xml"]
+  },
+  "oauth": { "enabled": false },
+  "jwt": {
+    "enabled": false,
+    "wordlist_path": "data/wordlists/jwt-secrets.txt",
+    "max_secret_tries": 10000
+  },
+  "saml": { "enabled": false },
+  "proxy": { "h2": true, "h2c": true, "h3": false },
+  "proto": { "enabled": false, "max_depth": 32, "max_repeated": 1000 },
+  "race": { "enabled": false, "concurrency": 10 },
+  "logic": { "enabled": false },
+  "cloud_meta": { "enabled": false },
+  "k8s": { "enabled": false, "ports": [6443, 8443, 8080, 10250, 10255, 2379] },
+  "planner": {
+    "enabled": false,
+    "max_llm_calls_per_round": 3,
+    "min_confidence": 0.5,
+    "manual": false
+  },
+  "fuzz": { "enabled": false },
+  "deser": { "enabled": false, "callback_url": "" },
   "egress": {
     "socks5": "",
     "tor": false,

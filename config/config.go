@@ -58,6 +58,21 @@ type Config struct {
 	Dedup      DedupConfig      `json:"dedup,omitempty"`
 	Screenshot ScreenshotConfig `json:"screenshot,omitempty"`
 	UAPool     UAPoolConfig     `json:"ua_pool,omitempty"`
+	// Group 1-6 red-team expansion blocks. Optional and additive.
+	Evasion   EvasionConfig   `json:"evasion,omitempty"`
+	Timing    TimingConfig    `json:"timing,omitempty"`
+	OAuth     OAuthConfig     `json:"oauth,omitempty"`
+	JWT       JWTConfig       `json:"jwt,omitempty"`
+	SAML      SAMLConfig      `json:"saml,omitempty"`
+	Proxy     ProxyConfig     `json:"proxy,omitempty"`
+	Proto     ProtoConfig     `json:"proto,omitempty"`
+	Race      RaceConfig      `json:"race,omitempty"`
+	Logic     LogicConfig     `json:"logic,omitempty"`
+	CloudMeta CloudMetaConfig `json:"cloud_meta,omitempty"`
+	K8s       K8sConfig       `json:"k8s,omitempty"`
+	Planner   PlannerConfig   `json:"planner,omitempty"`
+	Fuzz      FuzzConfig      `json:"fuzz,omitempty"`
+	Deser     DeserConfig     `json:"deser,omitempty"`
 }
 
 // BaseDir is the directory that anchors all runtime artifacts (config.json and

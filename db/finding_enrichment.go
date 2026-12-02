@@ -2,10 +2,20 @@ package db
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
 )
+
+// PoCRef is one public proof-of-concept reference. It is a link and metadata
+// only; ARTEX never downloads or executes PoC code.
+type PoCRef struct {
+	Source      string `json:"source"`
+	URL         string `json:"url"`
+	Title       string `json:"title,omitempty"`
+	Description string `json:"description,omitempty"`
+}
 
 // FindingEnrichment is the intelligence layer's view of one finding: its CVE,
 // CVSS v3.1 score, CWE and MITRE ATT&CK classification. It lives in its own
@@ -34,6 +44,7 @@ type FindingEnrichment struct {
 	Description       string
 	Note              string
 	EnrichedAt        time.Time
+	PoCReferences     []PoCRef
 }
 
 // UpsertFindingEnrichment writes (or replaces) one finding's enrichment. A
@@ -47,12 +58,19 @@ func (d *DB) UpsertFindingEnrichment(ctx context.Context, e FindingEnrichment) e
 	if !e.EnrichedAt.IsZero() {
 		enrichedAt = e.EnrichedAt
 	}
-	_, err := d.ExecContext(ctx, `
+	pocRefs, err := json.Marshal(e.PoCReferences)
+	if err != nil {
+		return fmt.Errorf("finding enrichment: marshal poc refs: %w", err)
+	}
+	if e.PoCReferences == nil {
+		pocRefs = []byte("[]")
+	}
+	_, err = d.ExecContext(ctx, `
 		INSERT INTO finding_enrichment (
 			finding_id, cve_id, cvss_score, cvss_vector, severity_label, cwe_id,
 			attack_tactic, attack_tactic_id, attack_technique, attack_technique_id,
-			kill_chain_stage, confidence, state, nvd_status, description, note, enriched_at, updated_at)
-		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,now())
+			kill_chain_stage, confidence, state, nvd_status, description, note, enriched_at, poc_refs, updated_at)
+		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,now())
 		ON CONFLICT (finding_id) DO UPDATE SET
 			cve_id = excluded.cve_id,
 			cvss_score = excluded.cvss_score,
@@ -70,16 +88,17 @@ func (d *DB) UpsertFindingEnrichment(ctx context.Context, e FindingEnrichment) e
 			description = excluded.description,
 			note = excluded.note,
 			enriched_at = excluded.enriched_at,
+			poc_refs = excluded.poc_refs,
 			updated_at = now()`,
 		e.FindingID, e.CVEID, e.CVSSScore, e.CVSSVector, e.Severity, e.CWE,
 		e.AttackTactic, e.AttackTacticID, e.AttackTechnique, e.AttackTechniqueID,
-		e.KillChainStage, e.Confidence, e.State, e.NVDStatus, e.Description, e.Note, enrichedAt)
+		e.KillChainStage, e.Confidence, e.State, e.NVDStatus, e.Description, e.Note, enrichedAt, pocRefs)
 	return err
 }
 
 const findingEnrichmentCols = `finding_id, cve_id, cvss_score, cvss_vector, severity_label, cwe_id,
 	attack_tactic, attack_tactic_id, attack_technique, attack_technique_id, kill_chain_stage,
-	confidence, state, nvd_status, description, note, enriched_at`
+	confidence, state, nvd_status, description, note, enriched_at, poc_refs`
 
 // FindingEnrichmentByIDs returns the enrichment rows for the given findings,
 // keyed by finding id. Missing rows are simply absent from the map: a finding
@@ -104,13 +123,17 @@ func (d *DB) FindingEnrichmentByIDs(ctx context.Context, ids []int64) (map[int64
 	for rows.Next() {
 		var e FindingEnrichment
 		var enrichedAt *time.Time
+		var pocRefs []byte
 		if err := rows.Scan(&e.FindingID, &e.CVEID, &e.CVSSScore, &e.CVSSVector, &e.Severity, &e.CWE,
 			&e.AttackTactic, &e.AttackTacticID, &e.AttackTechnique, &e.AttackTechniqueID, &e.KillChainStage,
-			&e.Confidence, &e.State, &e.NVDStatus, &e.Description, &e.Note, &enrichedAt); err != nil {
+			&e.Confidence, &e.State, &e.NVDStatus, &e.Description, &e.Note, &enrichedAt, &pocRefs); err != nil {
 			return nil, err
 		}
 		if enrichedAt != nil {
 			e.EnrichedAt = *enrichedAt
+		}
+		if len(pocRefs) > 0 {
+			_ = json.Unmarshal(pocRefs, &e.PoCReferences)
 		}
 		out[e.FindingID] = e
 	}

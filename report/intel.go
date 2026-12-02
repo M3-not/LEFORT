@@ -38,6 +38,16 @@ func enrichmentBullets(e db.FindingEnrichment) string {
 		fmt.Fprintf(&b, "- **ATT&CK**: %s %s — %s (%s)\n",
 			e.AttackTechniqueID, e.AttackTechnique, e.AttackTactic, intel.StageLabel(e.KillChainStage))
 	}
+	for _, r := range e.PoCReferences {
+		if strings.TrimSpace(r.URL) == "" {
+			continue
+		}
+		title := strings.TrimSpace(r.Title)
+		if title == "" {
+			title = r.Source
+		}
+		fmt.Fprintf(&b, "- **Public PoC**: [%s](%s) — %s\n", title, r.URL, r.Source)
+	}
 	if src := intelSourceLine(e); src != "" {
 		fmt.Fprintf(&b, "- **Intelligence source**: %s\n", src)
 	}

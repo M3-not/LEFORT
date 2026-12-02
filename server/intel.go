@@ -44,6 +44,11 @@ func (s *Server) intelEngine() (*intel.Enricher, *intel.Memory, error) {
 			s.intelErr = err
 			return
 		}
+		// Public PoC references are attached to findings that carry a CVE.
+		// The mapper reuses the NVD cache and is reference-only: it never
+		// downloads or executes PoC code.
+		enr.PoC = intel.NewPoCMapper(enr.Cache)
+		enr.PoC.Offline = cfg.IntelOffline()
 		s.intelEng, s.intelMem = enr, mem
 	})
 	return s.intelEng, s.intelMem, s.intelErr
@@ -72,13 +77,19 @@ func enrichmentInput(f *db.DBFinding, keyword string) intel.FindingInput {
 
 // enrichmentRow converts the enricher's result into the stored shape.
 func enrichmentRow(findingID int64, e intel.Enrichment) db.FindingEnrichment {
-	return db.FindingEnrichment{
+	row := db.FindingEnrichment{
 		FindingID: findingID, CVEID: e.CVEID, CVSSScore: e.CVSSScore, CVSSVector: e.CVSSVector,
 		Severity: e.Severity, CWE: e.CWE, AttackTactic: e.AttackTactic, AttackTacticID: e.AttackTacticID,
 		AttackTechnique: e.AttackTechnique, AttackTechniqueID: e.AttackTechniqueID,
 		KillChainStage: e.KillChainStage, Confidence: e.Confidence, State: e.State,
 		NVDStatus: e.NVDStatus, Description: e.Description, Note: e.Note, EnrichedAt: e.EnrichedAt,
 	}
+	for _, r := range e.PoCReferences {
+		row.PoCReferences = append(row.PoCReferences, db.PoCRef{
+			Source: r.Source, URL: r.URL, Title: r.Title, Description: r.Description,
+		})
+	}
+	return row
 }
 
 // enrichFindings handles POST /api/exploration/findings/enrich.

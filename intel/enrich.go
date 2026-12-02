@@ -56,6 +56,9 @@ type Enrichment struct {
 	Description       string    `json:"description,omitempty"` // NVD description, when available
 	Note              string    `json:"note,omitempty"`
 	EnrichedAt        time.Time `json:"enriched_at"`
+	// PoCReferences are public proof-of-concept links for the finding's CVE.
+	// They are references only; ARTEX never downloads or executes PoC code.
+	PoCReferences []PoCReference `json:"poc_references,omitempty"`
 }
 
 // Enricher combines NVD lookups, the local cache and the offline scorers.
@@ -64,6 +67,9 @@ type Enricher struct {
 	Cache   *Cache     // nil = no cache
 	MaxAge  time.Duration
 	Timeout time.Duration
+	// PoC optionally maps the finding's CVE to public PoC references. A nil
+	// mapper simply leaves PoCReferences empty.
+	PoC *PoCMapper
 }
 
 // DefaultCacheMaxAge is how long an NVD answer is considered fresh. CVE
@@ -127,6 +133,7 @@ func (e *Enricher) Enrich(ctx context.Context, in FindingInput) Enrichment {
 			out.Confidence = ConfidenceHigh
 			out.State = StateEnriched
 			out.Note = "CVSS and CWE from NVD"
+			out.PoCReferences = e.pocRefs(ctx, out.CVEID)
 			return out
 		}
 		out.Note = "NVD record has no CVSS v3 score; scored heuristically"
@@ -141,6 +148,7 @@ func (e *Enricher) Enrich(ctx context.Context, in FindingInput) Enrichment {
 			out.Note = "NVD lookup failed; scored heuristically"
 		}
 	}
+	out.PoCReferences = e.pocRefs(ctx, firstNonEmpty(out.CVEID, in.CVE))
 
 	score := ScoreFinding(in.VulnClass, in.Name, in.Summary, in.Evidence)
 	out.CVSSScore = score.BaseScore
@@ -159,6 +167,14 @@ func (e *Enricher) Enrich(ctx context.Context, in FindingInput) Enrichment {
 		}
 	}
 	return out
+}
+
+// pocRefs looks up public PoC references for cve when a mapper is configured.
+func (e *Enricher) pocRefs(ctx context.Context, cve string) []PoCReference {
+	if e == nil || e.PoC == nil {
+		return nil
+	}
+	return e.PoC.Lookup(ctx, cve)
 }
 
 // lookup resolves a finding to an NVD record, consulting the cache first.

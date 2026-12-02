@@ -2,6 +2,7 @@
 package evidence
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"database/sql"
@@ -114,6 +115,29 @@ func (s *Store) writeBody(r io.Reader, expectedLength int64, expectedHash string
 	}
 	defer d.Close()
 	return hash, d.Sync()
+}
+
+// PutArtifact stores an arbitrary local artifact (a full secret value, a
+// screenshot) in the content-addressed evidence directory and returns its
+// SHA-256 hash. Artifacts live beside traffic blobs and are never rendered in a
+// report; callers keep only the hash.
+func (s *Store) PutArtifact(data []byte) (string, error) {
+	if s == nil {
+		return "", errors.New("evidence store unavailable")
+	}
+	return s.writeBody(bytes.NewReader(data), int64(len(data)), "")
+}
+
+// GetArtifact reads an artifact previously stored by PutArtifact.
+func (s *Store) GetArtifact(hash string) ([]byte, error) {
+	if s == nil {
+		return nil, errors.New("evidence store unavailable")
+	}
+	path, err := hashPath(s.Dir, hash)
+	if err != nil {
+		return nil, err
+	}
+	return os.ReadFile(path)
 }
 
 // StageFindingsExport freezes bindings/report versions and makes private body

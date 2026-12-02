@@ -18,13 +18,17 @@ import (
 	"time"
 
 	"github.com/Autumn-27/artex/agent"
+	"github.com/Autumn-27/artex/auth"
+	"github.com/Autumn-27/artex/chain"
 	"github.com/Autumn-27/artex/config"
+	"github.com/Autumn-27/artex/coord"
 	pgdb "github.com/Autumn-27/artex/db"
 	"github.com/Autumn-27/artex/egress"
 	"github.com/Autumn-27/artex/enrich"
 	"github.com/Autumn-27/artex/evidence"
 	"github.com/Autumn-27/artex/guard"
 	"github.com/Autumn-27/artex/intercept"
+	"github.com/Autumn-27/artex/memory"
 	"github.com/Autumn-27/artex/traffic"
 	"github.com/Autumn-27/artex/traffic/rewrite"
 	actool "github.com/Autumn-27/norma/tool"
@@ -264,6 +268,13 @@ type Manager struct {
 	traffic     *traffic.Traffic       // process-wide recording proxy (may be nil)
 	enrich      *enrich.Engine         // engine-side asset auto-completion (DNS/HTTP)
 	interceptor *intercept.Interceptor // user-configured tool-call interception rules
+	// Extended capability services (auth, memory, chain, coord, …). They are
+	// nil when their config block is disabled or their store failed to open.
+	caps   *agent.Capabilities
+	authS  *auth.CredentialStore
+	memS   *memory.Store
+	coord  *coord.Coordinator
+	chainB *chain.Builder
 
 	taskUserAgents config.TaskUserAgents // existing tasks verified at startup
 
@@ -580,6 +591,7 @@ func NewManager(dir, proxyAddr string) (*Manager, error) {
 			Evidence:  evidence.New(m.pg, m.traffic, filepath.Join(m.dir, "evidence")),
 		})
 	}
+	m.wireCapabilities(cfg)
 	// Reconcile the seeded browser MCP with the persisted capture state, so a
 	// restart with capture already on keeps Playwright routed through the proxy.
 	m.syncBrowserMCPProxy()
@@ -1004,6 +1016,12 @@ func (m *Manager) Close() error {
 	defer m.mu.Unlock()
 	if m.traffic != nil {
 		m.traffic.Close()
+	}
+	if m.authS != nil {
+		_ = m.authS.Close()
+	}
+	if m.memS != nil {
+		_ = m.memS.Close()
 	}
 	return m.pg.Close()
 }

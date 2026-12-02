@@ -28,6 +28,7 @@ import (
 	"github.com/Autumn-27/artex/config"
 	"github.com/Autumn-27/artex/db"
 	"github.com/Autumn-27/artex/intel"
+	"github.com/Autumn-27/artex/memory"
 	"github.com/Autumn-27/artex/report"
 )
 
@@ -42,6 +43,8 @@ Commands:
   openapi   Parse an OpenAPI 3.x / Swagger 2.0 document and print its endpoints.
   nuclei    Parse a Nuclei JSONL export and print the findings it contains.
   memory    Query the cross-run engagement memory.
+  prune-targets
+            Drop target-memory entries older than N days (default 90).
 
 Run "artex-intel <command> -h" for the flags of one command.
 
@@ -71,6 +74,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runNuclei(args[1:], stdout, stderr)
 	case "memory":
 		return runMemory(args[1:], stdout, stderr)
+	case "prune-targets":
+		return runPruneTargets(args[1:], stdout, stderr)
 	default:
 		fmt.Fprintf(stderr, "unknown command %q\n\n%s", args[0], usage)
 		return 2
@@ -321,4 +326,37 @@ func nz(s, fallback string) string {
 		return fallback
 	}
 	return s
+}
+
+// runPruneTargets drops target-memory entries older than --days.
+func runPruneTargets(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("prune-targets", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	days := fs.Int("days", 0, "retention window in days (default: memory.prune_days or 90)")
+	dbPath := fs.String("db", "", "target-memory BoltDB path (default: memory.bolt_path)")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	cfg, _ := config.Load()
+	path := *dbPath
+	if path == "" {
+		path = cfg.MemoryBoltPath()
+	}
+	n := *days
+	if n <= 0 {
+		n = cfg.MemoryPruneDays()
+	}
+	store, err := memory.Open(path)
+	if err != nil {
+		fmt.Fprintf(stderr, "open target memory: %v\n", err)
+		return 1
+	}
+	defer store.Close()
+	removed, err := store.Prune(n)
+	if err != nil {
+		fmt.Fprintf(stderr, "prune target memory: %v\n", err)
+		return 1
+	}
+	fmt.Fprintf(stdout, "removed %d target(s) older than %d days\n", removed, n)
+	return 0
 }

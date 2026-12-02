@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 
+	"github.com/Autumn-27/artex/auth"
 	"github.com/Autumn-27/artex/db"
 	actool "github.com/Autumn-27/norma/tool"
 )
@@ -53,6 +54,17 @@ func (t *ToolSet) saveTaskCredential() actool.CoreTool {
 			})
 			if err != nil {
 				return actool.Errorf("save_task_credential failed: " + err.Error()), nil
+			}
+			// Share discovered credentials with the rest of the session: the
+			// credential store feeds postex/cloud, and target memory makes the
+			// next session on the same host context-aware.
+			if c.Password != "" {
+				if caps := t.capabilities(); caps != nil && caps.Auth != nil {
+					_ = caps.Auth.Put(auth.Credential{
+						Target: a.Domain, Username: c.Username, Password: c.Password,
+						Kind: "password", Source: "agent",
+					})
+				}
 			}
 			return jsonResult(map[string]any{
 				"id": c.ID, "domain": c.Domain, "username": c.Username, "source": c.Source,

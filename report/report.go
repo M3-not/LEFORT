@@ -39,6 +39,10 @@ type Input struct {
 	// the PDF report scores such a finding with the local heuristic and labels
 	// it as an estimate.
 	Enrichment map[int64]db.FindingEnrichment
+
+	// AttackPaths is the Markdown block produced by chain/ (the attack-path
+	// graph). Empty means the chain layer was off or found no path.
+	AttackPaths string
 }
 
 // reportMaxGaps caps the coverage gap list of the report; the rest is counted.
@@ -134,6 +138,13 @@ func Markdown(in Input) string {
 			fmt.Fprintf(&b, "- %s\n", g)
 		}
 		b.WriteString("\n")
+	}
+
+	if strings.TrimSpace(in.AttackPaths) != "" {
+		b.WriteString(in.AttackPaths)
+		if !strings.HasSuffix(in.AttackPaths, "\n") {
+			b.WriteString("\n")
+		}
 	}
 
 	return b.String()

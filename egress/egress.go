@@ -28,6 +28,7 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/Autumn-27/artex/config"
 	"github.com/Autumn-27/artex/intercept"
 	"golang.org/x/net/idna"
 )
@@ -46,6 +47,11 @@ type Profile struct {
 	BaseDelay  time.Duration // backoff without Retry-After, doubled per retry
 	MaxDelay   time.Duration // cap of one backoff; a longer Retry-After is not retried
 	UserAgent  string        // ARTEX_TARGET_USER_AGENT, set on requests that have none; "" = unchanged
+	// StealthMode turns the governor on when built from config. False keeps the
+	// historical lab behaviour (FromConfig returns the off profile).
+	StealthMode bool
+	// UserAgents rotates the User-Agent header when a request has none.
+	UserAgents []string
 }
 
 // MaxJitter caps the jitter of one send.
@@ -53,9 +59,48 @@ const MaxJitter = 250 * time.Millisecond
 
 // Profiles are the values of ARTEX_NOISE_PROFILE besides off (the default).
 var Profiles = map[string]Profile{
-	"quiet":      {Name: "quiet", RPS: 2, Burst: 4, MaxPerHost: 1, MaxGlobal: 8, Jitter: 0.5, CacheTTL: time.Minute, MaxRetries: 3, BaseDelay: 2 * time.Second, MaxDelay: time.Minute},
-	"balanced":   {Name: "balanced", RPS: 5, Burst: 10, MaxPerHost: 2, MaxGlobal: 16, Jitter: 0.2, CacheTTL: 30 * time.Second, MaxRetries: 3, BaseDelay: time.Second, MaxDelay: 30 * time.Second},
-	"aggressive": {Name: "aggressive", RPS: 20, Burst: 40, MaxPerHost: 4, MaxGlobal: 32, Jitter: 0.1, CacheTTL: 10 * time.Second, MaxRetries: 2, BaseDelay: 500 * time.Millisecond, MaxDelay: 10 * time.Second},
+	"quiet":      {Name: "quiet", RPS: 2, Burst: 4, MaxPerHost: 1, MaxGlobal: 8, Jitter: 0.5, CacheTTL: time.Minute, MaxRetries: 3, BaseDelay: 2 * time.Second, MaxDelay: time.Minute, StealthMode: true},
+	"balanced":   {Name: "balanced", RPS: 5, Burst: 10, MaxPerHost: 2, MaxGlobal: 16, Jitter: 0.2, CacheTTL: 30 * time.Second, MaxRetries: 3, BaseDelay: time.Second, MaxDelay: 30 * time.Second, StealthMode: true},
+	"aggressive": {Name: "aggressive", RPS: 20, Burst: 40, MaxPerHost: 4, MaxGlobal: 32, Jitter: 0.1, CacheTTL: 10 * time.Second, MaxRetries: 2, BaseDelay: 500 * time.Millisecond, MaxDelay: 10 * time.Second, StealthMode: true},
+}
+
+// DefaultUserAgents is the rotation pool used when UARotation is on.
+var DefaultUserAgents = []string{
+	"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+	"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+	"Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0",
+}
+
+// FromConfig maps the top-level egress config onto a Profile. StealthMode=false
+// keeps the strict passthrough (the historical lab behaviour); true applies the
+// rate, burst, jitter and UA rotation.
+func FromConfig(cfg config.EgressProfile) Profile {
+	if !cfg.StealthMode {
+		return Profile{Name: "off"}
+	}
+	p, ok := ProfileByName(cfg.Profile)
+	if !ok || p.Name == "off" {
+		p = Profiles["balanced"]
+	}
+	if cfg.RequestsPerSecond > 0 {
+		p.RPS = cfg.RequestsPerSecond
+	}
+	if cfg.BurstSize > 0 {
+		p.Burst = cfg.BurstSize
+	}
+	if cfg.NoiseJitter > 0 && p.RPS > 0 {
+		p.Jitter = min(cfg.NoiseJitter.Seconds()*p.RPS, MaxJitter.Seconds()*p.RPS)
+	}
+	if cfg.UARotation {
+		p.UserAgents = append([]string(nil), DefaultUserAgents...)
+	}
+	p.StealthMode = true
+	return p
+}
+
+// ApplyConfig builds a governor from cfg and publishes it.
+func ApplyConfig(cfg config.EgressProfile) *Governor {
+	return SetProfile(FromConfig(cfg))
 }
 
 // ProfileByName returns the profile name names (off, quiet, balanced or
@@ -151,6 +196,7 @@ type Governor struct {
 	mu      sync.Mutex
 	hosts   map[string]*hostState
 	flights map[string]*flight
+	uaSeq   atomic.Uint64
 }
 
 type hostState struct {
@@ -471,9 +517,15 @@ func (d dynamicTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 const maxSharedBody = 2 << 20 // a larger response is neither coalesced nor cached
 
 func (t *transport) RoundTrip(req *http.Request) (*http.Response, error) {
-	if ua := t.g.p.UserAgent; ua != "" && req.Header.Get("User-Agent") == "" {
-		req = req.Clone(req.Context())
-		req.Header.Set("User-Agent", ua)
+	if req.Header.Get("User-Agent") == "" {
+		ua := t.g.p.UserAgent
+		if n := len(t.g.p.UserAgents); n > 0 {
+			ua = t.g.p.UserAgents[int(t.g.uaSeq.Add(1))%n]
+		}
+		if ua != "" {
+			req = req.Clone(req.Context())
+			req.Header.Set("User-Agent", ua)
+		}
 	}
 	task := taskKey(req.Context())
 	if task == "" || req.Method != http.MethodGet || (req.Body != nil && req.Body != http.NoBody) {

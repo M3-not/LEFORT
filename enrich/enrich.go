@@ -323,6 +323,19 @@ func (e *Engine) doDNS(id int64, host string) {
 			RecordValue: []string{cname},
 		})
 	}
+	// Chain the additional passes off the DNS result: takeover checks for a
+	// CNAME, certificate transparency for a domain, ASN pivots for each IP.
+	if len(data.CNAME) > 0 {
+		e.CheckSubdomainTakeover(id, host)
+	}
+	if e.enrichers.CertTransparency && strings.Contains(host, ".") {
+		e.CertTransparency(host)
+	}
+	if e.enrichers.ASNPivot {
+		for _, ip := range ips {
+			e.ASNPivot(ip)
+		}
+	}
 }
 
 // ---- HTTP probe ----

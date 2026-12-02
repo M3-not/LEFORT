@@ -11,22 +11,25 @@ import (
 	"github.com/Autumn-27/norma/llm"
 )
 
-// With the budget env vars unset the engine decides exactly as before (no round
-// stopped, no claim blocked, contexts untouched, every tool call let through);
-// a task budget flips the same decisions once the task cannot afford a worker.
-func TestEngineBudgetPassthroughAndGate(t *testing.T) {
+// With the budget env vars unset the engine runs under the sane default budget:
+// a fresh task is not stopped or blocked and every tool call is let through; a
+// small task budget flips the same decisions once the task cannot afford a worker.
+func TestEngineBudgetDefaultAndGate(t *testing.T) {
 	for _, k := range []string{"ARTEX_TASK_BUDGET_TOKENS", "ARTEX_TASK_BUDGET_TURNS", "ARTEX_INTENT_BUDGET_TOKENS", "ARTEX_INTENT_BUDGET_TURNS"} {
 		t.Setenv(k, "")
 	}
 	ctx, task := context.Background(), &Task{ID: "7"}
 	noSteer := func() (string, bool) { return "", false }
 	e := NewEngine(nil)
-	wctx, meter := e.budgetIntent(ctx, task.ID)
-	if e.budgetStop(ctx, task) || e.budgetBlocksClaim(task.ID) || e.budgetRoundCtx(ctx, task, false) != ctx || wctx != ctx || meter != nil {
-		t.Fatal("no budget: a decision or a context changed")
+	_, meter := e.budgetIntent(ctx, task.ID)
+	if meter == nil {
+		t.Fatal("unset env: want the sane default budget, got none")
+	}
+	if e.budgetStop(ctx, task) || e.budgetBlocksClaim(task.ID) {
+		t.Fatal("unset env: the default budget must not stop a fresh task")
 	}
 	if block, _, _ := (steerHooks{drain: noSteer}).PreToolUse(ctx, "Bash", nil); block {
-		t.Fatal("no budget: a tool call was refused")
+		t.Fatal("unset env: a tool call was refused")
 	}
 
 	t.Setenv("ARTEX_TASK_BUDGET_TOKENS", "100000")

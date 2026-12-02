@@ -750,6 +750,9 @@ func (t *ToolSet) WorkerTools() []actool.CoreTool {
 		t.leaseStatus(),
 		t.waitForLease(),
 		t.taskBriefTool(),
+		// Extended capability tools available to workers while executing an intent.
+		t.graphqlAudit(), t.wsFuzz(), t.recallTarget(), t.updateTargetMemory(),
+		t.hashCrack(), t.postexAttackMap(), t.listStoredCredentials(), t.generateTemplates(),
 		// The following tools are still [not given] to workers, reserved for
 		// planner/main (reading context, cross-work retrospection are planning duties; a
 		// worker only executes and writes back its single intent):

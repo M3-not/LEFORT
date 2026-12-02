@@ -103,13 +103,13 @@ func TestDispatchStopsUnderOneWorkerEstimate(t *testing.T) {
 	}
 }
 
-func TestBudgetUnsetIsPassthrough(t *testing.T) {
+func TestBudgetUnsetUsesSaneDefaults(t *testing.T) {
 	for _, v := range []string{"", "0", "abc"} {
 		for _, k := range []string{"ARTEX_TASK_BUDGET_TOKENS", "ARTEX_TASK_BUDGET_TURNS", "ARTEX_INTENT_BUDGET_TOKENS", "ARTEX_INTENT_BUDGET_TURNS"} {
 			t.Setenv(k, v)
 		}
-		if NewBudgetLedger(BudgetsFromEnv()) != nil {
-			t.Fatalf("env %q: got a ledger, want nil (no budget)", v)
+		if NewBudgetLedger(BudgetsFromEnv()) == nil {
+			t.Fatalf("env %q: got no ledger, want the sane default budget", v)
 		}
 	}
 	// Without a budget on ctx the planner input and the worker turns are unchanged.

@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"reflect"
 	"runtime"
 	"sync"
 	"testing"
@@ -38,7 +39,7 @@ func TestSetProfileConcurrentAndConsistent(t *testing.T) {
 	for _, name := range names {
 		p, _ := ProfileByName(name)
 		g := SetProfile(p)
-		if Current() != g || CurrentProfile().Name != name || Current().Profile() != CurrentProfile() {
+		if Current() != g || CurrentProfile().Name != name || !reflect.DeepEqual(Current().Profile(), CurrentProfile()) {
 			t.Fatalf("after SetProfile(%s): Current=%p want %p, CurrentProfile=%q", name, Current(), g, CurrentProfile().Name)
 		}
 	}

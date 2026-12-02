@@ -74,6 +74,12 @@ type EnrichConfig struct {
 	Concurrency  int      `json:"concurrency,omitempty"`
 }
 
+// EnrichConfigured reports whether the enrich block set any of the three
+// additional enricher toggles. An absent block (all false) keeps them on.
+func (c Config) EnrichConfigured() bool {
+	return c.Enrich.SubdomainTakeover || c.Enrich.CertTransparency || c.Enrich.ASNPivot
+}
+
 // SynthesizeConfig configures Nuclei template generation.
 type SynthesizeConfig struct {
 	Enabled bool   `json:"enabled"`

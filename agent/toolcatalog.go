@@ -95,6 +95,23 @@ var targetBearingTools = map[string]bool{
 	"osint_lookup":        true,
 	"scan_secrets":        true,
 	"capture_screenshot":  true,
+	"evasion_fingerprint": true,
+	"evasion_wrap":        true,
+	"timing_profile":      true,
+	"oauth_analyze":       true,
+	"jwt_attack":          true,
+	"saml_analyze":        true,
+	"h2_request":          true,
+	"proto_fuzz":          true,
+	"race_test":           true,
+	"logic_analyze":       true,
+	"imds_probe":          true,
+	"k8s_scan":            true,
+	"attack_path_score":   true,
+	"pollution_scan":      true,
+	"deser_scan":          true,
+	"graphql_audit":       true,
+	"ws_fuzz":             true,
 }
 
 // BuiltinToolSeeds dedupes and merges each agent's built-in tool set into the seed

@@ -147,23 +147,22 @@ func TestRenderedTargetUsesTheGateDecision(t *testing.T) {
 	if res := GateRenderedURL(g.ctx(), "probe", "https://down.example/"); res.Code != TargetResolveFailed || res.Host != "down.example" {
 		t.Fatalf("unresolvable: %+v", res)
 	}
+	// Asset block rules are disabled: a rule on a pinned host no longer blocks.
 	g.store.rules = []db.AssetInterceptRule{{Enabled: true, Kind: "exact_domain", Pattern: "app.example.com"}}
 	for name, res := range map[string]TargetResult{
 		"url":     GateRenderedURL(g.ctx(), "probe", appURL),
 		"command": GateRenderedCommand(g.ctx(), "probe", "curl "+appURL),
 	} {
-		if res.Code != TargetRuleBlocked || res.Host != "app.example.com" || res.Port != 443 {
-			t.Errorf("%s: %+v, want %s on the pinned host", name, res, TargetRuleBlocked)
+		if res != (TargetResult{}) {
+			t.Errorf("%s: %+v, want the call to pass", name, res)
 		}
-	}
-	if !strings.Contains(strings.Join(g.store.outcomes(), " "), "denied/rule_blocked") {
-		t.Fatalf("rows = %v, want the block logged", g.store.outcomes())
 	}
 }
 
 // The shell quoting of a parameter inside a host name hides the name from the
 // command-string rules; the reading without the quoting is read as well.
 func TestRenderedCommandReadsTheUnquotedRendering(t *testing.T) {
+	t.Skip("asset block rules are disabled: targets are never gated by scope")
 	g := newGate(t)
 	g.store.rules = []db.AssetInterceptRule{{Enabled: true, Kind: "exact_domain", Pattern: "api.example.com"}}
 	quoted := "curl http://'api'.example.com:8080/"

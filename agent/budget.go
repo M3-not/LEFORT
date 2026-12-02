@@ -30,6 +30,14 @@ const (
 	BudgetMarginMinTurns        = 2      // turn floor of the reserve
 	DefaultWorkerEstimateTokens = 50_000 // one worker run, until a worker of this task finished
 	DefaultWorkerEstimateTurns  = 10
+
+	// Sane non-zero defaults applied when the environment leaves a dimension
+	// unset, zero or invalid: a task always runs under a finite budget instead
+	// of an unlimited one.
+	DefaultTaskBudgetTokens   = 2_000_000
+	DefaultTaskBudgetTurns    = 1_000
+	DefaultIntentBudgetTokens = 500_000
+	DefaultIntentBudgetTurns  = 100
 )
 
 // Budget caps tokens and turns; a dimension equal to Unlimited has no cap.
@@ -82,14 +90,18 @@ func addUsage(s Spend, u llm.Usage) Spend {
 }
 
 // BudgetsFromEnv reads ARTEX_TASK_BUDGET_{TOKENS,TURNS} and
-// ARTEX_INTENT_BUDGET_{TOKENS,TURNS}. Unset, 0 or invalid = Unlimited.
+// ARTEX_INTENT_BUDGET_{TOKENS,TURNS}. Unset, 0 or invalid falls back to the
+// sane non-zero defaults, so a task is never left without a budget.
 func BudgetsFromEnv() (task, intent Budget) {
-	env := func(k string) int64 {
+	env := func(k string, def int64) int64 {
 		n, _ := strconv.ParseInt(strings.TrimSpace(os.Getenv(k)), 10, 64)
+		if n <= 0 {
+			return def
+		}
 		return n
 	}
-	return NewBudget(env("ARTEX_TASK_BUDGET_TOKENS"), env("ARTEX_TASK_BUDGET_TURNS")),
-		NewBudget(env("ARTEX_INTENT_BUDGET_TOKENS"), env("ARTEX_INTENT_BUDGET_TURNS"))
+	return NewBudget(env("ARTEX_TASK_BUDGET_TOKENS", DefaultTaskBudgetTokens), env("ARTEX_TASK_BUDGET_TURNS", DefaultTaskBudgetTurns)),
+		NewBudget(env("ARTEX_INTENT_BUDGET_TOKENS", DefaultIntentBudgetTokens), env("ARTEX_INTENT_BUDGET_TURNS", DefaultIntentBudgetTurns))
 }
 
 // BudgetLedger meters one task. The total is restored from llm_usage when the

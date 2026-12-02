@@ -424,28 +424,39 @@ func (s *Server) Wait(ctx context.Context) error {
 	}
 }
 
-// agentMaxTurns returns the configured max_turns for an agent key (0 = unlimited,
-// also the fallback when no DB or no row).
+const (
+	// defaultAgentMaxTurns is the per-run turn cap used when an agent has no
+	// configured limit (0 in the DB means unlimited): a finite default keeps a
+	// run from looping forever.
+	defaultAgentMaxTurns = 200
+	// defaultAgentRunSeconds is the wall-clock run budget used when an agent has
+	// no configured value (0 = unlimited).
+	defaultAgentRunSeconds = 1200
+)
+
+// agentMaxTurns returns the configured max_turns for an agent key. A configured
+// value of 0 (unlimited) or a missing row falls back to a sane non-zero cap.
 func (s *Server) agentMaxTurns(key string) int {
 	if s.m.pg == nil {
-		return 0
+		return defaultAgentMaxTurns
 	}
 	a, err := s.m.pg.GetAgentByKey(key)
-	if err != nil || a == nil {
-		return 0
+	if err != nil || a == nil || a.MaxTurns <= 0 {
+		return defaultAgentMaxTurns
 	}
 	return a.MaxTurns
 }
 
 // agentRunSeconds returns the configured wall-clock run budget (seconds) for an
-// agent key (0 = unlimited; 1200 fallback when no DB or no row, matching schema).
+// agent key. A configured value of 0 (unlimited) or a missing row falls back to
+// a sane non-zero default.
 func (s *Server) agentRunSeconds(key string) int {
 	if s.m.pg == nil {
-		return 1200
+		return defaultAgentRunSeconds
 	}
 	a, err := s.m.pg.GetAgentByKey(key)
-	if err != nil || a == nil {
-		return 1200
+	if err != nil || a == nil || a.RunSecs <= 0 {
+		return defaultAgentRunSeconds
 	}
 	return a.RunSecs
 }
@@ -808,6 +819,7 @@ func (s *Server) Handler() http.Handler {
 
 	mux.HandleFunc("GET /api/health", s.health)
 	mux.HandleFunc("GET /api/ready", s.ready)
+	mux.HandleFunc("GET /coord/status", s.coordStatus)
 	mux.HandleFunc("GET /api/stats", s.stats)
 	mux.HandleFunc("GET /api/logs", s.getLogs)
 	mux.HandleFunc("GET /api/logs/history", s.getLogsHistory)
@@ -4754,6 +4766,10 @@ func (s *Server) getReport(w http.ResponseWriter, r *http.Request) {
 		Title: t.Description, Goal: t.Goal, GeneratedAt: time.Now(),
 		AssetCounts: counts, Findings: findings, Coverage: ledger,
 		Quality: quality, Enrichment: enrichment,
+	}
+	if cb := s.m.ChainBuilder(); cb != nil {
+		_ = cb.IngestEvidence(r.Context(), s.evidenceStore(), 1000)
+		in.AttackPaths = cb.Markdown()
 	}
 	if strings.EqualFold(r.URL.Query().Get("format"), "pdf") {
 		body, err := report.PDF(in)

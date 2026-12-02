@@ -2819,6 +2819,12 @@ func (t *ToolSet) PlannerTools() []actool.CoreTool {
 		// list_untested_assets: query untested assets in this task's scope on demand
 		// (by type + paginated), and decide on supplementary testing yourself.
 		t.listUntestedAssets(),
+		// Extended capability tools (chain, synthesize, graphql/ws, cloud, postex,
+		// coord, target memory, credential store, hash cracking).
+		t.findAttackPaths(), t.generateTemplates(), t.graphqlAudit(), t.wsFuzz(),
+		t.recallTarget(), t.updateTargetMemory(), t.hashCrack(), t.cloudEnumerate(),
+		t.postexAttackMap(), t.coordNextAsset(), t.listStoredCredentials(),
+		t.sliverSessions(), t.lightAgentCommand(),
 	}
 }
 

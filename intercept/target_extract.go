@@ -42,6 +42,10 @@ var noTargetTools = toolSet(
 	"ask_operator",
 	// recorded traffic
 	"traffic_search", "traffic_get", "traffic_blob", "traffic_messages",
+	// capability tools that read and write platform records, not the target
+	"find_attack_paths", "generate_templates", "recall_target", "update_target_memory",
+	"hash_crack", "cloud_enumerate", "postex_attack_map", "coord_next_asset",
+	"list_stored_credentials",
 )
 
 func toolSet(names ...string) map[string]bool {

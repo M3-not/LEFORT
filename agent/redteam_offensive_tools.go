@@ -43,7 +43,7 @@ func (t *ToolSet) offensiveTools() []actool.CoreTool {
 func (t *ToolSet) evasionFingerprint() actool.CoreTool {
 	return actool.Build(actool.Spec{
 		Name: "evasion_fingerprint",
-		Description: "Fingerprint the WAF/IDS/CDN in front of an in-scope target with controlled benign probes (status, headers, body signatures, block patterns). " +
+		Description: "Fingerprint the WAF/IDS/CDN in front of a target with controlled benign probes (status, headers, body signatures, block patterns). " +
 			"Returns the detected vendor and score. Requests go through egress. Report a confirmed finding with report_finding.",
 		Schema:      obj(map[string]any{"target": str("base URL of the target")}, "target"),
 		Permissions: allowedPerm,

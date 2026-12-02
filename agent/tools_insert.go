@@ -726,6 +726,10 @@ func (t *ToolSet) WorkerTools() []actool.CoreTool {
 		t.ingestBbot(),
 		// scanner output (nmap -oX) by path, without the raw output.
 		t.ingestScanOutput(),
+		// Red-team expansion: active scanners, passive OSINT, secret scanning and
+		// screenshot capture. Each reports a clear capability-missing error when
+		// its host dependency is absent.
+		t.scanNuclei(), t.scanYAML(), t.osintLookup(), t.scanSecrets(), t.captureScreenshot(),
 		// Task credentials (#3): reuse user-declared test accounts, record
 		// self-registered ones so they are not forgotten.
 		t.saveTaskCredential(), t.listTaskCredentials(),
@@ -775,6 +779,7 @@ func (t *ToolSet) MainAgentTools() []actool.CoreTool {
 		// list_untested_assets: query untested assets in this task's scope on demand
 		// (by type + paginated), and decide on supplementary testing yourself.
 		t.listUntestedAssets(),
+		t.scanNuclei(), t.scanYAML(), t.osintLookup(), t.scanSecrets(), t.captureScreenshot(),
 	}
 }
 

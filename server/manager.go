@@ -22,6 +22,7 @@ import (
 	pgdb "github.com/Autumn-27/artex/db"
 	"github.com/Autumn-27/artex/egress"
 	"github.com/Autumn-27/artex/enrich"
+	"github.com/Autumn-27/artex/evidence"
 	"github.com/Autumn-27/artex/guard"
 	"github.com/Autumn-27/artex/intercept"
 	"github.com/Autumn-27/artex/traffic"
@@ -568,6 +569,17 @@ func NewManager(dir, proxyAddr string) (*Manager, error) {
 		}
 	}
 	m.enrich = enrich.New(m.assets, m.ProxyAddr, 4)
+	// Wire the red-team expansion tools (active scanners, OSINT, secrets,
+	// screenshots) with the process stores. Config is read once; a missing file
+	// yields the package defaults.
+	if cfg, err := config.Load(); err == nil {
+		agent.SetDefaultRedteamDeps(&agent.RedteamDeps{
+			Config:    cfg,
+			ProxyAddr: m.ProxyAddr,
+			Traffic:   m.traffic,
+			Evidence:  evidence.New(m.pg, m.traffic, filepath.Join(m.dir, "evidence")),
+		})
+	}
 	// Reconcile the seeded browser MCP with the persisted capture state, so a
 	// restart with capture already on keeps Playwright routed through the proxy.
 	m.syncBrowserMCPProxy()

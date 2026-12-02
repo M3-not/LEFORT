@@ -153,10 +153,14 @@ type ToolSet struct {
 	as                  *db.AssetStore   // asset store (optional; nil = asset tools not available)
 	cs                  *db.CompanyStore // company store (optional)
 	ts                  *db.ExplorationStore
-	statefulGuard       *intercept.StatefulTargetGuard
-	strictGateConstant  *bool
-	worker              string
-	taskID              int64 // PG tasks.id; 0 when unknown (tests / orchestrator cross-task reads)
+	// redteam carries the host-injected wiring for the active-scanning and
+	// passive-recon tools (nuclei, yaml templates, OSINT, secrets, screenshots).
+	// nil falls back to the process-wide bundle set by the server.
+	redteam            *RedteamDeps
+	statefulGuard      *intercept.StatefulTargetGuard
+	strictGateConstant *bool
+	worker             string
+	taskID             int64 // PG tasks.id; 0 when unknown (tests / orchestrator cross-task reads)
 	// coverageDisabled mirrors tasks.coverage_enabled=false. Stored inverted so the
 	// zero value (all existing ToolSet constructions) means ENABLED — matching the
 	// DB default (true). When true: graphOverviewData drops the coverage block, the
@@ -213,6 +217,10 @@ type ToolSet struct {
 	// Wired for the main agent + cross-task orchestration; nil elsewhere → falls back
 	// to the bare notify.
 	notifyHint func(origin string, texts []string)
+	// caps holds the optional cross-package services (credential store, target
+	// memory, attack-path graph, template generator, GraphQL/WS auditors, cloud
+	// enumerator, postex mapper, coord pool). nil = use DefaultCapabilities().
+	caps *Capabilities
 }
 
 // SetNotifyGoal wires the goal-add trigger callback (see ToolSet.notifyGoal). Set only

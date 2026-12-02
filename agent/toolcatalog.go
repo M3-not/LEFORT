@@ -82,6 +82,21 @@ func builtinToolsByAgent() map[string][]actool.CoreTool {
 // given to no agent by default; bind it manually when needed.
 var defaultUnbound = map[string]bool{"goal_met": true}
 
+// targetBearingTools are built-in tools that contact the target directly (the
+// red-team scanners, passive OSINT lookups and screenshot capture). They stay in
+// the execution agents' base tool set so the target gate scans their input and
+// enforces scope, but they are not seeded as domain tools: the catalog and its
+// "domain tools declare no target" invariant (see intercept.noTargetTools) cover
+// only tools that read and write the platform's own records. Like WebFetch and
+// Bash, they pass through ToolResolve untouched because they have no DB row.
+var targetBearingTools = map[string]bool{
+	"scan_nuclei":         true,
+	"scan_yaml_templates": true,
+	"osint_lookup":        true,
+	"scan_secrets":        true,
+	"capture_screenshot":  true,
+}
+
 // BuiltinToolSeeds dedupes and merges each agent's built-in tool set into the seed
 // list: tools with the same name (e.g. list_assets, which several agents have)
 // merge into one record, with Agents as the union; tools in defaultUnbound are
@@ -110,6 +125,9 @@ func BuiltinToolSeeds() []ToolSeed {
 
 	out := make([]ToolSeed, 0, len(keys))
 	for _, k := range keys {
+		if targetBearingTools[k] {
+			continue // target-bearing tools are gated, not domain tools; never seeded
+		}
 		a := m[k]
 		agents := a.agents
 		if defaultUnbound[k] {

@@ -2,6 +2,7 @@ package intel
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -85,6 +86,21 @@ func ParseNucleiJSON(r io.Reader) ([]NucleiFinding, error) {
 		return out, fmt.Errorf("nuclei: read: %w", err)
 	}
 	return out, nil
+}
+
+// ParseNucleiLine parses one line of `nuclei -jsonl` output. A blank line
+// returns ok=false. It is the streaming counterpart of ParseNucleiJSON, used by
+// the native runner so findings are surfaced while the scanner is still running.
+func ParseNucleiLine(line []byte) (NucleiFinding, bool, error) {
+	line = bytes.TrimSpace(line)
+	if len(line) == 0 {
+		return NucleiFinding{}, false, nil
+	}
+	var l nucleiLine
+	if err := json.Unmarshal(line, &l); err != nil {
+		return NucleiFinding{}, false, err
+	}
+	return l.finding(), true, nil
 }
 
 func (l nucleiLine) finding() NucleiFinding {

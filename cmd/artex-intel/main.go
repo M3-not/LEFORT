@@ -26,7 +26,9 @@ import (
 	"text/tabwriter"
 
 	"github.com/Autumn-27/artex/config"
+	"github.com/Autumn-27/artex/db"
 	"github.com/Autumn-27/artex/intel"
+	"github.com/Autumn-27/artex/report"
 )
 
 const usage = `artex-intel — offline analysis for ARTEX findings
@@ -188,6 +190,7 @@ func runNuclei(args []string, stdout, stderr io.Writer) int {
 	fs.SetOutput(stderr)
 	input := fs.String("input", "", "Nuclei JSONL export (default: stdin)")
 	asJSON := fs.Bool("json", false, "print the parsed findings as JSON")
+	sarifOut := fs.String("sarif", "", "write a SARIF 2.1.0 report to this path")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -205,6 +208,34 @@ func runNuclei(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		fmt.Fprintf(stderr, "%v\n", err)
 		return 1
+	}
+	if strings.TrimSpace(*sarifOut) != "" {
+		fsRows := make([]*db.DBFinding, 0, len(hits))
+		for i, h := range hits {
+			fsRows = append(fsRows, &db.DBFinding{
+				ID:        int64(i + 1),
+				VulnClass: intel.VulnClassForNuclei(h),
+				Name:      h.Name,
+				Severity:  intel.ARTEXSeverity(h.Severity),
+				Summary:   h.Description,
+				Evidence:  intel.EvidenceForNuclei(h),
+			})
+		}
+		data, err := report.SARIF(fsRows, nil)
+		if err != nil {
+			fmt.Fprintf(stderr, "%v\n", err)
+			return 1
+		}
+		if err := report.ValidateSARIF(data); err != nil {
+			fmt.Fprintf(stderr, "invalid SARIF: %v\n", err)
+			return 1
+		}
+		if err := os.WriteFile(*sarifOut, data, 0o644); err != nil {
+			fmt.Fprintf(stderr, "%v\n", err)
+			return 1
+		}
+		fmt.Fprintf(stdout, "wrote %d finding(s) to %s\n", len(fsRows), *sarifOut)
+		return 0
 	}
 	if *asJSON {
 		enc := json.NewEncoder(stdout)

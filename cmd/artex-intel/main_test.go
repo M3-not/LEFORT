@@ -156,3 +156,24 @@ func TestRunMemory(t *testing.T) {
 		t.Fatalf("memory output missing stored entry:\n%s", out.String())
 	}
 }
+
+func TestRunNucleiSARIF(t *testing.T) {
+	dir := t.TempDir()
+	in := filepath.Join(dir, "nuclei.jsonl")
+	line := `{"template-id":"exposed-panel","info":{"name":"Exposed panel","severity":"medium","tags":["exposure"]},"matched-at":"https://example.test/admin"}`
+	if err := os.WriteFile(in, []byte(line+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	outPath := filepath.Join(dir, "out.sarif")
+	var out, errb bytes.Buffer
+	if code := run([]string{"nuclei", "--input", in, "--sarif", outPath}, &out, &errb); code != 0 {
+		t.Fatalf("nuclei --sarif exit %d, stderr=%s", code, errb.String())
+	}
+	data, err := os.ReadFile(outPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(data), `"version": "2.1.0"`) || !strings.Contains(string(data), `"runs"`) {
+		t.Fatalf("unexpected SARIF output:\n%s", data)
+	}
+}

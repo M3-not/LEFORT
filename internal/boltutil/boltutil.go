@@ -13,9 +13,9 @@ import (
 )
 
 var (
-	mu    sync.Mutex
-	open  = map[string]*bolt.DB{}
-	refs  = map[string]int{}
+	mu   sync.Mutex
+	open = map[string]*bolt.DB{}
+	refs = map[string]int{}
 )
 
 // Open returns the process-wide handle for path, opening it on first use. The

@@ -1,4 +1,4 @@
-module github.com/Autumn-27/artex
+module github.com/M3-not/lefort
 
 go 1.26.8
 

@@ -15,21 +15,21 @@ import (
 	acperm "github.com/Autumn-27/norma/permission"
 	actool "github.com/Autumn-27/norma/tool"
 
-	"github.com/Autumn-27/artex/auth"
-	"github.com/Autumn-27/artex/browser"
-	"github.com/Autumn-27/artex/config"
-	"github.com/Autumn-27/artex/dedup"
-	"github.com/Autumn-27/artex/egress"
-	"github.com/Autumn-27/artex/egress/uapool"
-	"github.com/Autumn-27/artex/evidence"
-	"github.com/Autumn-27/artex/intel"
-	"github.com/Autumn-27/artex/nuclei"
-	"github.com/Autumn-27/artex/oob"
-	"github.com/Autumn-27/artex/osint"
-	"github.com/Autumn-27/artex/scan"
-	"github.com/Autumn-27/artex/secrets"
-	"github.com/Autumn-27/artex/traffic"
-	"github.com/Autumn-27/artex/yamltpl"
+	"github.com/M3-not/lefort/auth"
+	"github.com/M3-not/lefort/browser"
+	"github.com/M3-not/lefort/config"
+	"github.com/M3-not/lefort/dedup"
+	"github.com/M3-not/lefort/egress"
+	"github.com/M3-not/lefort/egress/uapool"
+	"github.com/M3-not/lefort/evidence"
+	"github.com/M3-not/lefort/intel"
+	"github.com/M3-not/lefort/nuclei"
+	"github.com/M3-not/lefort/oob"
+	"github.com/M3-not/lefort/osint"
+	"github.com/M3-not/lefort/scan"
+	"github.com/M3-not/lefort/secrets"
+	"github.com/M3-not/lefort/traffic"
+	"github.com/M3-not/lefort/yamltpl"
 )
 
 // RedteamDeps is the host-injected wiring the red-team tools need. It is set
@@ -124,7 +124,7 @@ func (t *ToolSet) scanNuclei() actool.CoreTool {
 	return actool.Build(actool.Spec{
 		Name: "scan_nuclei",
 		Description: "Run the native Nuclei scanner against explicit targets. " +
-			"The binary is located from nuclei.binary / ARTEX_NUCLEI_BINARY or PATH; if it is absent the call fails with a capability-missing error. " +
+			"The binary is located from nuclei.binary / LEFORT_NUCLEI_BINARY or PATH; if it is absent the call fails with a capability-missing error. " +
 			"Target traffic goes through the recording/egress proxy and Nuclei's rate limit. Returns the parsed findings.",
 		Schema: obj(map[string]any{
 			"targets":      map[string]any{"type": "array", "items": str("URL or host")},
@@ -418,7 +418,7 @@ func dedupScanFindings(fs []scan.Finding, opts dedup.Options) []scan.Finding {
 			Name:       f.Name,
 			Summary:    f.Description,
 			TemplateID: f.TemplateID,
-			Severity:   f.ARTEXSeverity(),
+			Severity:   f.LEFORTSeverity(),
 		}
 	}
 	var out []scan.Finding

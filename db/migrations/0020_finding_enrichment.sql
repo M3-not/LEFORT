@@ -6,7 +6,7 @@
 -- unchanged. One row per finding, replaced on every re-enrichment.
 --
 -- state records provenance, not confidence: 'enriched' means the CVSS/CWE came
--- from NVD, 'heuristic' means ARTEX's local scorer produced them, and
+-- from NVD, 'heuristic' means LEFORT's local scorer produced them, and
 -- 'unenriched' means nothing could be scored. nvd_status keeps "no CVE for this
 -- finding" (no-cve / not-found) apart from "the lookup failed" (error /
 -- offline), so a report never presents a failed lookup as an absence of risk.

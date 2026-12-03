@@ -5,7 +5,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/M3-not/lefort/traffic"
 )
 
 // ArtifactStore persists the full secret value in the local evidence store.

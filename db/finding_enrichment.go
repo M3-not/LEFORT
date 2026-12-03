@@ -9,7 +9,7 @@ import (
 )
 
 // PoCRef is one public proof-of-concept reference. It is a link and metadata
-// only; ARTEX never downloads or executes PoC code.
+// only; LEFORT never downloads or executes PoC code.
 type PoCRef struct {
 	Source      string `json:"source"`
 	URL         string `json:"url"`
@@ -23,7 +23,7 @@ type PoCRef struct {
 // without touching the finding record.
 //
 // State is provenance, not confidence: "enriched" (from NVD), "heuristic"
-// (ARTEX's local scorer) or "unenriched" (nothing could be scored). NVDStatus
+// (LEFORT's local scorer) or "unenriched" (nothing could be scored). NVDStatus
 // separates "no CVE for this finding" from "the lookup failed", so a report
 // never presents a failed lookup as an absence of risk.
 type FindingEnrichment struct {

@@ -1,5 +1,5 @@
 // Package nuclei runs the Nuclei scanner as a supervised child process and
-// streams its JSONL output into ARTEX's shared finding model. It complements
+// streams its JSONL output into LEFORT's shared finding model. It complements
 // the existing JSONL importer in intel/: that path analyses an export an
 // operator supplies, this path drives the scanner itself.
 //
@@ -23,8 +23,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Autumn-27/artex/intel"
-	"github.com/Autumn-27/artex/scan"
+	"github.com/M3-not/lefort/intel"
+	"github.com/M3-not/lefort/scan"
 )
 
 // ErrCapabilityMissing is returned when no Nuclei binary can be located. The
@@ -72,7 +72,7 @@ func (r *Runner) Locate() (string, error) {
 	}
 	path, err := r.lookPath(bin)
 	if err != nil {
-		return "", fmt.Errorf("%w: %q is not in PATH; install Nuclei or set nuclei.binary / ARTEX_NUCLEI_BINARY", ErrCapabilityMissing, bin)
+		return "", fmt.Errorf("%w: %q is not in PATH; install Nuclei or set nuclei.binary / LEFORT_NUCLEI_BINARY", ErrCapabilityMissing, bin)
 	}
 	return path, nil
 }
@@ -126,7 +126,7 @@ func (r *Runner) RunStream(ctx context.Context, targets []string, onFinding func
 	if err != nil {
 		return err
 	}
-	dir, err := os.MkdirTemp("", "artex-nuclei-")
+	dir, err := os.MkdirTemp("", "lefort-nuclei-")
 	if err != nil {
 		return fmt.Errorf("nuclei: temp dir: %w", err)
 	}

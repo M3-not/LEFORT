@@ -89,8 +89,8 @@ func addUsage(s Spend, u llm.Usage) Spend {
 	return Spend{s.Tokens + int64(u.InputTokens+u.OutputTokens), s.Turns + 1}
 }
 
-// BudgetsFromEnv reads ARTEX_TASK_BUDGET_{TOKENS,TURNS} and
-// ARTEX_INTENT_BUDGET_{TOKENS,TURNS}. Unset, 0 or invalid falls back to the
+// BudgetsFromEnv reads LEFORT_TASK_BUDGET_{TOKENS,TURNS} and
+// LEFORT_INTENT_BUDGET_{TOKENS,TURNS}. Unset, 0 or invalid falls back to the
 // sane non-zero defaults, so a task is never left without a budget.
 func BudgetsFromEnv() (task, intent Budget) {
 	env := func(k string, def int64) int64 {
@@ -100,8 +100,8 @@ func BudgetsFromEnv() (task, intent Budget) {
 		}
 		return n
 	}
-	return NewBudget(env("ARTEX_TASK_BUDGET_TOKENS", DefaultTaskBudgetTokens), env("ARTEX_TASK_BUDGET_TURNS", DefaultTaskBudgetTurns)),
-		NewBudget(env("ARTEX_INTENT_BUDGET_TOKENS", DefaultIntentBudgetTokens), env("ARTEX_INTENT_BUDGET_TURNS", DefaultIntentBudgetTurns))
+	return NewBudget(env("LEFORT_TASK_BUDGET_TOKENS", DefaultTaskBudgetTokens), env("LEFORT_TASK_BUDGET_TURNS", DefaultTaskBudgetTurns)),
+		NewBudget(env("LEFORT_INTENT_BUDGET_TOKENS", DefaultIntentBudgetTokens), env("LEFORT_INTENT_BUDGET_TURNS", DefaultIntentBudgetTurns))
 }
 
 // BudgetLedger meters one task. The total is restored from llm_usage when the

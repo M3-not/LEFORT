@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
+	"github.com/M3-not/lefort/agent"
+	"github.com/M3-not/lefort/db"
 )
 
 // With no configuration at all, the resolved result must be all zeros — i.e. the

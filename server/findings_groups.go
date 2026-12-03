@@ -9,7 +9,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/M3-not/lefort/db"
 )
 
 const maxFindingFollowUpRunes = 4000

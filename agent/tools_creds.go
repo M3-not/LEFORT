@@ -4,9 +4,9 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/Autumn-27/artex/auth"
-	"github.com/Autumn-27/artex/db"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/M3-not/lefort/auth"
+	"github.com/M3-not/lefort/db"
 )
 
 // Task credential tools (#3): a per-task record of test accounts. User-declared

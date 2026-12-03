@@ -11,11 +11,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intercept"
 	"github.com/Autumn-27/norma/permission"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/M3-not/lefort/agent"
+	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/lefort/intercept"
 )
 
 // jsonResult marshals v to a JSON tool result.

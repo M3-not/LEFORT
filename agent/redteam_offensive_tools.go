@@ -9,20 +9,21 @@ import (
 
 	actool "github.com/Autumn-27/norma/tool"
 
-	"github.com/Autumn-27/artex/auth/jwt"
-	"github.com/Autumn-27/artex/auth/oauth"
-	"github.com/Autumn-27/artex/auth/saml"
-	"github.com/Autumn-27/artex/cloud/k8s"
-	"github.com/Autumn-27/artex/cloud/meta"
-	"github.com/Autumn-27/artex/egress/timing"
-	"github.com/Autumn-27/artex/evasion"
-	"github.com/Autumn-27/artex/fuzz"
-	"github.com/Autumn-27/artex/fuzz/deser"
-	"github.com/Autumn-27/artex/logic"
-	"github.com/Autumn-27/artex/oob"
-	"github.com/Autumn-27/artex/planner"
-	"github.com/Autumn-27/artex/proto"
-	"github.com/Autumn-27/artex/race"
+	"github.com/M3-not/lefort/auth/jwt"
+	"github.com/M3-not/lefort/auth/oauth"
+	"github.com/M3-not/lefort/auth/saml"
+	"github.com/M3-not/lefort/cloud/k8s"
+	"github.com/M3-not/lefort/cloud/meta"
+	"github.com/M3-not/lefort/egress/timing"
+	"github.com/M3-not/lefort/evasion"
+	"github.com/M3-not/lefort/fuzz"
+	"github.com/M3-not/lefort/fuzz/deser"
+	"github.com/M3-not/lefort/logic"
+	"github.com/M3-not/lefort/oob"
+	"github.com/M3-not/lefort/planner"
+	"github.com/M3-not/lefort/proto"
+	"github.com/M3-not/lefort/proxy"
+	"github.com/M3-not/lefort/race"
 )
 
 // offensiveTools returns the Group 1-6 tools. They are additive to the prior
@@ -301,10 +302,22 @@ func (t *ToolSet) h2Request() actool.CoreTool {
 			if err != nil {
 				return actool.Errorf(err.Error()), nil
 			}
+			upgraded, err := proxy.H2CUpgradeRequest(r)
+			if err != nil {
+				return actool.Errorf(err.Error()), nil
+			}
+			pseudo, err := proxy.PseudoHeaderRequest(method, r.URL.Scheme, r.URL.Host, r.URL.RequestURI(), nil)
+			if err != nil {
+				return actool.Errorf(err.Error()), nil
+			}
 			return jsonResult(map[string]any{
-				"alpn":    []string{"h2", "http/1.1"},
-				"h2c":     map[string]string{"Connection": "Upgrade, HTTP2-Settings", "Upgrade": "h2c"},
-				"pseudo":  map[string]string{":method": method, ":authority": r.URL.Host, ":path": r.URL.RequestURI(), ":scheme": r.URL.Scheme},
+				"alpn": proxy.ALPNProtos(),
+				"h2c": map[string]string{
+					"Connection":     upgraded.Header.Get("Connection"),
+					"Upgrade":        upgraded.Header.Get("Upgrade"),
+					"HTTP2-Settings": upgraded.Header.Get("HTTP2-Settings"),
+				},
+				"pseudo":  map[string]string{":method": pseudo.Method, ":authority": pseudo.Host, ":path": pseudo.URL.RequestURI(), ":scheme": pseudo.URL.Scheme},
 				"streams": true,
 			})
 		},

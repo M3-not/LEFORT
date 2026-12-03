@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/config"
+	"github.com/M3-not/lefort/config"
 )
 
 func TestFromConfigStealthOffIsPassthrough(t *testing.T) {

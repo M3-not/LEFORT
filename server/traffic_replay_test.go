@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/traffic"
-	"github.com/Autumn-27/artex/traffic/rewrite"
+	"github.com/M3-not/lefort/traffic"
+	"github.com/M3-not/lefort/traffic/rewrite"
 )
 
 // replayServer wires a Server like ingestServer. With traffic off,

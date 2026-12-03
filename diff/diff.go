@@ -9,8 +9,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Autumn-27/artex/dedup"
-	"github.com/Autumn-27/artex/report"
+	"github.com/M3-not/lefort/dedup"
+	"github.com/M3-not/lefort/report"
 )
 
 // Class is one diff classification.
@@ -218,8 +218,8 @@ func SARIF(rep Report) ([]byte, error) {
 		"version": "2.1.0",
 		"runs": []map[string]any{{
 			"tool": map[string]any{"driver": map[string]any{
-				"name": "ARTEX-diff", "version": "1.0",
-				"informationUri": "https://github.com/Autumn-27/artex",
+				"name": "LEFORT-diff", "version": "1.0",
+				"informationUri": "https://github.com/M3-not/lefort",
 				"rules":          ruleList,
 			}},
 			"results": results,

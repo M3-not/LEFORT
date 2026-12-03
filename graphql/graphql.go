@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/egress"
+	"github.com/M3-not/lefort/egress"
 )
 
 // Payloads is the shared injection list.

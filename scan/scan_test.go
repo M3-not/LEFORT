@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/intel"
+	"github.com/M3-not/lefort/intel"
 )
 
 func TestFromNucleiPreservesMetadata(t *testing.T) {
@@ -23,20 +23,20 @@ func TestFromNucleiPreservesMetadata(t *testing.T) {
 	if f.CVE != "CVE-2021-44228" {
 		t.Fatalf("cve not normalised: %q", f.CVE)
 	}
-	if f.ARTEXSeverity() != "critical" {
-		t.Fatalf("severity = %q", f.ARTEXSeverity())
+	if f.LEFORTSeverity() != "critical" {
+		t.Fatalf("severity = %q", f.LEFORTSeverity())
 	}
 	if f.VulnClass() != "rce" {
 		t.Fatalf("vuln class = %q", f.VulnClass())
 	}
 }
 
-func TestARTEXSeverityFallsBackToCVSS(t *testing.T) {
+func TestLEFORTSeverityFallsBackToCVSS(t *testing.T) {
 	f := Finding{Severity: "info", CVSSScore: 7.5}
-	if got := f.ARTEXSeverity(); got != "high" {
+	if got := f.LEFORTSeverity(); got != "high" {
 		t.Fatalf("severity = %q, want high", got)
 	}
-	if got := (Finding{Severity: "unknown"}).ARTEXSeverity(); got != "low" {
+	if got := (Finding{Severity: "unknown"}).LEFORTSeverity(); got != "low" {
 		t.Fatalf("unknown severity = %q, want low", got)
 	}
 }

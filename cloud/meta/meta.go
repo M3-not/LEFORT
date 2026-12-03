@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/egress"
+	"github.com/M3-not/lefort/egress"
 )
 
 // ATTACK techniques reported with metadata findings.

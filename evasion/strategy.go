@@ -100,7 +100,7 @@ func (st Strategy) Wrap(payload string) Variant {
 		v.Applied = append(v.Applied, "chunked")
 	}
 	if st.Multipart {
-		v.ContentType = "multipart/form-data; boundary=----artex" + strings.Repeat("0", 8)
+		v.ContentType = "multipart/form-data; boundary=----lefort" + strings.Repeat("0", 8)
 		v.Applied = append(v.Applied, "multipart")
 	}
 	return v
@@ -119,7 +119,7 @@ func (v Variant) ApplyToRequest(req *http.Request) {
 		req.Header.Set("Content-Type", v.ContentType)
 	}
 	if len(v.HeaderOrder) > 0 {
-		req.Header.Set("X-ARTEX-Header-Order", strings.Join(v.HeaderOrder, ","))
+		req.Header.Set("X-LEFORT-Header-Order", strings.Join(v.HeaderOrder, ","))
 	}
 }
 

@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Autumn-27/artex/internal/boltutil"
-	"github.com/Autumn-27/artex/memory"
+	"github.com/M3-not/lefort/internal/boltutil"
+	"github.com/M3-not/lefort/memory"
 	bolt "go.etcd.io/bbolt"
 )
 

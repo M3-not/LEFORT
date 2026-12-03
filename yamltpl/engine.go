@@ -9,12 +9,12 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/Autumn-27/artex/scan"
+	"github.com/M3-not/lefort/scan"
 )
 
 // Doer performs one HTTP request. *http.Client satisfies it; the host injects a
 // client whose transport is governed by the egress layer, so every template
-// request is paced and proxied exactly like the rest of ARTEX's target traffic.
+// request is paced and proxied exactly like the rest of LEFORT's target traffic.
 type Doer interface {
 	Do(*http.Request) (*http.Response, error)
 }

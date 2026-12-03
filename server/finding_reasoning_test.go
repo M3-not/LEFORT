@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/M3-not/lefort/db"
 )
 
 // Pure: FindingDTO carries both reasoning fields and omits them when empty.

@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/M3-not/lefort/db"
 )
 
 // intelRequest builds a JSON request for a handler called directly.
@@ -115,9 +115,9 @@ func TestEnrichFindingsWithoutDatabase(t *testing.T) {
 
 func TestIntelStatusUsesConfiguredPaths(t *testing.T) {
 	dir := t.TempDir()
-	t.Setenv("ARTEX_INTEL_CACHE", filepath.Join(dir, "cache.sqlite"))
-	t.Setenv("ARTEX_INTEL_MEMORY", filepath.Join(dir, "memory.sqlite"))
-	t.Setenv("ARTEX_INTEL_OFFLINE", "1")
+	t.Setenv("LEFORT_INTEL_CACHE", filepath.Join(dir, "cache.sqlite"))
+	t.Setenv("LEFORT_INTEL_MEMORY", filepath.Join(dir, "memory.sqlite"))
+	t.Setenv("LEFORT_INTEL_OFFLINE", "1")
 	s := &Server{}
 	rec := httptest.NewRecorder()
 	s.intelStatus(rec, intelRequest(t, "GET", "/api/intel/status", nil))
@@ -166,9 +166,9 @@ func TestEnrichFindingsPG(t *testing.T) {
 		db.SkipNoPG(t)
 	}
 	dir := t.TempDir()
-	t.Setenv("ARTEX_INTEL_CACHE", filepath.Join(dir, "cache.sqlite"))
-	t.Setenv("ARTEX_INTEL_MEMORY", filepath.Join(dir, "memory.sqlite"))
-	t.Setenv("ARTEX_INTEL_OFFLINE", "1")
+	t.Setenv("LEFORT_INTEL_CACHE", filepath.Join(dir, "cache.sqlite"))
+	t.Setenv("LEFORT_INTEL_MEMORY", filepath.Join(dir, "memory.sqlite"))
+	t.Setenv("LEFORT_INTEL_OFFLINE", "1")
 
 	ctx, cancel := context.WithCancel(context.Background())
 	s := New(ctx, m, dir, dir, dir)
@@ -240,9 +240,9 @@ func newIntelPGServer(t *testing.T) *Server {
 		db.SkipNoPG(t)
 	}
 	dir := t.TempDir()
-	t.Setenv("ARTEX_INTEL_CACHE", filepath.Join(dir, "cache.sqlite"))
-	t.Setenv("ARTEX_INTEL_MEMORY", filepath.Join(dir, "memory.sqlite"))
-	t.Setenv("ARTEX_INTEL_OFFLINE", "1")
+	t.Setenv("LEFORT_INTEL_CACHE", filepath.Join(dir, "cache.sqlite"))
+	t.Setenv("LEFORT_INTEL_MEMORY", filepath.Join(dir, "memory.sqlite"))
+	t.Setenv("LEFORT_INTEL_OFFLINE", "1")
 	ctx, cancel := context.WithCancel(context.Background())
 	s := New(ctx, m, dir, dir, dir)
 	t.Cleanup(func() {

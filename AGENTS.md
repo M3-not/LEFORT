@@ -1,13 +1,13 @@
-# AGENTS.md — working in the ARTEX repository
+# AGENTS.md — working in the LEFORT repository
 
-This file is for coding agents (and humans) who need to change ARTEX without
+This file is for coding agents (and humans) who need to change LEFORT without
 re-learning the whole tree. Read it before editing. It describes the layout,
 how to run the checks, the agent loop, and the safety boundary the code assumes.
 
 ## What this repository is
 
-ARTEX is an LLM-driven autonomous penetration-testing platform. The backend is
-Go (`go.mod` module `github.com/Autumn-27/artex`), the UI is a Next.js app under
+LEFORT is an LLM-driven autonomous penetration-testing platform. The backend is
+Go (`go.mod` module `github.com/M3-not/lefort`), the UI is a Next.js app under
 `web/` that is embedded into the binary with `go:embed`, and PostgreSQL is the
 system of record. Agent capabilities come from the `norma` SDK
 (`agentcore` / `tool` / `permission` / `harness` / `memory` / `transcript`).
@@ -19,14 +19,14 @@ intents on the exploration graph; workers claim intents and execute them.
 
 ## Safety boundary (read this first)
 
-ARTEX is for **authorized testing only**. The startup banner says so, and the
+LEFORT is for **authorized testing only**. The startup banner says so, and the
 scope/target gates exist to keep work inside an approved engagement. Do not add
 features that scan or attack a target without the operator's explicit action and
 the existing scope gate.
 
 The `intel/` layer (CVE/CVSS/ATT&CK enrichment, OpenAPI and Nuclei import, PDF
 reports, engagement memory) is deliberately **analysis-only**. It works on
-findings ARTEX already recorded or on exports the operator supplies. It never
+findings LEFORT already recorded or on exports the operator supplies. It never
 contacts a target; the only outbound request is the NVD API, which degrades to a
 local heuristic when offline.
 
@@ -67,9 +67,9 @@ Notes:
 
 | Path | Responsibility |
 | --- | --- |
-| `cmd/artex` | Main server binary (HTTP API + embedded UI + traffic proxy). |
-| `cmd/artex-intel` | Offline CLI: `enrich`, `openapi`, `nuclei`, `memory`. |
-| `cmd/artex-archive-check` | Task-archive integrity checker. |
+| `cmd/lefort` | Main server binary (HTTP API + embedded UI + traffic proxy). |
+| `cmd/lefort-intel` | Offline CLI: `enrich`, `openapi`, `nuclei`, `memory`. |
+| `cmd/lefort-archive-check` | Task-archive integrity checker. |
 | `server/` | `net/http` routes, JWT auth, SSE, `Manager`, and the engine loop (`engine.go`). Intelligence handlers live in `server/intel.go`. |
 | `agent/` | Goals, planner, worker, main agent, tool assembly, coverage, budgets, compaction, guards. |
 | `db/` | PostgreSQL access (pgx), embedded schema, numbered migrations in `db/migrations/`. |
@@ -101,12 +101,12 @@ Notes:
    `guard/` and `intercept/`; target requests can be paced by `egress/`.
 5. Results write back to the exploration and asset graphs. Findings, traffic and
    evidence are persisted in PostgreSQL and the evidence store.
-6. Budgets (`ARTEX_TASK_BUDGET_*`, `ARTEX_INTENT_BUDGET_*`) can force a wrap-up;
+6. Budgets (`LEFORT_TASK_BUDGET_*`, `LEFORT_INTENT_BUDGET_*`) can force a wrap-up;
    pause/drain/delete transitions are serialized by the engine.
 
 The **main agent** (`agent/mainagent.go`) is the human-in-the-loop path used by
 the UI chat. The `intel/` layer sits outside this loop: it is called by the
-server on demand and by the `artex-intel` CLI.
+server on demand and by the `lefort-intel` CLI.
 
 ## Findings → enrichment → report
 
@@ -144,5 +144,5 @@ server on demand and by the `artex-intel` CLI.
   `report/pdf_test.go` that checks the rendered text and PDF structure.
 - New API route: register it in `server/server.go` and put the handler in a
   focused file (`server/intel.go` for intelligence routes).
-- New offline command: add a subcommand to `cmd/artex-intel/main.go` and a test
-  in `cmd/artex-intel/main_test.go` that calls `run()` with a temp file.
+- New offline command: add a subcommand to `cmd/lefort-intel/main.go` and a test
+  in `cmd/lefort-intel/main_test.go` that calls `run()` with a temp file.

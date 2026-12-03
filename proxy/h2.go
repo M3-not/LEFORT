@@ -115,7 +115,7 @@ func PriorityFrame(streamID, dependsOn uint32, weight uint8, exclusive bool) []b
 func HPACKTableInjection(prefix string, n int) []hpack.HeaderField {
 	out := make([]hpack.HeaderField, 0, n)
 	for i := 0; i < n; i++ {
-		out = append(out, hpack.HeaderField{Name: fmt.Sprintf("x-artex-%s-%d", prefix, i), Value: string(bytes.Repeat([]byte("A"), 256))})
+		out = append(out, hpack.HeaderField{Name: fmt.Sprintf("x-lefort-%s-%d", prefix, i), Value: string(bytes.Repeat([]byte("A"), 256))})
 	}
 	return out
 }

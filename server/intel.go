@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/config"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intel"
+	"github.com/M3-not/lefort/config"
+	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/lefort/intel"
 )
 
 // The intelligence endpoints wrap the offline analysis layer in intel/: they
@@ -292,7 +292,7 @@ func (s *Server) importOpenAPI(w http.ResponseWriter, r *http.Request) {
 //	{ "content": "<jsonl>", "path": "/path/out.jsonl", "task_id": 4, "enrich": true }
 //
 // Each hit becomes a findings row, then is enriched like any other finding.
-// ARTEX does not run Nuclei here: the operator runs the scanner under their own
+// LEFORT does not run Nuclei here: the operator runs the scanner under their own
 // authorization and imports the output.
 func (s *Server) importNuclei(w http.ResponseWriter, r *http.Request) {
 	if s.m == nil || s.m.pg == nil {
@@ -343,7 +343,7 @@ func (s *Server) importNuclei(w http.ResponseWriter, r *http.Request) {
 	out := make([]created, 0, len(hits))
 	for _, h := range hits {
 		class := intel.VulnClassForNuclei(h)
-		severity := intel.ARTEXSeverity(h.Severity)
+		severity := intel.LEFORTSeverity(h.Severity)
 		summary := strings.TrimSpace(h.Description)
 		if summary == "" {
 			summary = fmt.Sprintf("Nuclei template %s matched %s", h.TemplateID, h.MatchedAt)

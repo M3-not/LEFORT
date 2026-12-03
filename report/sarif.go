@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/M3-not/lefort/db"
 )
 
 // SARIF 2.1.0 export. Findings map to one run's results; the rule id is derived
@@ -167,9 +167,9 @@ func SARIF(fs []*db.DBFinding, enrichment map[int64]db.FindingEnrichment) ([]byt
 		Version: "2.1.0",
 		Runs: []sarifRun{{
 			Tool: sarifTool{Driver: sarifDriver{
-				Name:           "ARTEX",
+				Name:           "LEFORT",
 				Version:        "1.0",
-				InformationURI: "https://github.com/Autumn-27/artex",
+				InformationURI: "https://github.com/M3-not/lefort",
 				Rules:          ruleList,
 			}},
 			Results: results,

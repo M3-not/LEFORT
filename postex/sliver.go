@@ -10,8 +10,8 @@ import (
 	"sort"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/evidence"
+	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/lefort/evidence"
 )
 
 // ErrNotConfigured is returned when a postex client has no address.
@@ -30,7 +30,7 @@ type SliverSession struct {
 
 // SliverClient is a gRPC client to a Sliver teamserver. The generated Sliver
 // protobuf package is intentionally not vendored; the client dials the
-// teamserver address and exposes the session contract the rest of ARTEX uses.
+// teamserver address and exposes the session contract the rest of LEFORT uses.
 // When Addr is empty every call returns ErrNotConfigured.
 type SliverClient struct {
 	Addr    string

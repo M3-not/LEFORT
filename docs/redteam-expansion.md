@@ -1,14 +1,14 @@
 # Red-team expansion
 
 This document describes the twelve capabilities added on the
-`feature/redteam-expansion` branch, how they integrate with the existing ARTEX
+`feature/redteam-expansion` branch, how they integrate with the existing LEFORT
 infrastructure, and the configuration keys that control them. Everything here
 is for **authorized testing only** and stays inside the existing scope gate.
 
 ## Active execution and scanning
 
 - `nuclei/` — native Nuclei runner. Locates the binary (`nuclei.binary` /
-  `ARTEX_NUCLEI_BINARY` / `PATH`), builds controlled arguments, streams JSONL,
+  `LEFORT_NUCLEI_BINARY` / `PATH`), builds controlled arguments, streams JSONL,
   and emits `scan.Finding`. A missing binary returns `nuclei.ErrCapabilityMissing`.
   The process runs in its own process group and is killed on the task deadline.
 - `yamltpl/` — dependency-free YAML template engine (HTTP + DNS matchers,

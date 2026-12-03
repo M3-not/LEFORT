@@ -14,11 +14,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/egress"
+	"github.com/M3-not/lefort/egress"
 )
 
 // PoCReference is one public proof-of-concept reference attached to a CVE. It
-// is metadata and a link only: ARTEX never downloads or executes PoC code.
+// is metadata and a link only: LEFORT never downloads or executes PoC code.
 type PoCReference struct {
 	Source      string `json:"source"` // github-advisory | github-poc | exploitdb | local
 	URL         string `json:"url"`
@@ -160,7 +160,7 @@ func (m *PoCMapper) getJSON(ctx context.Context, rawURL string, out any) bool {
 		return false
 	}
 	req.Header.Set("Accept", "application/vnd.github+json, application/json")
-	req.Header.Set("User-Agent", "ARTEX-intel/1.0")
+	req.Header.Set("User-Agent", "LEFORT-intel/1.0")
 	resp, err := m.Client.Do(req)
 	if err != nil {
 		return false

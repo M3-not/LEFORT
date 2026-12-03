@@ -11,7 +11,7 @@ import (
 
 	_ "image/jpeg" // register JPEG decoder for screenshots
 
-	"github.com/Autumn-27/artex/scan"
+	"github.com/M3-not/lefort/scan"
 )
 
 // Options controls one capture.

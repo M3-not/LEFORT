@@ -4,17 +4,17 @@ import (
 	"regexp"
 	"sync/atomic"
 
-	"github.com/Autumn-27/artex/auth"
-	"github.com/Autumn-27/artex/chain"
-	"github.com/Autumn-27/artex/cloud"
-	"github.com/Autumn-27/artex/coord"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/evidence"
-	"github.com/Autumn-27/artex/graphql"
-	"github.com/Autumn-27/artex/memory"
-	"github.com/Autumn-27/artex/postex"
-	"github.com/Autumn-27/artex/synthesize"
-	"github.com/Autumn-27/artex/ws"
+	"github.com/M3-not/lefort/auth"
+	"github.com/M3-not/lefort/chain"
+	"github.com/M3-not/lefort/cloud"
+	"github.com/M3-not/lefort/coord"
+	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/lefort/evidence"
+	"github.com/M3-not/lefort/graphql"
+	"github.com/M3-not/lefort/memory"
+	"github.com/M3-not/lefort/postex"
+	"github.com/M3-not/lefort/synthesize"
+	"github.com/M3-not/lefort/ws"
 )
 
 // Capabilities bundles the optional cross-package services the new MCP tools

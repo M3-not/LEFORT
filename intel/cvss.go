@@ -3,7 +3,7 @@
 // lookups with a local cache, and importers for OpenAPI documents and Nuclei
 // output.
 //
-// Everything here works on findings ARTEX already recorded. Nothing in this
+// Everything here works on findings LEFORT already recorded. Nothing in this
 // package contacts a target: the only network egress is the NVD API, and it
 // degrades to "unenriched" when it is unreachable.
 package intel
@@ -49,7 +49,7 @@ const (
 
 // Vector is a parsed CVSS v3.1 base vector. Only the eight base metrics are
 // kept: temporal and environmental metrics do not change the base score, and
-// ARTEX has no data to populate them.
+// LEFORT has no data to populate them.
 type Vector struct {
 	AV string // N | A | L | P
 	AC string // L | H
@@ -367,7 +367,7 @@ func maxImpact(a, b string) string {
 }
 
 // HeuristicVector derives a CVSS v3.1 base vector from a finding's text. The
-// inputs are the fields ARTEX records: vulnerability class, title, summary and
+// inputs are the fields LEFORT records: vulnerability class, title, summary and
 // evidence. The result is deterministic, so the same finding always scores the
 // same way.
 func HeuristicVector(vulnClass, title, summary, evidence string) (Vector, int) {

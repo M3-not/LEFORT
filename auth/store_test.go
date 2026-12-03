@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/intel"
-	"github.com/Autumn-27/artex/memory"
+	"github.com/M3-not/lefort/intel"
+	"github.com/M3-not/lefort/memory"
 )
 
 func TestCredentialStorePutListAndMemory(t *testing.T) {

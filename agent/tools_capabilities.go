@@ -6,11 +6,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/cloud"
-	"github.com/Autumn-27/artex/graphql"
-	"github.com/Autumn-27/artex/memory"
-	"github.com/Autumn-27/artex/postex"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/M3-not/lefort/cloud"
+	"github.com/M3-not/lefort/graphql"
+	"github.com/M3-not/lefort/memory"
+	"github.com/M3-not/lefort/postex"
 )
 
 // findAttackPaths exposes chain.FindAttackPaths as an MCP tool.

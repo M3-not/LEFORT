@@ -13,7 +13,7 @@ func TestLoadIntelBlock(t *testing.T) {
 	if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("ARTEX_CONFIG", path)
+	t.Setenv("LEFORT_CONFIG", path)
 	cfg, err := Load()
 	if err != nil {
 		t.Fatal(err)
@@ -31,7 +31,7 @@ func TestLoadWithoutIntelBlockKeepsDefaults(t *testing.T) {
 	if err := os.WriteFile(path, []byte(`{"skill_dir":"/tmp/skills"}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("ARTEX_CONFIG", path)
+	t.Setenv("LEFORT_CONFIG", path)
 	cfg, err := Load()
 	if err != nil {
 		t.Fatal(err)
@@ -52,11 +52,11 @@ func TestIntelEnvOverrides(t *testing.T) {
 	if err := os.WriteFile(path, []byte(`{"intel":{"nvd_api_key":"from-file","offline":false}}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("ARTEX_CONFIG", path)
-	t.Setenv("ARTEX_NVD_API_KEY", "from-env")
-	t.Setenv("ARTEX_INTEL_OFFLINE", "true")
-	t.Setenv("ARTEX_INTEL_CACHE", "/tmp/env-cache.sqlite")
-	t.Setenv("ARTEX_INTEL_MEMORY", "/tmp/env-memory.sqlite")
+	t.Setenv("LEFORT_CONFIG", path)
+	t.Setenv("LEFORT_NVD_API_KEY", "from-env")
+	t.Setenv("LEFORT_INTEL_OFFLINE", "true")
+	t.Setenv("LEFORT_INTEL_CACHE", "/tmp/env-cache.sqlite")
+	t.Setenv("LEFORT_INTEL_MEMORY", "/tmp/env-memory.sqlite")
 	cfg, err := Load()
 	if err != nil {
 		t.Fatal(err)

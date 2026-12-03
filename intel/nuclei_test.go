@@ -40,13 +40,13 @@ func TestParseNucleiJSONReportsBadLine(t *testing.T) {
 	}
 }
 
-func TestARTEXSeverity(t *testing.T) {
+func TestLEFORTSeverity(t *testing.T) {
 	for in, want := range map[string]string{
 		"critical": "critical", "HIGH": "high", "medium": "medium", "low": "low",
 		"info": "low", "unknown": "low", "": "low",
 	} {
-		if got := ARTEXSeverity(in); got != want {
-			t.Errorf("ARTEXSeverity(%q) = %q, want %q", in, got, want)
+		if got := LEFORTSeverity(in); got != want {
+			t.Errorf("LEFORTSeverity(%q) = %q, want %q", in, got, want)
 		}
 	}
 }

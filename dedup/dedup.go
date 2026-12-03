@@ -1,4 +1,4 @@
-// Package dedup is ARTEX's finding deduplication engine. It derives a canonical
+// Package dedup is LEFORT's finding deduplication engine. It derives a canonical
 // fingerprint per finding (normalized scheme+host+port, path template, finding
 // type and affected parameter/template id), detects near-duplicates by
 // title/description similarity, and clusters findings, keeping the
@@ -14,7 +14,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/M3-not/lefort/db"
 )
 
 // Finding is the minimal view the engine needs.

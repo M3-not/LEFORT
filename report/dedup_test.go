@@ -3,8 +3,8 @@ package report
 import (
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/dedup"
+	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/lefort/dedup"
 )
 
 func TestDeduplicateFindingsKeepsHighestSeverity(t *testing.T) {

@@ -33,14 +33,14 @@ func TestBuildArgs(t *testing.T) {
 		RateLimit:   12,
 		Concurrency: 3,
 		Proxy:       "http://127.0.0.1:8080",
-		UserAgent:   "ARTEX/1.0",
+		UserAgent:   "LEFORT/1.0",
 		ExtraArgs:   []string{"-stats"},
 	})
 	got := strings.Join(r.BuildArgs("/tmp/targets.txt"), " ")
 	for _, want := range []string{
 		"-jsonl", "-silent", "-t /tpl", "-l /tmp/targets.txt",
 		"-severity critical,high", "-rate-limit 12", "-concurrency 3",
-		"-proxy http://127.0.0.1:8080", "-H User-Agent: ARTEX/1.0", "-stats",
+		"-proxy http://127.0.0.1:8080", "-H User-Agent: LEFORT/1.0", "-stats",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("BuildArgs() = %q, missing %q", got, want)

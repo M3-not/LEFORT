@@ -8,7 +8,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/M3-not/lefort/db"
 )
 
 // TestMgmtAPI exercises the PostgreSQL-backed management API through the real mux.

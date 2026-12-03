@@ -10,10 +10,10 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/Autumn-27/artex/auth"
-	"github.com/Autumn-27/artex/config"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/egress"
+	"github.com/M3-not/lefort/auth"
+	"github.com/M3-not/lefort/config"
+	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/lefort/egress"
 )
 
 // Asset is one discovered cloud resource.

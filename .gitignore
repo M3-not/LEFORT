@@ -32,13 +32,18 @@ Thumbs.db
 .claude/
 
 # single-binary artifact with embedded frontend
-/artex
+/lefort
+/lefort.exe
+/lefort-intel
+/lefort-intel.exe
+/lefort-archive-check
+/lefort-archive-check.exe
 # intermediate artifacts left next to the executable by one-click update (staging file / backup / failed version / upgrade marker)
-/artex.new
-/artex.new.sha256
-/artex.old
-/artex.failed
-/artex.upgrade.json
+/lefort.new
+/lefort.new.sha256
+/lefort.old
+/lefort.failed
+/lefort.upgrade.json
 /server/webui/dist/
 /dist/
 

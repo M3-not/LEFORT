@@ -1,30 +1,30 @@
 {
-  "_comment": "Copy as config.json or set ARTEX_CONFIG to its path. This file configures PostgreSQL, the skill directory, and the optional Scanner User-Agent.",
+  "_comment": "Copy as config.json or set LEFORT_CONFIG to its path. This file configures PostgreSQL, the skill directory, and the optional Scanner User-Agent.",
 
-  "_comment_database": "PostgreSQL connection. Precedence: environment variable ARTEX_PG_DSN > database in this file. Two ways, pick one: (A) fill in the component fields below; (B) fill only database.dsn with a full connection string.",
+  "_comment_database": "PostgreSQL connection. Precedence: environment variable LEFORT_PG_DSN > database in this file. Two ways, pick one: (A) fill in the component fields below; (B) fill only database.dsn with a full connection string.",
   "database": {
     "host": "127.0.0.1",
     "port": 5433,
-    "user": "artex",
+    "user": "lefort",
     "password": "",
-    "dbname": "artex",
+    "dbname": "lefort",
     "sslmode": "disable"
   },
 
   "_comment_database_dsn": "Form (B): delete the database above and use a full DSN instead. When dsn is non-empty the component fields are ignored.",
   "_example_database_dsn": {
     "database": {
-      "dsn": "postgres://user:pass@db.example.com:5432/artex?sslmode=require"
+      "dsn": "postgres://user:pass@db.example.com:5432/lefort?sslmode=require"
     }
   },
 
-  "_comment_skill_dir": "Skill root directory (one skill per subdirectory, each with a SKILL.md). Precedence: environment variable ARTEX_SKILL_DIR > this field > default (skills/ next to the executable). Leave empty or delete this field to use the default. Relative paths resolve against the current working directory.",
-  "skill_dir": "/opt/artex/skills",
+  "_comment_skill_dir": "Skill root directory (one skill per subdirectory, each with a SKILL.md). Precedence: environment variable LEFORT_SKILL_DIR > this field > default (skills/ next to the executable). Leave empty or delete this field to use the default. Relative paths resolve against the current working directory.",
+  "skill_dir": "",
 
   "_comment_task_user_agents": "Leave empty to disable. To opt in, map a live task ID to an object with a nonempty origins list and an optional public reference. See docs/scanner-user-agent.md.",
   "task_user_agents": {},
 
-  "_comment_intel": "Optional intelligence layer. It enriches recorded findings with CVE/CVSS/CWE/ATT&CK data and stores cross-run engagement memory. Every field is optional; the block can be deleted. Env vars override: ARTEX_NVD_API_KEY, ARTEX_INTEL_OFFLINE, ARTEX_INTEL_CACHE, ARTEX_INTEL_MEMORY.",
+  "_comment_intel": "Optional intelligence layer. It enriches recorded findings with CVE/CVSS/CWE/ATT&CK data and stores cross-run engagement memory. Every field is optional; the block can be deleted. Env vars override: LEFORT_NVD_API_KEY, LEFORT_INTEL_OFFLINE, LEFORT_INTEL_CACHE, LEFORT_INTEL_MEMORY.",
   "intel": {
     "nvd_api_key": "",
     "offline": false,
@@ -32,7 +32,7 @@
     "memory_path": "data/intel/engagement-memory.sqlite"
   },
 
-  "_comment_redteam": "Optional red-team expansion. Every block is additive; delete any block to keep the package defaults. Secrets (OSINT keys) may also live in the credential store. Env overrides: ARTEX_NUCLEI_BINARY, ARTEX_NUCLEI_RATE, ARTEX_NUCLEI_CONCURRENCY, ARTEX_NUCLEI_TIMEOUT_SECONDS, ARTEX_YAML_TEMPLATES, ARTEX_OSINT_CACHE, ARTEX_SECRETS_RULES, ARTEX_SCREENSHOT_DIR, ARTEX_SUBDOMAIN_WORDLIST.",
+  "_comment_redteam": "Optional red-team expansion. Every block is additive; delete any block to keep the package defaults. Secrets (OSINT keys) may also live in the credential store. Env overrides: LEFORT_NUCLEI_BINARY, LEFORT_NUCLEI_RATE, LEFORT_NUCLEI_CONCURRENCY, LEFORT_NUCLEI_TIMEOUT_SECONDS, LEFORT_YAML_TEMPLATES, LEFORT_OSINT_CACHE, LEFORT_SECRETS_RULES, LEFORT_SCREENSHOT_DIR, LEFORT_SUBDOMAIN_WORDLIST.",
   "nuclei": {
     "binary": "",
     "template_dir": "",
@@ -83,7 +83,7 @@
     "sticky": true,
     "entries": []
   },
-  "_comment_offensive": "Group 1-6 offensive expansion. Every block is optional and additive. Target traffic still goes through egress. Env overrides: ARTEX_EVASION_STRATEGIES, ARTEX_JWT_WORDLIST.",
+  "_comment_offensive": "Group 1-6 offensive expansion. Every block is optional and additive. Target traffic still goes through egress. Env overrides: LEFORT_EVASION_STRATEGIES, LEFORT_JWT_WORDLIST.",
   "evasion": {
     "enabled": false,
     "strategy_file": "data/evasion/strategies.yaml"

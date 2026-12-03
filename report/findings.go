@@ -12,8 +12,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intel"
+	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/lefort/intel"
 	"golang.org/x/text/unicode/norm"
 )
 

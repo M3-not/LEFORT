@@ -1,16 +1,17 @@
-// Command artex-intel is the offline intelligence CLI for ARTEX findings.
+// Command lefort-intel is the offline intelligence CLI for LEFORT findings.
 //
-// It reads and analyses data ARTEX already recorded. It never contacts a
+// It reads and analyses data LEFORT already recorded. It never contacts a
 // target: the only network access is the NVD API (for CVE/CVSS/CWE lookups),
 // and every subcommand works offline by falling back to the local heuristic
 // scorer and the cached NVD answers.
 //
 // Subcommands:
 //
-//	artex-intel enrich  --cve CVE-2021-44228 [--class rce] [--title ...] [--offline]
-//	artex-intel openapi --spec openapi.yaml [--json]
-//	artex-intel nuclei  --input nuclei.jsonl [--json]
-//	artex-intel memory  --session eng-1 [--kind vulnerability] [--db path]
+//	lefort-intel enrich  --cve CVE-2021-44228 [--class rce] [--title ...] [--offline]
+//	lefort-intel openapi --spec openapi.yaml [--json]
+//	lefort-intel nuclei  --input nuclei.jsonl [--json]
+//	lefort-intel memory  --session eng-1 [--kind vulnerability] [--db path]
+//	lefort-intel diff    --baseline base.json --current head.json [--json|--sarif path]
 //
 // Use against systems you own or are engaged to assess.
 package main
@@ -25,17 +26,19 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"github.com/Autumn-27/artex/config"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intel"
-	"github.com/Autumn-27/artex/memory"
-	"github.com/Autumn-27/artex/report"
+	"github.com/M3-not/lefort/config"
+	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/lefort/dedup"
+	"github.com/M3-not/lefort/diff"
+	"github.com/M3-not/lefort/intel"
+	"github.com/M3-not/lefort/memory"
+	"github.com/M3-not/lefort/report"
 )
 
-const usage = `artex-intel — offline analysis for ARTEX findings
+const usage = `lefort-intel — offline analysis for LEFORT findings
 
 Usage:
-  artex-intel <command> [flags]
+  lefort-intel <command> [flags]
 
 Commands:
   enrich    Look up a CVE (or score a finding heuristically) and print the
@@ -43,12 +46,14 @@ Commands:
   openapi   Parse an OpenAPI 3.x / Swagger 2.0 document and print its endpoints.
   nuclei    Parse a Nuclei JSONL export and print the findings it contains.
   memory    Query the cross-run engagement memory.
+  diff      Compare two finding exports (JSON arrays of dedup.Finding) and
+            classify each finding as new, fixed, regressed or unchanged.
   prune-targets
             Drop target-memory entries older than N days (default 90).
 
-Run "artex-intel <command> -h" for the flags of one command.
+Run "lefort-intel <command> -h" for the flags of one command.
 
-AUTHORIZED TESTING ONLY: use ARTEX solely against systems you own or are
+AUTHORIZED TESTING ONLY: use LEFORT solely against systems you own or are
 engaged to assess.
 `
 
@@ -74,6 +79,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runNuclei(args[1:], stdout, stderr)
 	case "memory":
 		return runMemory(args[1:], stdout, stderr)
+	case "diff":
+		return runDiff(args[1:], stdout, stderr)
 	case "prune-targets":
 		return runPruneTargets(args[1:], stdout, stderr)
 	default:
@@ -221,7 +228,7 @@ func runNuclei(args []string, stdout, stderr io.Writer) int {
 				ID:        int64(i + 1),
 				VulnClass: intel.VulnClassForNuclei(h),
 				Name:      h.Name,
-				Severity:  intel.ARTEXSeverity(h.Severity),
+				Severity:  intel.LEFORTSeverity(h.Severity),
 				Summary:   h.Description,
 				Evidence:  intel.EvidenceForNuclei(h),
 			})
@@ -255,6 +262,69 @@ func runNuclei(args []string, stdout, stderr io.Writer) int {
 	}
 	fmt.Fprintf(stdout, "\n%d finding(s)\n", len(hits))
 	return flush(w, stderr)
+}
+
+// runDiff compares two finding exports and classifies each finding against the
+// baseline. Inputs are JSON arrays of dedup.Finding; no target is contacted.
+func runDiff(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("diff", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	baselinePath := fs.String("baseline", "", "baseline finding export (JSON array)")
+	currentPath := fs.String("current", "", "current finding export (JSON array)")
+	asJSON := fs.Bool("json", false, "print the diff as JSON")
+	sarifOut := fs.String("sarif", "", "write a SARIF 2.1.0 report to this path")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	if strings.TrimSpace(*baselinePath) == "" || strings.TrimSpace(*currentPath) == "" {
+		fmt.Fprintln(stderr, "diff: --baseline and --current are required")
+		return 2
+	}
+	load := func(path string) ([]dedup.Finding, error) {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return nil, err
+		}
+		var findings []dedup.Finding
+		if err := json.Unmarshal(data, &findings); err != nil {
+			return nil, fmt.Errorf("%s: %w", path, err)
+		}
+		return findings, nil
+	}
+	baseline, err := load(*baselinePath)
+	if err != nil {
+		fmt.Fprintf(stderr, "%v\n", err)
+		return 1
+	}
+	current, err := load(*currentPath)
+	if err != nil {
+		fmt.Fprintf(stderr, "%v\n", err)
+		return 1
+	}
+	rep := diff.Compare(baseline, current, dedup.DefaultOptions(), nil)
+	rep.Baseline = *baselinePath
+	rep.Current = *currentPath
+	if strings.TrimSpace(*sarifOut) != "" {
+		data, err := diff.SARIF(rep)
+		if err != nil {
+			fmt.Fprintf(stderr, "%v\n", err)
+			return 1
+		}
+		if err := os.WriteFile(*sarifOut, data, 0o644); err != nil {
+			fmt.Fprintf(stderr, "%v\n", err)
+			return 1
+		}
+		fmt.Fprintf(stdout, "wrote diff of %d finding(s) to %s\n", len(rep.Results), *sarifOut)
+		return 0
+	}
+	if *asJSON {
+		enc := json.NewEncoder(stdout)
+		enc.SetIndent("", "  ")
+		_ = enc.Encode(rep)
+		return 0
+	}
+	fmt.Fprint(stdout, diff.Markdown(rep))
+	return 0
 }
 
 func runMemory(args []string, stdout, stderr io.Writer) int {

@@ -1,8 +1,8 @@
 package report
 
 import (
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/dedup"
+	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/lefort/dedup"
 )
 
 // DeduplicateFindings collapses a batch of stored findings with the

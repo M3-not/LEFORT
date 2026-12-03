@@ -58,7 +58,7 @@ var CWETop25 = []struct {
 	{25, "306", "Missing Authentication for Critical Function"},
 }
 
-// cweByClass maps a normalized vulnerability class to the CWE ARTEX records
+// cweByClass maps a normalized vulnerability class to the CWE LEFORT records
 // when NVD has no answer. The ids are the canonical ones for each family.
 var cweByClass = map[string]string{
 	"sqli": "89", "sql-injection": "89", "sql": "89",

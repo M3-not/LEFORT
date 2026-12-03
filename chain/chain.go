@@ -12,10 +12,10 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/Autumn-27/artex/cloud"
-	"github.com/Autumn-27/artex/evidence"
-	"github.com/Autumn-27/artex/memory"
-	"github.com/Autumn-27/artex/postex"
+	"github.com/M3-not/lefort/cloud"
+	"github.com/M3-not/lefort/evidence"
+	"github.com/M3-not/lefort/memory"
+	"github.com/M3-not/lefort/postex"
 )
 
 // NodeKind is the type of a graph node.

@@ -6,16 +6,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	pgdb "github.com/Autumn-27/artex/db"
 	"github.com/Autumn-27/norma/llm"
+	"github.com/M3-not/lefort/agent"
+	pgdb "github.com/M3-not/lefort/db"
 )
 
 // With the budget env vars unset the engine runs under the sane default budget:
 // a fresh task is not stopped or blocked and every tool call is let through; a
 // small task budget flips the same decisions once the task cannot afford a worker.
 func TestEngineBudgetDefaultAndGate(t *testing.T) {
-	for _, k := range []string{"ARTEX_TASK_BUDGET_TOKENS", "ARTEX_TASK_BUDGET_TURNS", "ARTEX_INTENT_BUDGET_TOKENS", "ARTEX_INTENT_BUDGET_TURNS"} {
+	for _, k := range []string{"LEFORT_TASK_BUDGET_TOKENS", "LEFORT_TASK_BUDGET_TURNS", "LEFORT_INTENT_BUDGET_TOKENS", "LEFORT_INTENT_BUDGET_TURNS"} {
 		t.Setenv(k, "")
 	}
 	ctx, task := context.Background(), &Task{ID: "7"}
@@ -32,7 +32,7 @@ func TestEngineBudgetDefaultAndGate(t *testing.T) {
 		t.Fatal("unset env: a tool call was refused")
 	}
 
-	t.Setenv("ARTEX_TASK_BUDGET_TOKENS", "100000")
+	t.Setenv("LEFORT_TASK_BUDGET_TOKENS", "100000")
 	e = NewEngine(nil)
 	_, meter = e.budgetIntent(ctx, task.ID)
 	meter.Record(llm.Usage{InputTokens: 60_000}) // remaining 40k < default worker estimate 50k
@@ -52,10 +52,10 @@ func TestEngineBudgetDefaultAndGate(t *testing.T) {
 // A finished run that settled with the budget wrap-up must not gate its revive:
 // after resetSettledRun the task plans and claims again, with a fresh ledger.
 func TestResetSettledRunRestartsBudget(t *testing.T) {
-	t.Setenv("ARTEX_TASK_BUDGET_TOKENS", "100000")
-	t.Setenv("ARTEX_TASK_BUDGET_TURNS", "")
-	t.Setenv("ARTEX_INTENT_BUDGET_TOKENS", "")
-	t.Setenv("ARTEX_INTENT_BUDGET_TURNS", "")
+	t.Setenv("LEFORT_TASK_BUDGET_TOKENS", "100000")
+	t.Setenv("LEFORT_TASK_BUDGET_TURNS", "")
+	t.Setenv("LEFORT_INTENT_BUDGET_TOKENS", "")
+	t.Setenv("LEFORT_INTENT_BUDGET_TURNS", "")
 	ctx, task := context.Background(), &Task{ID: "9"}
 	e := NewEngine(nil)
 	e.settling.Store(task.ID, true)
@@ -79,10 +79,10 @@ func TestResetSettledRunRestartsBudget(t *testing.T) {
 // back. A restore that lands on the wrap-up reserve leaves only that reserve,
 // and the worker estimate starts from the defaults.
 func TestResetSettledRunReseedsBudgetFromUsage(t *testing.T) {
-	for _, k := range []string{"ARTEX_TASK_BUDGET_TURNS", "ARTEX_INTENT_BUDGET_TOKENS", "ARTEX_INTENT_BUDGET_TURNS"} {
+	for _, k := range []string{"LEFORT_TASK_BUDGET_TURNS", "LEFORT_INTENT_BUDGET_TOKENS", "LEFORT_INTENT_BUDGET_TURNS"} {
 		t.Setenv(k, "")
 	}
-	t.Setenv("ARTEX_TASK_BUDGET_TOKENS", "100000")
+	t.Setenv("LEFORT_TASK_BUDGET_TOKENS", "100000")
 	m, err := NewManager(t.TempDir(), "")
 	if err != nil {
 		pgdb.SkipPGUnavailable(t, err)

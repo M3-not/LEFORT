@@ -22,10 +22,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Autumn-27/artex/coord"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/egress"
-	"github.com/Autumn-27/artex/intercept"
+	"github.com/M3-not/lefort/coord"
+	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/lefort/egress"
+	"github.com/M3-not/lefort/intercept"
 
 	"github.com/miekg/dns"
 	"github.com/projectdiscovery/dnsx/libs/dnsx"

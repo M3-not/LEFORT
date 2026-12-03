@@ -17,9 +17,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/egress"
-	"github.com/Autumn-27/artex/intel"
 	"github.com/Autumn-27/norma/llm"
+	"github.com/M3-not/lefort/egress"
+	"github.com/M3-not/lefort/intel"
 	"gopkg.in/yaml.v3"
 )
 
@@ -155,7 +155,7 @@ func fallbackTemplate(base string, ep intel.Endpoint) []byte {
 
 info:
   name: %s %s
-  author: artex
+  author: lefort
   severity: info
 
 http:

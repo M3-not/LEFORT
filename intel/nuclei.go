@@ -125,10 +125,10 @@ func (l nucleiLine) finding() NucleiFinding {
 	return f
 }
 
-// ARTEXSeverity maps a Nuclei severity onto ARTEX's four-level scale. Nuclei's
-// "info" and "unknown" have no ARTEX equivalent; they become "low" so the
+// LEFORTSeverity maps a Nuclei severity onto LEFORT's four-level scale. Nuclei's
+// "info" and "unknown" have no LEFORT equivalent; they become "low" so the
 // finding is still recorded and visible.
-func ARTEXSeverity(nucleiSeverity string) string {
+func LEFORTSeverity(nucleiSeverity string) string {
 	switch strings.ToLower(strings.TrimSpace(nucleiSeverity)) {
 	case "critical":
 		return SeverityCritical
@@ -142,7 +142,7 @@ func ARTEXSeverity(nucleiSeverity string) string {
 	return SeverityLow
 }
 
-// VulnClassForNuclei derives an ARTEX vulnerability class from a Nuclei hit,
+// VulnClassForNuclei derives an LEFORT vulnerability class from a Nuclei hit,
 // preferring the template's tags and falling back to its id.
 func VulnClassForNuclei(f NucleiFinding) string {
 	// Specific classes first: a template tagged ["cve","rce"] is an RCE, and

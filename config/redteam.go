@@ -174,7 +174,7 @@ func (c Config) validateExpansion() error {
 
 // EvasionStrategyFile resolves the evasion strategy YAML path.
 func (c Config) EvasionStrategyFile() string {
-	if v := strings.TrimSpace(os.Getenv("ARTEX_EVASION_STRATEGIES")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("LEFORT_EVASION_STRATEGIES")); v != "" {
 		return v
 	}
 	if v := strings.TrimSpace(c.Evasion.StrategyFile); v != "" {
@@ -185,7 +185,7 @@ func (c Config) EvasionStrategyFile() string {
 
 // JWTWordlistPath resolves the JWT weak-secret wordlist.
 func (c Config) JWTWordlistPath() string {
-	if v := strings.TrimSpace(os.Getenv("ARTEX_JWT_WORDLIST")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("LEFORT_JWT_WORDLIST")); v != "" {
 		return v
 	}
 	if v := strings.TrimSpace(c.JWT.WordlistPath); v != "" {
@@ -306,10 +306,10 @@ func envInt(name string) (int, bool) {
 	return n, true
 }
 
-// NucleiBinary resolves the Nuclei binary: ARTEX_NUCLEI_BINARY, then the config
+// NucleiBinary resolves the Nuclei binary: LEFORT_NUCLEI_BINARY, then the config
 // value, then "nuclei" (looked up in PATH by the runner).
 func (c Config) NucleiBinary() string {
-	if v := strings.TrimSpace(os.Getenv("ARTEX_NUCLEI_BINARY")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("LEFORT_NUCLEI_BINARY")); v != "" {
 		return v
 	}
 	if v := strings.TrimSpace(c.Nuclei.Binary); v != "" {
@@ -318,9 +318,9 @@ func (c Config) NucleiBinary() string {
 	return "nuclei"
 }
 
-// NucleiRateLimit resolves the scanner rate: ARTEX_NUCLEI_RATE, config, 50.
+// NucleiRateLimit resolves the scanner rate: LEFORT_NUCLEI_RATE, config, 50.
 func (c Config) NucleiRateLimit() int {
-	if n, ok := envInt("ARTEX_NUCLEI_RATE"); ok && n > 0 {
+	if n, ok := envInt("LEFORT_NUCLEI_RATE"); ok && n > 0 {
 		return n
 	}
 	if c.Nuclei.RateLimit > 0 {
@@ -329,10 +329,10 @@ func (c Config) NucleiRateLimit() int {
 	return 50
 }
 
-// NucleiConcurrency resolves the scanner concurrency: ARTEX_NUCLEI_CONCURRENCY,
+// NucleiConcurrency resolves the scanner concurrency: LEFORT_NUCLEI_CONCURRENCY,
 // config, 25.
 func (c Config) NucleiConcurrency() int {
-	if n, ok := envInt("ARTEX_NUCLEI_CONCURRENCY"); ok && n > 0 {
+	if n, ok := envInt("LEFORT_NUCLEI_CONCURRENCY"); ok && n > 0 {
 		return n
 	}
 	if c.Nuclei.Concurrency > 0 {
@@ -341,10 +341,10 @@ func (c Config) NucleiConcurrency() int {
 	return 25
 }
 
-// NucleiTimeout resolves the scanner deadline: ARTEX_NUCLEI_TIMEOUT_SECONDS,
+// NucleiTimeout resolves the scanner deadline: LEFORT_NUCLEI_TIMEOUT_SECONDS,
 // config, 15 minutes.
 func (c Config) NucleiTimeout() time.Duration {
-	if n, ok := envInt("ARTEX_NUCLEI_TIMEOUT_SECONDS"); ok && n > 0 {
+	if n, ok := envInt("LEFORT_NUCLEI_TIMEOUT_SECONDS"); ok && n > 0 {
 		return time.Duration(n) * time.Second
 	}
 	if c.Nuclei.TimeoutSecs > 0 {
@@ -353,10 +353,10 @@ func (c Config) NucleiTimeout() time.Duration {
 	return 15 * time.Minute
 }
 
-// YAMLTemplateDir resolves the YAML template directory: ARTEX_YAML_TEMPLATES,
+// YAMLTemplateDir resolves the YAML template directory: LEFORT_YAML_TEMPLATES,
 // config, data/yamltpl under the base dir.
 func (c Config) YAMLTemplateDir() string {
-	if v := strings.TrimSpace(os.Getenv("ARTEX_YAML_TEMPLATES")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("LEFORT_YAML_TEMPLATES")); v != "" {
 		return v
 	}
 	if v := strings.TrimSpace(c.YAML.TemplateDir); v != "" {
@@ -365,10 +365,10 @@ func (c Config) YAMLTemplateDir() string {
 	return filepath.Join(BaseDir(), "data", "yamltpl")
 }
 
-// OSINTCachePath resolves the OSINT cache: ARTEX_OSINT_CACHE, config,
+// OSINTCachePath resolves the OSINT cache: LEFORT_OSINT_CACHE, config,
 // data/osint/cache.sqlite.
 func (c Config) OSINTCachePath() string {
-	if v := strings.TrimSpace(os.Getenv("ARTEX_OSINT_CACHE")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("LEFORT_OSINT_CACHE")); v != "" {
 		return v
 	}
 	if v := strings.TrimSpace(c.OSINT.CachePath); v != "" {
@@ -379,7 +379,7 @@ func (c Config) OSINTCachePath() string {
 
 // OSINTTimeout resolves the provider request timeout (default 30s).
 func (c Config) OSINTTimeout() time.Duration {
-	if n, ok := envInt("ARTEX_OSINT_TIMEOUT_SECONDS"); ok && n > 0 {
+	if n, ok := envInt("LEFORT_OSINT_TIMEOUT_SECONDS"); ok && n > 0 {
 		return time.Duration(n) * time.Second
 	}
 	if c.OSINT.TimeoutSecs > 0 {
@@ -388,10 +388,10 @@ func (c Config) OSINTTimeout() time.Duration {
 	return 30 * time.Second
 }
 
-// SecretsRulesPath resolves the secrets rules file: ARTEX_SECRETS_RULES, config,
+// SecretsRulesPath resolves the secrets rules file: LEFORT_SECRETS_RULES, config,
 // data/secrets/rules.yaml.
 func (c Config) SecretsRulesPath() string {
-	if v := strings.TrimSpace(os.Getenv("ARTEX_SECRETS_RULES")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("LEFORT_SECRETS_RULES")); v != "" {
 		return v
 	}
 	if v := strings.TrimSpace(c.Secrets.RulesPath); v != "" {
@@ -400,10 +400,10 @@ func (c Config) SecretsRulesPath() string {
 	return filepath.Join(BaseDir(), "data", "secrets", "rules.yaml")
 }
 
-// ScreenshotDir resolves the screenshot artifact directory: ARTEX_SCREENSHOT_DIR,
+// ScreenshotDir resolves the screenshot artifact directory: LEFORT_SCREENSHOT_DIR,
 // config, data/screenshots.
 func (c Config) ScreenshotDir() string {
-	if v := strings.TrimSpace(os.Getenv("ARTEX_SCREENSHOT_DIR")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("LEFORT_SCREENSHOT_DIR")); v != "" {
 		return v
 	}
 	if v := strings.TrimSpace(c.Screenshot.Dir); v != "" {
@@ -421,10 +421,10 @@ func (c Config) EgressProxyConfig() (socks5 string, tor, proxyDNS bool) {
 	return
 }
 
-// EnrichWordlistPath resolves the subdomain wordlist: ARTEX_SUBDOMAIN_WORDLIST,
+// EnrichWordlistPath resolves the subdomain wordlist: LEFORT_SUBDOMAIN_WORDLIST,
 // config, data/wordlists/subdomains.txt.
 func (c Config) EnrichWordlistPath() string {
-	if v := strings.TrimSpace(os.Getenv("ARTEX_SUBDOMAIN_WORDLIST")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("LEFORT_SUBDOMAIN_WORDLIST")); v != "" {
 		return v
 	}
 	if v := strings.TrimSpace(c.Enrich.WordlistPath); v != "" {
@@ -436,7 +436,7 @@ func (c Config) EnrichWordlistPath() string {
 // EnrichMaxWords caps how many wordlist entries one brute-force run uses
 // (default 5000).
 func (c Config) EnrichMaxWords() int {
-	if n, ok := envInt("ARTEX_SUBDOMAIN_MAX_WORDS"); ok && n > 0 {
+	if n, ok := envInt("LEFORT_SUBDOMAIN_MAX_WORDS"); ok && n > 0 {
 		return n
 	}
 	if c.Enrich.MaxWords > 0 {
@@ -447,7 +447,7 @@ func (c Config) EnrichMaxWords() int {
 
 // EnrichConcurrency resolves the brute-force concurrency (default 20).
 func (c Config) EnrichConcurrency() int {
-	if n, ok := envInt("ARTEX_SUBDOMAIN_CONCURRENCY"); ok && n > 0 {
+	if n, ok := envInt("LEFORT_SUBDOMAIN_CONCURRENCY"); ok && n > 0 {
 		return n
 	}
 	if c.Enrich.Concurrency > 0 {

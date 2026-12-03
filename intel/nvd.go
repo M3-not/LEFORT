@@ -24,7 +24,7 @@ const (
 	nvdIntervalKey   = 600 * time.Millisecond
 )
 
-// CVERecord is the subset of an NVD CVE record ARTEX uses.
+// CVERecord is the subset of an NVD CVE record LEFORT uses.
 type CVERecord struct {
 	ID          string
 	Description string

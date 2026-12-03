@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
+	"github.com/M3-not/lefort/agent"
+	"github.com/M3-not/lefort/db"
 )
 
 func TestEngineDeleteBarrierRejectsNewTaskOperations(t *testing.T) {

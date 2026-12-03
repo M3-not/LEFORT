@@ -1,5 +1,5 @@
 // Package osint queries passive-recon providers (Shodan, Censys, Fofa) and
-// normalizes their answers into the asset graph before ARTEX makes any direct
+// normalizes their answers into the asset graph before LEFORT makes any direct
 // contact with a target. Every request goes through the egress governor, and a
 // provider that reports quota exhaustion yields a clear, typed error.
 package osint
@@ -18,9 +18,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/egress"
-	"github.com/Autumn-27/artex/intel"
+	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/lefort/egress"
+	"github.com/M3-not/lefort/intel"
 )
 
 // ErrQuotaExhausted is returned when a provider rejects a request for quota or
@@ -176,7 +176,7 @@ func (c *Client) doJSON(ctx context.Context, method, rawURL string, headers map[
 		for k, v := range headers {
 			req.Header.Set(k, v)
 		}
-		req.Header.Set("User-Agent", "ARTEX-osint/1.0")
+		req.Header.Set("User-Agent", "LEFORT-osint/1.0")
 		resp, err := c.http.Do(req)
 		if err != nil {
 			return err

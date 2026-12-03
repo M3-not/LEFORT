@@ -45,7 +45,7 @@ var noTargetTools = toolSet(
 	// capability tools that read and write platform records, not the target
 	"find_attack_paths", "generate_templates", "recall_target", "update_target_memory",
 	"hash_crack", "cloud_enumerate", "postex_attack_map", "coord_next_asset",
-	"list_stored_credentials",
+	"list_stored_credentials", "sliver_sessions", "light_agent_command",
 )
 
 func toolSet(names ...string) map[string]bool {

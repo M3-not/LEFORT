@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/Autumn-27/artex/notify"
+	"github.com/M3-not/lefort/notify"
 )
 
 // The masking convention is the one the notification channels use, so the UI

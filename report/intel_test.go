@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intel"
+	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/lefort/intel"
 )
 
 func TestFindingsMarkdownUnchangedWithoutEnrichment(t *testing.T) {

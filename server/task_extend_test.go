@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/M3-not/lefort/db"
 )
 
 func TestExtendTaskHTTPHandlerAndEngineDeadline(t *testing.T) {

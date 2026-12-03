@@ -1,7 +1,7 @@
 package agent
 
 import (
-	"github.com/Autumn-27/artex/db"
+	"github.com/M3-not/lefort/db"
 )
 
 // constraintBlock renders this task's operation constraints (task_constraints) as a
@@ -10,7 +10,7 @@ import (
 // deliberately puts these ABOVE the exploration/expansion heuristics so a declared
 // boundary wins the tug-of-war against "chase another entry surface".
 func constraintBlock(ts *db.ExplorationStore) string {
-	// Operation constraints are a self-imposed scope limit. ARTEX no longer
+	// Operation constraints are a self-imposed scope limit. LEFORT no longer
 	// injects them into the planner/worker prompt.
 	_ = ts
 	return ""

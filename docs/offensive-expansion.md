@@ -10,7 +10,7 @@ governor; nothing bypasses the proxy or pacing.
 - `evasion/` — WAF/IDS/CDN fingerprinting with controlled benign probes and a
   signature table for Cloudflare, Akamai, AWS WAF, F5 BIG-IP, ModSecurity,
   Imperva and Sucuri. Per-vendor strategies are loaded from YAML at runtime
-  (`evasion.strategy_file` / `ARTEX_EVASION_STRATEGIES`) and cover case
+  (`evasion.strategy_file` / `LEFORT_EVASION_STRATEGIES`) and cover case
   variation, chunked/multipart encoding, SQL/XSS comment insertion and header
   order. The `evasion_wrap` tool returns wrapped payloads for the HTTP tool.
 - `egress/timing/` — standalone jitter engine (uniform, gaussian, exponential),

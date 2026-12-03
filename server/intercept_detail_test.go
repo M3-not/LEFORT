@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intercept"
+	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/lefort/intercept"
 )
 
 func TestInterceptDetailHTTP(t *testing.T) {

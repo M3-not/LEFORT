@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/intel"
+	"github.com/M3-not/lefort/intel"
 )
 
 func TestRunUsageAndHelp(t *testing.T) {
@@ -175,5 +175,31 @@ func TestRunNucleiSARIF(t *testing.T) {
 	}
 	if !strings.Contains(string(data), `"version": "2.1.0"`) || !strings.Contains(string(data), `"runs"`) {
 		t.Fatalf("unexpected SARIF output:\n%s", data)
+	}
+}
+
+func TestRunDiff(t *testing.T) {
+	dir := t.TempDir()
+	base := filepath.Join(dir, "base.json")
+	cur := filepath.Join(dir, "cur.json")
+	// Finding field names are exported without JSON tags, so the export uses them.
+	baseJSON := `[{"ID":1,"Scheme":"https","Host":"app.example.test","Port":443,"Path":"/a","VulnClass":"xss","Name":"Reflected XSS","Severity":"high"}]`
+	curJSON := `[{"ID":2,"Scheme":"https","Host":"app.example.test","Port":443,"Path":"/a","VulnClass":"xss","Name":"Reflected XSS","Severity":"high"},` +
+		`{"ID":3,"Scheme":"https","Host":"app.example.test","Port":443,"Path":"/b","VulnClass":"sqli","Name":"SQL injection","Severity":"critical"}]`
+	if err := os.WriteFile(base, []byte(baseJSON), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(cur, []byte(curJSON), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var out, errb bytes.Buffer
+	if code := run([]string{"diff", "--baseline", base, "--current", cur}, &out, &errb); code != 0 {
+		t.Fatalf("diff exit %d, stderr=%s", code, errb.String())
+	}
+	got := out.String()
+	for _, want := range []string{"Differential Report", "New", "Unchanged", "SQL injection"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("diff output missing %q:\n%s", want, got)
+		}
 	}
 }

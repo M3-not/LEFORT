@@ -1,4 +1,4 @@
-// Package scan defines the finding shape shared by ARTEX's active scanners
+// Package scan defines the finding shape shared by LEFORT's active scanners
 // (the native Nuclei runner and the dependency-free YAML template engine).
 // Both emit scan.Finding so downstream deduplication, evidence binding and
 // reporting see one uniform record regardless of which engine produced it.
@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intel"
+	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/lefort/intel"
 )
 
 // Finding is one match produced by an active scanner. It is a plain data
@@ -43,7 +43,7 @@ func FromNuclei(f intel.NucleiFinding) Finding {
 		Source:      "nuclei",
 		TemplateID:  f.TemplateID,
 		Name:        f.Name,
-		Severity:    intel.ARTEXSeverity(f.Severity),
+		Severity:    intel.LEFORTSeverity(f.Severity),
 		Description: f.Description,
 		CVE:         strings.ToUpper(strings.TrimSpace(f.CVE)),
 		CWE:         f.CWE,
@@ -61,9 +61,9 @@ func FromNuclei(f intel.NucleiFinding) Finding {
 	}
 }
 
-// ARTEXSeverity maps the finding's severity onto ARTEX's four-level scale.
+// LEFORTSeverity maps the finding's severity onto LEFORT's four-level scale.
 // Unknown values degrade to "low" so a hit is still recorded.
-func (f Finding) ARTEXSeverity() string {
+func (f Finding) LEFORTSeverity() string {
 	switch strings.ToLower(strings.TrimSpace(f.Severity)) {
 	case "critical":
 		return "critical"
@@ -80,7 +80,7 @@ func (f Finding) ARTEXSeverity() string {
 	return "low"
 }
 
-// VulnClass derives an ARTEX vulnerability class from the template tags and id.
+// VulnClass derives an LEFORT vulnerability class from the template tags and id.
 func (f Finding) VulnClass() string {
 	for _, want := range []struct {
 		class string
@@ -177,7 +177,7 @@ func (f Finding) RecordInput(taskID, explorationID, intentID int64, assetIDs []i
 		IntentID:      intentID,
 		VulnClass:     f.VulnClass(),
 		Name:          name,
-		Severity:      f.ARTEXSeverity(),
+		Severity:      f.LEFORTSeverity(),
 		Summary:       strings.TrimSpace(f.Description),
 		Evidence:      f.Evidence(),
 		Worker:        worker,

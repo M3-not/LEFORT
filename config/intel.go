@@ -25,27 +25,27 @@ type Intel struct {
 	MemoryPath string `json:"memory_path,omitempty"`
 }
 
-// IntelAPIKey returns the NVD API key, preferring ARTEX_NVD_API_KEY.
+// IntelAPIKey returns the NVD API key, preferring LEFORT_NVD_API_KEY.
 func (c Config) IntelAPIKey() string {
-	if v := strings.TrimSpace(os.Getenv("ARTEX_NVD_API_KEY")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("LEFORT_NVD_API_KEY")); v != "" {
 		return v
 	}
 	return strings.TrimSpace(c.Intel.NVDAPIKey)
 }
 
 // IntelOffline reports whether NVD access is disabled, preferring
-// ARTEX_INTEL_OFFLINE.
+// LEFORT_INTEL_OFFLINE.
 func (c Config) IntelOffline() bool {
-	if v := strings.TrimSpace(os.Getenv("ARTEX_INTEL_OFFLINE")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("LEFORT_INTEL_OFFLINE")); v != "" {
 		return v == "1" || strings.EqualFold(v, "true") || strings.EqualFold(v, "yes")
 	}
 	return c.Intel.Offline
 }
 
-// IntelCachePath resolves the NVD cache file: ARTEX_INTEL_CACHE, then the
+// IntelCachePath resolves the NVD cache file: LEFORT_INTEL_CACHE, then the
 // config value, then data/intel/nvd-cache.sqlite under the base dir.
 func (c Config) IntelCachePath() string {
-	if v := strings.TrimSpace(os.Getenv("ARTEX_INTEL_CACHE")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("LEFORT_INTEL_CACHE")); v != "" {
 		return v
 	}
 	if p := strings.TrimSpace(c.Intel.CachePath); p != "" {
@@ -54,10 +54,10 @@ func (c Config) IntelCachePath() string {
 	return filepath.Join(BaseDir(), "data", "intel", "nvd-cache.sqlite")
 }
 
-// IntelMemoryPath resolves the engagement memory file: ARTEX_INTEL_MEMORY,
+// IntelMemoryPath resolves the engagement memory file: LEFORT_INTEL_MEMORY,
 // then the config value, then data/intel/engagement-memory.sqlite.
 func (c Config) IntelMemoryPath() string {
-	if v := strings.TrimSpace(os.Getenv("ARTEX_INTEL_MEMORY")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("LEFORT_INTEL_MEMORY")); v != "" {
 		return v
 	}
 	if p := strings.TrimSpace(c.Intel.MemoryPath); p != "" {

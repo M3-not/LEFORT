@@ -124,10 +124,10 @@ func envBool(name string) (bool, bool) {
 	return v == "1" || strings.EqualFold(v, "true") || strings.EqualFold(v, "yes"), true
 }
 
-// AuthBoltPath resolves the credential store file: ARTEX_AUTH_BOLT, then the
+// AuthBoltPath resolves the credential store file: LEFORT_AUTH_BOLT, then the
 // config value, then data/auth/credentials.db under the base dir.
 func (c Config) AuthBoltPath() string {
-	if v := strings.TrimSpace(os.Getenv("ARTEX_AUTH_BOLT")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("LEFORT_AUTH_BOLT")); v != "" {
 		return v
 	}
 	if p := strings.TrimSpace(c.Auth.BoltPath); p != "" {
@@ -136,10 +136,10 @@ func (c Config) AuthBoltPath() string {
 	return filepath.Join(BaseDir(), "data", "auth", "credentials.db")
 }
 
-// MemoryBoltPath resolves the target-memory file: ARTEX_MEMORY_BOLT, then the
+// MemoryBoltPath resolves the target-memory file: LEFORT_MEMORY_BOLT, then the
 // config value, then data/memory/sessions.db under the base dir.
 func (c Config) MemoryBoltPath() string {
-	if v := strings.TrimSpace(os.Getenv("ARTEX_MEMORY_BOLT")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("LEFORT_MEMORY_BOLT")); v != "" {
 		return v
 	}
 	if p := strings.TrimSpace(c.Memory.BoltPath); p != "" {
@@ -150,7 +150,7 @@ func (c Config) MemoryBoltPath() string {
 
 // MemoryPruneDays resolves the retention window (default 90 days).
 func (c Config) MemoryPruneDays() int {
-	if v := strings.TrimSpace(os.Getenv("ARTEX_MEMORY_PRUNE_DAYS")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("LEFORT_MEMORY_PRUNE_DAYS")); v != "" {
 		if n, err := strconv.Atoi(v); err == nil && n > 0 {
 			return n
 		}
@@ -162,9 +162,9 @@ func (c Config) MemoryPruneDays() int {
 }
 
 // CoordEnabled reports whether coordinated multi-agent execution is on,
-// preferring ARTEX_COORD_ENABLED.
+// preferring LEFORT_COORD_ENABLED.
 func (c Config) CoordEnabled() bool {
-	if v, ok := envBool("ARTEX_COORD_ENABLED"); ok {
+	if v, ok := envBool("LEFORT_COORD_ENABLED"); ok {
 		return v
 	}
 	return c.Coord.Enabled
@@ -172,7 +172,7 @@ func (c Config) CoordEnabled() bool {
 
 // CoordWorkers returns the pool size, defaulting to 4.
 func (c Config) CoordWorkers() int {
-	if v := strings.TrimSpace(os.Getenv("ARTEX_COORD_WORKERS")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("LEFORT_COORD_WORKERS")); v != "" {
 		if n, err := strconv.Atoi(v); err == nil && n > 0 {
 			return n
 		}
@@ -184,9 +184,9 @@ func (c Config) CoordWorkers() int {
 }
 
 // EgressStealth reports whether the stealth governor is on, preferring
-// ARTEX_EGRESS_STEALTH.
+// LEFORT_EGRESS_STEALTH.
 func (c Config) EgressStealth() bool {
-	if v, ok := envBool("ARTEX_EGRESS_STEALTH"); ok {
+	if v, ok := envBool("LEFORT_EGRESS_STEALTH"); ok {
 		return v
 	}
 	return c.Egress.StealthMode

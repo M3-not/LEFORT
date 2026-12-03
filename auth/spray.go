@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Autumn-27/artex/intel"
+	"github.com/M3-not/lefort/intel"
 )
 
 // ErrLockoutRisk is returned when a spray would exceed the account-lockout

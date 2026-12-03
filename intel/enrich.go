@@ -26,7 +26,7 @@ const (
 )
 
 // FindingInput is the finding data the enricher needs. It mirrors the fields
-// ARTEX records; CVE, CPE and Keyword are optional operator hints.
+// LEFORT records; CVE, CPE and Keyword are optional operator hints.
 type FindingInput struct {
 	ID        int64
 	VulnClass string
@@ -57,7 +57,7 @@ type Enrichment struct {
 	Note              string    `json:"note,omitempty"`
 	EnrichedAt        time.Time `json:"enriched_at"`
 	// PoCReferences are public proof-of-concept links for the finding's CVE.
-	// They are references only; ARTEX never downloads or executes PoC code.
+	// They are references only; LEFORT never downloads or executes PoC code.
 	PoCReferences []PoCReference `json:"poc_references,omitempty"`
 }
 

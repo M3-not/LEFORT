@@ -1271,11 +1271,6 @@ First release of this fork. The engine underneath is still upstream's, but this 
 - Fixed a race where the parent context could preemptively overwrite the named `shutdown` reason during backend shutdown, and garbled text caused by byte-wise truncation of Chinese activity summaries.
 - Fixed cancellation events with partial streaming output losing the real termination reason, while preserving content generated before cancellation.
 
-### Contributors
-
-- [@Autumn-27](https://github.com/Autumn-27)
-- [@neouks](https://github.com/neouks)
-
 [Unreleased]: https://github.com/M3-not/LEFORT/compare/v0.7.0...HEAD
 [0.7.0]: https://github.com/M3-not/LEFORT/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/M3-not/LEFORT/compare/v0.5.1...v0.6.0

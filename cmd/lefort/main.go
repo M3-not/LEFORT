@@ -254,6 +254,25 @@ func run() int {
 	}
 	defer mgr.Close()
 
+	// Out-of-band callback receiver. The capture listener is separate from the
+	// API listener so a target can reach it without a JWT. Its BaseURL is never
+	// auto-detected: when unset, OOB-dependent tests fail closed.
+	oobHTTP, oobErr := mgr.OOB().Serve(mgr.OOB().Config().ListenAddr)
+	if oobErr != nil {
+		slog.Warn("[oob] capture listener disabled", "addr", mgr.OOB().Config().ListenAddr, "err", oobErr)
+	} else {
+		if mgr.OOBConfigured() {
+			slog.Info("[oob] capture listener ready", "addr", mgr.OOB().Config().ListenAddr, "base_url", mgr.OOB().Config().BaseURL)
+		} else {
+			slog.Warn("[oob] MARVIA_OOB_BASE_URL is not set: OOB-dependent tests are blocked until an externally reachable callback URL is configured")
+		}
+		defer func() {
+			shutCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			_ = oobHTTP.Shutdown(shutCtx)
+			cancel()
+		}()
+	}
+
 	srv := server.New(ctx, mgr, skillDir, *dataDir, keyDir, server.WithSecretScrub(), server.WithTrustedProxies(trusted), server.WithExecPrivilege(priv), server.WithIsolationStatus(isolation), server.WithSharedBrowser(*sharedBrowser), server.WithSharedBrowserLockTimeout(*sharedBrowserLockTimeout))
 	// ReadTimeout bounds how long the request headers and body may take to arrive.
 	// It does not limit how long a handler runs, so an event stream stays open.

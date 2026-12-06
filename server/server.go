@@ -1110,6 +1110,14 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("DELETE /api/traffic/rewrite-rules/{id}", s.rewriteDeleteRule)
 	mux.HandleFunc("POST /api/traffic/rewrite-rules/{id}/toggle", s.rewriteToggleRule)
 
+	// out-of-band callback evidence (capture endpoint is open; these reads are
+	// behind the normal JWT auth like every other /api route)
+	mux.HandleFunc("GET /api/oob/config", s.oobConfig)
+	mux.HandleFunc("GET /api/oob/hits", s.oobListHits)
+	mux.HandleFunc("GET /api/oob/hits/{token}", s.oobGetHits)
+	mux.HandleFunc("DELETE /api/oob/hits/{token}", s.oobDeleteHits)
+	mux.HandleFunc("GET /api/oob/registrations", s.oobListRegistrations)
+
 	// capture-proxy constrained Go tampering hooks (P4.2, operator-only, opt-in via LEFORT_TAMPER_HOOKS_ENABLED)
 	mux.HandleFunc("GET /api/traffic/hooks", s.tamperListHooks)
 	mux.HandleFunc("POST /api/traffic/hooks", s.tamperCreateHook)

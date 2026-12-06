@@ -30,6 +30,7 @@ import (
 	"github.com/M3-not/lefort/guard"
 	"github.com/M3-not/lefort/intercept"
 	"github.com/M3-not/lefort/memory"
+	"github.com/M3-not/lefort/oob"
 	"github.com/M3-not/lefort/traffic"
 	"github.com/M3-not/lefort/traffic/rewrite"
 )
@@ -312,6 +313,11 @@ type Manager struct {
 	// capture is on it becomes the MITM's upstream; when capture is off it is
 	// injected into agent bash env / WebFetch directly. See ProxyAddr.
 	globalProxy string
+
+	// oob is the out-of-band callback receiver used by the JWT jku/x5u, gRPC
+	// and deserialization checks. It is always non-nil; its BaseURL may be
+	// empty, in which case OOB-dependent tests fail closed.
+	oob *oob.CallbackServer
 }
 
 // Settings keys the UI toggles at runtime.
@@ -481,6 +487,7 @@ func NewManager(dir, proxyAddr string) (*Manager, error) {
 		dir: dir, pg: pg, assets: pg.Assets(), tasks: map[string]*Task{}, interceptor: intercept.New(pg),
 		taskUserAgents: cfg.TaskUserAgents,
 	}
+	m.oob = oob.New(oob.ConfigFromEnv())
 	// Behind any proxy in the path (the recording proxy, the global egress proxy,
 	// or a custom tool's own proxy) the proxy chooses the address, so a target
 	// approval is name-only.
@@ -589,6 +596,7 @@ func NewManager(dir, proxyAddr string) (*Manager, error) {
 			ProxyAddr: m.ProxyAddr,
 			Traffic:   m.traffic,
 			Evidence:  evidence.New(m.pg, m.traffic, filepath.Join(m.dir, "evidence")),
+			OOB:       m.oob,
 		})
 	}
 	m.wireCapabilities(cfg)
@@ -604,6 +612,15 @@ func (m *Manager) TrafficEnabled() bool {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
 	return m.trafficOn
+}
+
+// OOB returns the out-of-band callback receiver. It is never nil.
+func (m *Manager) OOB() *oob.CallbackServer { return m.oob }
+
+// OOBConfigured reports whether an externally reachable callback base URL was
+// configured. OOB-dependent tests must fail closed when it is false.
+func (m *Manager) OOBConfigured() bool {
+	return m != nil && m.oob != nil && oob.ValidBaseURL(m.oob.Config().BaseURL)
 }
 
 // SetTrafficEnabled persists and applies the traffic-capture toggle. Callers must

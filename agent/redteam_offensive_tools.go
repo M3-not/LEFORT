@@ -4,8 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	actool "github.com/Autumn-27/norma/tool"
 
@@ -18,6 +20,7 @@ import (
 	"github.com/M3-not/lefort/evasion"
 	"github.com/M3-not/lefort/fuzz"
 	"github.com/M3-not/lefort/fuzz/deser"
+	"github.com/M3-not/lefort/grpcprobe"
 	"github.com/M3-not/lefort/logic"
 	"github.com/M3-not/lefort/oob"
 	"github.com/M3-not/lefort/planner"
@@ -37,7 +40,7 @@ func (t *ToolSet) offensiveTools() []actool.CoreTool {
 		t.raceTest(), t.logicAnalyze(),
 		t.imdsProbe(), t.k8sScan(),
 		t.attackPathScore(),
-		t.pollutionScan(), t.deserScan(),
+		t.pollutionScan(), t.deserScan(), t.grpcOOB(),
 	}
 }
 
@@ -238,10 +241,12 @@ func (t *ToolSet) jwtAttack() actool.CoreTool {
 					if kids, err := jwt.KidInjection(tok); err == nil {
 						out["kid_variants"] = kids
 					}
-					if cb := oobURL(t); cb != "" {
+					if cb := oobURL(t, "jwt-jku"); cb != "" {
 						if jku, err := jwt.JKUX5U(tok, cb); err == nil {
 							out["jku_x5u"] = jku
 						}
+					} else {
+						out["oob_blocked"] = "jku/x5u OOB test skipped: MARVIA_OOB_BASE_URL is not configured with an externally reachable callback URL"
 					}
 				}
 			}
@@ -606,7 +611,7 @@ func (t *ToolSet) deserScan() actool.CoreTool {
 				cb = d.Config.Deser.CallbackURL
 			}
 			if cb == "" {
-				cb = oobURL(t)
+				cb = oobURL(t, "deserialization")
 			}
 			out := map[string]any{"languages": langs}
 			if cb != "" {
@@ -615,18 +620,113 @@ func (t *ToolSet) deserScan() actool.CoreTool {
 					gadgets[string(l)] = string(deser.EncodeOOB(l, cb))
 				}
 				out["gadgets"] = gadgets
+			} else {
+				out["oob_blocked"] = "deserialization OOB payloads skipped: MARVIA_OOB_BASE_URL is not configured with an externally reachable callback URL"
 			}
 			return jsonResult(out)
 		},
 	})
 }
 
-func oobURL(t *ToolSet) string {
+// oobURL issues a callback token tied to the current task and returns its URL.
+// An empty result means OOB is not configured; callers must fail closed rather
+// than silently running an OOB-dependent test without a callback.
+func oobURL(t *ToolSet, purpose string) string {
 	d := t.redteamDeps()
-	if d != nil && d.OOB != nil {
-		return d.OOB.URL(oob.NewToken())
+	if d == nil || d.OOB == nil {
+		return ""
 	}
-	return ""
+	if reg, ok := d.OOB.(oob.Registrar); ok {
+		r, err := reg.Register(oob.Registration{TestID: taskIDString(t), Purpose: purpose})
+		if err != nil {
+			return ""
+		}
+		return d.OOB.URL(r.Token)
+	}
+	return d.OOB.URL(oob.NewToken())
+}
+
+func taskIDString(t *ToolSet) string {
+	if t == nil || t.taskID == 0 {
+		return ""
+	}
+	return strconv.FormatInt(t.taskID, 10)
+}
+
+// oobRegistration issues a token and returns both the token and its URL.
+func oobRegistration(t *ToolSet, purpose string) (token, cbURL string) {
+	d := t.redteamDeps()
+	if d == nil || d.OOB == nil {
+		return "", ""
+	}
+	if reg, ok := d.OOB.(oob.Registrar); ok {
+		r, err := reg.Register(oob.Registration{TestID: taskIDString(t), Purpose: purpose})
+		if err != nil {
+			return "", ""
+		}
+		return r.Token, d.OOB.URL(r.Token)
+	}
+	token = oob.NewToken()
+	return token, d.OOB.URL(token)
+}
+
+// grpcOOB probes a gRPC endpoint over HTTP/2 and correlates the unique ID it
+// sends in metadata with either a reflected response or an OOB callback.
+func (t *ToolSet) grpcOOB() actool.CoreTool {
+	return actool.Build(actool.Spec{
+		Name: "grpc_oob",
+		Description: "Probe a gRPC endpoint over HTTP/2 with the standard health check and one reflection round, carrying a unique correlation ID in metadata. " +
+			"A hit requires the target to reflect that ID back or to call the supplied OOB URL; a normal gRPC answer without reflection is reported as no OOB evidence.",
+		Schema: obj(map[string]any{
+			"target":  str("gRPC endpoint: host:port, http://host:port (h2c) or https://host:port"),
+			"service": str("optional health-check service name"),
+		}, "target"),
+		Permissions: allowedPerm,
+		Run: func(ctx context.Context, in json.RawMessage, _ *actool.ToolContext) (actool.Result, error) {
+			var req struct {
+				Target  string `json:"target"`
+				Service string `json:"service"`
+			}
+			if err := json.Unmarshal(in, &req); err != nil {
+				return actool.Errorf("invalid input: " + err.Error()), nil
+			}
+			if strings.TrimSpace(req.Target) == "" {
+				return actool.Errorf("target is required"), nil
+			}
+			token, cbURL := oobRegistration(t, "grpc-oob")
+			if cbURL == "" {
+				return actool.Errorf("OOB callback not configured: set MARVIA_OOB_BASE_URL to an externally reachable URL before running gRPC OOB tests"), nil
+			}
+			res := grpcprobe.Probe(ctx, req.Target, token, grpcprobe.Options{Service: req.Service, OOBURL: cbURL})
+			// Give a reflecting target a moment to call back.
+			received := false
+			if d := t.redteamDeps(); d != nil && d.OOB != nil {
+				deadline := time.Now().Add(2 * time.Second)
+				for time.Now().Before(deadline) {
+					if d.OOB.Received(token) {
+						received = true
+						break
+					}
+					select {
+					case <-ctx.Done():
+						deadline = time.Now()
+					case <-time.After(100 * time.Millisecond):
+					}
+				}
+			}
+			out := map[string]any{
+				"probe":          res,
+				"correlation_id": token,
+				"callback_url":   cbURL,
+				"oob_received":   received,
+				"hit":            res.Reflected || received,
+			}
+			if !res.Reflected && !received {
+				out["note"] = "no OOB evidence: the target answered without reflecting the correlation ID and did not call back"
+			}
+			return jsonResult(out)
+		},
+	})
 }
 
 type evidenceSink struct {

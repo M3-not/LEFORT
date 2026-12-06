@@ -66,6 +66,46 @@ export interface TaskLessons {
   count: number;
 }
 
+// Out-of-band callback receiver (JWT jku/x5u, gRPC, deserialization checks).
+export interface OOBConfig {
+  base_url: string;
+  configured: boolean;
+  listen_addr: string;
+  max_body_bytes: number;
+  token_ttl_seconds: number;
+  retention_seconds: number;
+  rate_limit_per_min: number;
+}
+
+export interface OOBHit {
+  id: string;
+  token: string;
+  source_ip: string;
+  method: string;
+  path: string;
+  query?: string;
+  headers?: Record<string, string[]>;
+  body?: string; // base64-encoded captured body
+  body_truncated?: boolean;
+  content_type?: string;
+  received_at: string;
+  correlation_id: string;
+  test_id?: string;
+  scan_id?: string;
+  finding_id?: string;
+  purpose?: string;
+}
+
+export interface OOBRegistration {
+  token: string;
+  test_id?: string;
+  scan_id?: string;
+  finding_id?: string;
+  purpose?: string;
+  created_at: string;
+  expires_at: string;
+}
+
 export interface RewriteHeaderMatcher {
   name: string;
   value_regex?: string;

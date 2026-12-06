@@ -96,6 +96,9 @@ import type {
   TaskBudget,
   TaskLessons,
   RSIStatus,
+  OOBConfig,
+  OOBHit,
+  OOBRegistration,
   RewriteRule,
   RewriteRuleInput,
   RewriteTestResult,
@@ -327,6 +330,11 @@ export const api = {
   taskBudget: (id: string) => get<TaskBudget>(`/tasks/${encodeURIComponent(id)}/budget`),
   taskLessons: (id: string) => get<TaskLessons>(`/tasks/${encodeURIComponent(id)}/lessons`),
   rsiStatus: () => get<RSIStatus>("/rsi/status"),
+  oobConfig: () => get<OOBConfig>("/oob/config"),
+  oobHits: () => get<{ hits: OOBHit[] | null }>("/oob/hits").then((r) => arr(r.hits)),
+  oobRegistrations: () =>
+    get<{ registrations: OOBRegistration[] | null }>("/oob/registrations").then((r) => arr(r.registrations)),
+  oobDeleteHits: (token: string) => del<{ deleted: number }>(`/oob/hits/${encodeURIComponent(token)}`),
   createTask: (input: {
     name?: string;
     categoryId?: number;

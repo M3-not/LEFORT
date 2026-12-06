@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -62,6 +63,13 @@ func (s *Server) wireTaskLessons(t *Task, wk *agent.Worker, pl *agent.Planner) {
 	}
 	if err := s.m.PG().LogLessonUsage(context.Background(), taskID, ids, mode); err != nil {
 		log.Printf("[rsi] lesson usage log failed for task %s: %v", t.ID, err)
+	}
+	// Inject mode is the only mode that changes planning. Record the adjustment
+	// on the task's activity stream so it is visible in the scan timeline, not
+	// just in the RSI page. Emitted off the bundle-build lock.
+	if mode == "inject" && s.engine != nil && t.Store != nil {
+		summary := fmt.Sprintf("RSI injected %d prior lesson(s) into planner and worker prompts", len(ids))
+		go s.engine.emitActivity(t, db.Activity{Worker: "system", Kind: "lesson", Summary: summary})
 	}
 }
 

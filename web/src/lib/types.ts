@@ -18,6 +18,54 @@ export interface TaskBudget {
   dispatch: boolean;
 }
 
+// RSI (recursive self-improvement) lesson library. The loop extracts
+// evidence-gated lessons from closed tasks; the mode switch decides whether
+// those lessons are merely logged (shadow) or appended to prompts (inject).
+export interface RSILesson {
+  id: number;
+  kind: "positive" | "negative" | "caution" | string;
+  cue: string;
+  action: string;
+  category_id: number;
+  company_id: number;
+  status: "candidate" | "adopted" | "retired" | string;
+  support: number;
+  evidence: string[];
+}
+
+export interface RSIUsage {
+  lesson_id: number;
+  task_id: number;
+  mode: string;
+  shown_at: string;
+  kind: string;
+  cue: string;
+}
+
+export interface RSIStatus {
+  mode: "off" | "shadow" | "inject" | string;
+  measurement_only: boolean;
+  inject_active: boolean;
+  description: string;
+  stats: {
+    total: number;
+    by_status: Record<string, number>;
+    by_kind: Record<string, number>;
+    tasks_with_lessons: number;
+    usage_shadow: number;
+    usage_inject: number;
+  };
+  recent_lessons: RSILesson[];
+  recent_usage: RSIUsage[];
+}
+
+export interface TaskLessons {
+  mode: string;
+  lessons: RSILesson[];
+  block: string;
+  count: number;
+}
+
 export interface RewriteHeaderMatcher {
   name: string;
   value_regex?: string;

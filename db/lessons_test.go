@@ -1704,3 +1704,86 @@ func TestLessonExtractionFailureRollsBackStatusAndRetest(t *testing.T) {
 		t.Fatalf("positive lesson after FP commit: status=%s support=%d, want retired / 0", status, support)
 	}
 }
+
+func TestRSIStatusQueries(t *testing.T) {
+	d, err := Open(testDSN(t))
+	if err != nil {
+		SkipPGUnavailable(t, err)
+	}
+	t.Cleanup(func() { d.Close() })
+
+	stamp := time.Now().UnixNano()
+	task, err := d.CreateTaskWithOptions("rsi status", "goal", TaskCreateOptions{
+		Name: fmt.Sprintf("rsi-status-%d", stamp),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { cleanupErr(t, "rsi status task", d.DeleteTask(task.ID)) })
+
+	var lessonID int64
+	if err := d.QueryRow(`
+		INSERT INTO rsi_lessons(dedupe_key,kind,cue,action)
+		VALUES ($1,'positive','xss','Confirmed reflected xss in search') RETURNING id`,
+		fmt.Sprintf("rsi-status-%d", stamp)).Scan(&lessonID); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { cleanupExec(t, d, `DELETE FROM rsi_lessons WHERE id=$1`, lessonID) })
+
+	if _, err := d.Exec(`
+		INSERT INTO rsi_lesson_evidence(lesson_id,source_kind,source_id,detail)
+		VALUES ($1,'finding',$2,'status=confirmed')`, lessonID, stamp); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.LogLessonUsage(t.Context(), task.ID, []int64{lessonID}, "shadow"); err != nil {
+		t.Fatal(err)
+	}
+
+	stats, err := d.RSIStats(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stats.Total < 1 || stats.ByKind["positive"] < 1 || stats.ByStatus["candidate"] < 1 {
+		t.Fatalf("stats=%+v, want at least one positive candidate", stats)
+	}
+	if stats.UsageShadow < 1 || stats.TasksWithLessons < 1 {
+		t.Fatalf("stats=%+v, want shadow usage and a task with lessons", stats)
+	}
+
+	lessons, err := d.ListLessons(t.Context(), 50)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, l := range lessons {
+		if l.ID == lessonID {
+			found = true
+			if l.Support != 1 {
+				t.Fatalf("lesson %d support=%d, want 1", lessonID, l.Support)
+			}
+			if len(l.Evidence) != 1 {
+				t.Fatalf("lesson %d evidence=%v, want one row", lessonID, l.Evidence)
+			}
+		}
+	}
+	if !found {
+		t.Fatalf("ListLessons did not include lesson %d", lessonID)
+	}
+
+	usage, err := d.RecentLessonUsage(t.Context(), 50)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found = false
+	for _, u := range usage {
+		if u.LessonID == lessonID && u.TaskID == task.ID && u.Mode == "shadow" {
+			found = true
+			if u.Kind != "positive" || u.Cue != "xss" {
+				t.Fatalf("usage row=%+v, want kind=positive cue=xss", u)
+			}
+		}
+	}
+	if !found {
+		t.Fatalf("RecentLessonUsage did not include lesson %d for task %d", lessonID, task.ID)
+	}
+}

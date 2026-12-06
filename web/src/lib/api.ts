@@ -94,6 +94,8 @@ import type {
   TamperHookVersion,
   Task,
   TaskBudget,
+  TaskLessons,
+  RSIStatus,
   RewriteRule,
   RewriteRuleInput,
   RewriteTestResult,
@@ -323,6 +325,8 @@ export const api = {
     })),
   task: (id: string) => get<Task>(`/tasks/${encodeURIComponent(id)}`),
   taskBudget: (id: string) => get<TaskBudget>(`/tasks/${encodeURIComponent(id)}/budget`),
+  taskLessons: (id: string) => get<TaskLessons>(`/tasks/${encodeURIComponent(id)}/lessons`),
+  rsiStatus: () => get<RSIStatus>("/rsi/status"),
   createTask: (input: {
     name?: string;
     categoryId?: number;

@@ -6,6 +6,7 @@ import {
   ActivityIcon,
   AlertTriangleIcon,
   BugIcon,
+  BrainCircuitIcon,
   CheckIcon,
   ClockIcon,
   CoinsIcon,
@@ -21,6 +22,7 @@ import {
 } from "lucide-react";
 
 import { StatusBadge } from "@/components/status-badge";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -39,6 +41,7 @@ import type {
   Stats,
   Task,
   TaskBudget,
+  TaskLessons,
   TaskConstraint,
   TaskGoal,
   TaskNode,
@@ -162,6 +165,8 @@ export function OverviewTab({ taskId }: { taskId: string }) {
   // Token usage per model (from the always-on llm_usage metering ledger, exact per call).
   const [modelTokens, setModelTokens] = React.useState<ModelTokenStat[]>([]);
   const [budget, setBudget] = React.useState<TaskBudget | null>(null);
+  // RSI lessons selected for this task (shadow logs them; inject appends them to prompts).
+  const [lessons, setLessons] = React.useState<TaskLessons | null>(null);
   // Goal management: goal list + add form + inline edit state.
   const [goals, setGoals] = React.useState<TaskGoal[]>([]);
   const [goalText, setGoalText] = React.useState("");
@@ -195,6 +200,14 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       setBudget(await api.taskBudget(taskId));
     } catch {
       // Ignore: the endpoint 503s without a running engine and the card stays empty.
+    }
+  }, [taskId]);
+
+  const loadLessons = React.useCallback(async () => {
+    try {
+      setLessons(await api.taskLessons(taskId));
+    } catch {
+      // Ignore: without PG the endpoint errors and the card stays empty.
     }
   }, [taskId]);
 
@@ -443,6 +456,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
     void loadScope();
     void loadTokens();
     void loadBudget();
+    void loadLessons();
     void loadGoals();
     void loadConstraints();
     const stopPolling = setVisibleInterval(() => {
@@ -456,7 +470,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       cancelled = true;
       stopPolling();
     };
-  }, [taskId, loadScope, loadTokens, loadBudget, loadGoals, loadConstraints]);
+  }, [taskId, loadScope, loadTokens, loadBudget, loadLessons, loadGoals, loadConstraints]);
 
   const running = intents.filter((i) => i.state === "running");
   const open = intents.filter((i) => i.state === "open");
@@ -1163,6 +1177,40 @@ export function OverviewTab({ taskId }: { taskId: string }) {
               unlimited={budget.requests_unlimited}
               remaining={budget.remaining_requests}
             />
+          </CardContent>
+        </Card>
+      )}
+      {lessons && (lessons.count > 0 || lessons.mode !== "off") && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <BrainCircuitIcon className="size-4 text-primary" /> {t("RSI lessons")}
+              <Badge variant="outline">{lessons.mode}</Badge>
+            </CardTitle>
+            <CardDescription>
+              {lessons.mode === "inject"
+                ? t("These prior lessons were appended to the planner and worker prompts for this scan.")
+                : lessons.mode === "shadow"
+                  ? t("Shadow mode: these lessons were selected and logged, but not added to prompts.")
+                  : t("RSI is off; no lessons were selected for this scan.")}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2">
+            {lessons.count === 0 ? (
+              <p className="text-sm text-muted-foreground">{t("No prior lessons matched this task's scope.")}</p>
+            ) : (
+              lessons.lessons.map((l) => (
+                <div key={l.id} className="flex flex-col gap-0.5 rounded-md border px-2.5 py-1.5">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    <Badge variant="outline">{l.kind}</Badge>
+                    <span>
+                      {t("{n} evidence", { n: l.support })} · {l.cue}
+                    </span>
+                  </div>
+                  <p className="text-sm break-words">{l.action}</p>
+                </div>
+              ))
+            )}
           </CardContent>
         </Card>
       )}

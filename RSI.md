@@ -74,6 +74,15 @@ A future Loop C PR is acceptable only with:
   lessons from terminal tasks and, in `inject` mode, appends a code-owned
   data-not-instructions block after the planner and worker system prompts.
   Status stays `candidate`.
+- `GET /api/rsi/status` and the **RSI** page under System (`/system/rsi`) show
+  the current mode, the lesson library (counts by kind and status), recent
+  lessons, and the usage history (which lesson was selected for which task, in
+  which mode). The page states the mode's behavior verbatim so it never implies
+  more feedback than the loop provides.
+- In `inject` mode only, each lesson injection is also recorded on the task's
+  activity stream (`kind=lesson`) and shown in the task overview's "RSI lessons"
+  card, so the planning adjustment is visible in the scan timeline. In `off` and
+  `shadow` modes nothing is added to prompts; the loop is measurement-only.
 - `GET /api/skill-gaps` (PR #106) turns the existing miss ledger into a
   capability backlog.
 

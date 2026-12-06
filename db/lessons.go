@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 	"unicode/utf8"
 )
 
@@ -490,6 +491,129 @@ func (d *DB) LogLessonUsage(ctx context.Context, taskID int64, lessonIDs []int64
 		}
 	}
 	return nil
+}
+
+// RSIStats summarizes the lesson library and its usage for the RSI status page.
+// Counts are computed live; nothing here extracts or mutates lessons.
+type RSIStats struct {
+	Total            int            `json:"total"`
+	ByStatus         map[string]int `json:"by_status"`
+	ByKind           map[string]int `json:"by_kind"`
+	TasksWithLessons int            `json:"tasks_with_lessons"`
+	UsageShadow      int            `json:"usage_shadow"`
+	UsageInject      int            `json:"usage_inject"`
+}
+
+// RSIUsage is one lesson-usage record joined to the lesson it referenced.
+type RSIUsage struct {
+	LessonID int64     `json:"lesson_id"`
+	TaskID   int64     `json:"task_id"`
+	Mode     string    `json:"mode"`
+	ShownAt  time.Time `json:"shown_at"`
+	Kind     string    `json:"kind"`
+	Cue      string    `json:"cue"`
+}
+
+// RSIStats aggregates lesson counts by status and kind plus usage totals. It is
+// read-only; the RSI status page polls it.
+func (d *DB) RSIStats(ctx context.Context) (RSIStats, error) {
+	s := RSIStats{ByStatus: map[string]int{}, ByKind: map[string]int{}}
+	rows, err := d.QueryContext(ctx, `
+		SELECT status, kind, COUNT(*)
+		FROM rsi_lessons
+		GROUP BY status, kind`)
+	if err != nil {
+		return s, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var status, kind string
+		var n int
+		if err := rows.Scan(&status, &kind, &n); err != nil {
+			return s, err
+		}
+		s.Total += n
+		s.ByStatus[status] += n
+		s.ByKind[kind] += n
+	}
+	if err := rows.Err(); err != nil {
+		return s, err
+	}
+	err = d.QueryRowContext(ctx, `
+		SELECT
+			COUNT(*) FILTER (WHERE mode='shadow'),
+			COUNT(*) FILTER (WHERE mode='inject'),
+			COUNT(DISTINCT task_id)
+		FROM rsi_lesson_usage`).Scan(&s.UsageShadow, &s.UsageInject, &s.TasksWithLessons)
+	return s, err
+}
+
+// ListLessons returns the most recently updated lessons across all scopes and
+// statuses (including retired), for the global RSI library view.
+func (d *DB) ListLessons(ctx context.Context, limit int) ([]Lesson, error) {
+	if limit <= 0 {
+		limit = 25
+	}
+	rows, err := d.QueryContext(ctx, `
+		SELECT l.id, l.kind, l.cue, l.action,
+		       COALESCE(l.category_id,0), COALESCE(l.company_id,0), l.status,
+		       (SELECT COUNT(*) FROM rsi_lesson_evidence e
+		        WHERE e.lesson_id=l.id AND e.withdrawn_at IS NULL) AS support,
+		       COALESCE((
+		           SELECT jsonb_agg(e.source_kind || ':' || e.source_id::text ||
+		                  CASE WHEN e.detail <> '' THEN ' (' || e.detail || ')' ELSE '' END
+		                  ORDER BY e.source_kind, e.source_id)
+		           FROM rsi_lesson_evidence e
+		           WHERE e.lesson_id=l.id AND e.withdrawn_at IS NULL
+		       ), '[]'::jsonb)
+		FROM rsi_lessons l
+		ORDER BY l.updated_at DESC, l.id DESC
+		LIMIT $1`, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []Lesson{}
+	for rows.Next() {
+		var l Lesson
+		var evidence []byte
+		if err := rows.Scan(&l.ID, &l.Kind, &l.Cue, &l.Action,
+			&l.CategoryID, &l.CompanyID, &l.Status, &l.Support, &evidence); err != nil {
+			return nil, err
+		}
+		if err := json.Unmarshal(evidence, &l.Evidence); err != nil {
+			return nil, err
+		}
+		out = append(out, l)
+	}
+	return out, rows.Err()
+}
+
+// RecentLessonUsage returns the newest lesson-usage records with the lesson
+// kind and cue attached, newest first.
+func (d *DB) RecentLessonUsage(ctx context.Context, limit int) ([]RSIUsage, error) {
+	if limit <= 0 {
+		limit = 25
+	}
+	rows, err := d.QueryContext(ctx, `
+		SELECT u.lesson_id, u.task_id, u.mode, u.shown_at, l.kind, l.cue
+		FROM rsi_lesson_usage u
+		JOIN rsi_lessons l ON l.id=u.lesson_id
+		ORDER BY u.shown_at DESC, u.lesson_id DESC
+		LIMIT $1`, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []RSIUsage{}
+	for rows.Next() {
+		var u RSIUsage
+		if err := rows.Scan(&u.LessonID, &u.TaskID, &u.Mode, &u.ShownAt, &u.Kind, &u.Cue); err != nil {
+			return nil, err
+		}
+		out = append(out, u)
+	}
+	return out, rows.Err()
 }
 
 // syncLessonsForFindingTx re-runs extraction for the finding's task inside the

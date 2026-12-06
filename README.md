@@ -72,6 +72,10 @@ proxy, and the offline intelligence CLI all build from this checkout.
 - **Intel enrichment:** NVD/CVSS v3.1 scoring, ATT&CK/kill-chain mapping, OWASP/CWE compliance,
   an offline heuristic fallback, a SQLite NVD cache, and cross-run engagement memory. The
   `intel/` layer is analysis-only and never contacts a target.
+- **RSI lessons:** evidence-gated lessons extracted from closed tasks, with a status page
+  (`/system/rsi`) showing the current mode, the library, and the usage history. `off` and
+  `shadow` are measurement-only; `inject` is the only mode that appends lessons to planner and
+  worker prompts, and each injection is recorded on the scan timeline.
 - **Notifications:** email and chat channels.
 
 ## Requirements

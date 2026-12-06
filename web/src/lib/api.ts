@@ -94,6 +94,9 @@ import type {
   TamperHookVersion,
   Task,
   TaskBudget,
+  RewriteRule,
+  RewriteRuleInput,
+  RewriteTestResult,
   TaskArchive,
   TaskArchivePage,
   TaskAssetMutation,
@@ -1464,6 +1467,24 @@ export const api = {
   deleteInterceptRule: (id: number) => del<{ deleted: number }>(`/intercept/rules/${id}`),
   toggleInterceptRule: (id: number, enabled: boolean) =>
     post<{ ok: boolean; enabled: boolean }>(`/intercept/rules/${id}/toggle`, { enabled }),
+
+  // ---- capture-proxy rewrite rules ----
+  rewriteRules: () => get<{ rules: RewriteRule[] }>("/traffic/rewrite-rules").then((r) => arr(r.rules)),
+  rewriteRule: (id: number) => get<RewriteRule>(`/traffic/rewrite-rules/${id}`),
+  createRewriteRule: (rule: RewriteRuleInput) => post<RewriteRule>("/traffic/rewrite-rules", rule),
+  updateRewriteRule: (id: number, rule: RewriteRuleInput) =>
+    put<RewriteRule>(`/traffic/rewrite-rules/${id}`, rule),
+  deleteRewriteRule: (id: number) => del<{ deleted: number }>(`/traffic/rewrite-rules/${id}`),
+  toggleRewriteRule: (id: number, enabled: boolean) =>
+    post<{ ok: boolean; enabled: boolean }>(`/traffic/rewrite-rules/${id}/toggle`, { enabled }),
+  duplicateRewriteRule: (id: number) => post<RewriteRule>(`/traffic/rewrite-rules/${id}/duplicate`),
+  reorderRewriteRules: (ids: number[]) =>
+    post<{ ok: boolean; order: number[] }>("/traffic/rewrite-rules/reorder", { ids }),
+  testRewriteRule: (input: {
+    rule: RewriteRuleInput;
+    request: { method: string; url: string; headers: Record<string, string[]>; body: string };
+    response: { status: number; headers: Record<string, string[]>; body: string };
+  }) => post<RewriteTestResult>("/traffic/rewrite-rules/test", input),
 
   // ---- asset intercept rules (asset interception: global blocklist) ----
   assetInterceptRules: () => get<{ rules: AssetInterceptRule[] }>("/asset-intercept/rules").then((r) => arr(r.rules)),

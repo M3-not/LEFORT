@@ -18,6 +18,73 @@ export interface TaskBudget {
   dispatch: boolean;
 }
 
+export interface RewriteHeaderMatcher {
+  name: string;
+  value_regex?: string;
+}
+
+export interface RewriteMatchers {
+  methods?: string[];
+  host?: string;
+  url_regex?: string;
+  headers?: RewriteHeaderMatcher[];
+  body_regex?: string;
+  status?: string[];
+  resp_headers?: RewriteHeaderMatcher[];
+  resp_body_regex?: string;
+}
+
+export interface RewriteAction {
+  type: string;
+  name?: string;
+  regex?: string;
+  value?: string;
+  sensitive?: boolean;
+  value_set?: boolean;
+}
+
+export interface RewriteRule {
+  id: number;
+  name: string;
+  enabled: boolean;
+  phase: "request" | "response";
+  priority: number;
+  matchers: RewriteMatchers;
+  actions: RewriteAction[];
+  note: string;
+  created_at: string;
+  updated_at: string;
+  load_error?: string;
+  last_error?: { rule_id?: number; class?: string; message?: string; at?: string };
+}
+
+export interface RewriteRuleInput {
+  name: string;
+  enabled: boolean;
+  phase: "request" | "response";
+  priority: number;
+  matchers: RewriteMatchers;
+  actions: RewriteAction[];
+  note: string;
+}
+
+export interface RewriteTraceLine {
+  rule_id?: number;
+  action?: string;
+  field?: string;
+  outcome?: string;
+  reason?: string;
+  after?: string;
+}
+
+export interface RewriteTestResult {
+  changed: boolean;
+  drop: boolean;
+  request: { method: string; url: string; headers: Record<string, string[]>; body: string };
+  response: { status: number; headers: Record<string, string[]>; body: string };
+  lines: RewriteTraceLine[];
+}
+
 export interface Task {
   id: string;
   name?: string; // optional task name; empty/absent = untitled, display falls back to the description

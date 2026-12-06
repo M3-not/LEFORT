@@ -193,6 +193,27 @@ func (d *DB) DeleteTrafficRewriteRule(id int64) error {
 	return oneRow(d.Exec(`DELETE FROM traffic_rewrite_rules WHERE id=$1`, id))
 }
 
+// ReorderTrafficRewriteRules assigns priority 0..n-1 in the given order. The
+// whole reorder is one transaction so a partial list never leaves the proxy
+// with an ambiguous order.
+func (d *DB) ReorderTrafficRewriteRules(ids []int64) error {
+	if len(ids) == 0 {
+		return nil
+	}
+	return d.trafficRewriteTx(func(tx *sql.Tx) error {
+		for i, id := range ids {
+			res, err := tx.Exec(`UPDATE traffic_rewrite_rules SET priority=$1, updated_at=now() WHERE id=$2`, i, id)
+			if err != nil {
+				return err
+			}
+			if n, _ := res.RowsAffected(); n == 0 {
+				return sql.ErrNoRows
+			}
+		}
+		return nil
+	})
+}
+
 func oneRow(res sql.Result, err error) error {
 	if err != nil {
 		return err

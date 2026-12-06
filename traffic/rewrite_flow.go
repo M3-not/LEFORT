@@ -484,6 +484,16 @@ func (s *sink) Request(f *mproxy.Flow) {
 		res.Lines = append(res.Lines, hRes.Lines...)
 	}
 	runTestHook("request")
+	if res.Drop {
+		// A drop rule answers locally; the target is never contacted. go-mitmproxy
+		// short-circuits when the Request hook installs a response.
+		f.Response = &mproxy.Response{
+			StatusCode: http.StatusForbidden,
+			Header:     http.Header{"Content-Type": {"text/plain; charset=utf-8"}},
+			Body:       []byte("blocked by rewrite rule\n"),
+		}
+		return
+	}
 	if len(res.Lines) == 0 {
 		return
 	}

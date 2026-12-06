@@ -17,6 +17,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // Limits. The save-time ones make Validate fail; the run-time ones skip the
@@ -49,6 +50,10 @@ const (
 	ActionSetBody       = "set_body"
 	ActionReplaceBody   = "replace_body"
 	ActionSetStatus     = "set_status" // response
+	ActionRedirect      = "redirect"   // response: 302 + Location
+	ActionDrop          = "drop"       // request: answer without forwarding
+	ActionDelay         = "delay"      // either phase: sleep before continuing
+	ActionInject        = "inject"     // either phase: append to the body
 )
 
 // HeaderMatcher matches a header by name. An empty ValueRegex tests presence;
@@ -115,6 +120,7 @@ type compiledAction struct {
 	re        *regexp.Regexp
 	value     string
 	status    int
+	delay     time.Duration
 	sensitive bool
 }
 
@@ -189,7 +195,7 @@ func actionClass(typ string) int {
 		return classDeleteHeader
 	case ActionSetHeader, ActionReplaceHeader:
 		return classHeader
-	case ActionSetBody, ActionReplaceBody:
+	case ActionSetBody, ActionReplaceBody, ActionInject:
 		return classBody
 	}
 	return classStatus
@@ -315,6 +321,14 @@ func compileAction(phase Phase, a Action) (compiledAction, error) {
 		if phase != PhaseResponse {
 			return ca, errors.New("response-phase action")
 		}
+	case ActionRedirect:
+		if phase != PhaseResponse {
+			return ca, errors.New("response-phase action")
+		}
+	case ActionDrop:
+		if phase != PhaseRequest {
+			return ca, errors.New("request-phase action")
+		}
 	}
 	switch a.Type {
 	case ActionSetMethod:
@@ -347,10 +361,33 @@ func compileAction(phase Phase, a Action) (compiledAction, error) {
 			return ca, errors.New("value must be a status from 200 to 599, except 204 and 304")
 		}
 		ca.status = n
+	case ActionRedirect:
+		if !validRedirect(a.Value) {
+			return ca, errors.New("value must be an absolute http(s) URL")
+		}
+	case ActionDrop:
+	case ActionDelay:
+		d, derr := time.ParseDuration(strings.TrimSpace(a.Value))
+		if derr != nil || d < 0 || d > 30*time.Second {
+			return ca, errors.New("value must be a duration from 0 to 30s")
+		}
+		ca.delay = d
+	case ActionInject:
+		if len(a.Value) == 0 {
+			return ca, errors.New("value cannot be empty")
+		}
 	default:
 		return ca, errors.New("unknown action type")
 	}
 	return ca, err
+}
+
+func validRedirect(raw string) bool {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil || u.Host == "" {
+		return false
+	}
+	return u.Scheme == "http" || u.Scheme == "https"
 }
 
 func requiredPattern(expr string) (*regexp.Regexp, error) {

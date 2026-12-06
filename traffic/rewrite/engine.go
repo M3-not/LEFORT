@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // Request is the request side of an exchange.
@@ -47,7 +48,10 @@ type Result struct {
 	Request  Request
 	Response Response
 	Changed  bool
-	Lines    []TraceLine
+	// Drop asks the proxy to answer the request without forwarding it. It is
+	// only set by a request-phase drop action.
+	Drop  bool
+	Lines []TraceLine
 	// Tainted lists fields written by a sensitive action in this phase so
 	// downstream tampering hooks keep those fields HMAC-masked in the trace.
 	Tainted map[string]bool
@@ -77,6 +81,7 @@ type run struct {
 	seen    map[int64]bool  // rules whose snapshot is already on a line
 	lines   []TraceLine
 	changed bool
+	drop    bool
 }
 
 // Apply runs the rules of one phase as a pipeline: each rule sees the output of
@@ -115,6 +120,7 @@ func (s *Set) Apply(phase Phase, in Input) Result {
 	if x.changed {
 		res.Changed, res.Request, res.Response = true, x.st.req, x.st.resp
 	}
+	res.Drop = x.drop
 	return res
 }
 
@@ -152,10 +158,11 @@ func (x *run) applyRule(r *compiledRule, upgrade bool) {
 			return
 		}
 	}
-	if len(w.lines) == 0 {
+	if len(w.lines) == 0 && !w.drop {
 		return
 	}
 	x.st, x.changed = w.st, true
+	x.drop = x.drop || w.drop
 	for _, f := range w.taint {
 		x.tainted[f] = true
 	}
@@ -299,6 +306,12 @@ func (r *compiledRule) writesConnectionHeader(h http.Header) bool {
 }
 
 func (a *compiledAction) field() string {
+	if a.typ == ActionDrop {
+		return "request"
+	}
+	if a.typ == ActionDelay {
+		return "delay"
+	}
 	switch actionClass(a.typ) {
 	case classTarget:
 		if a.typ == ActionSetMethod {
@@ -321,6 +334,7 @@ type work struct {
 	ownHeader bool // the header of st is already this rule's copy
 	lines     []TraceLine
 	taint     []string
+	drop      bool
 }
 
 // exec applies one action to the copy and returns an error class, or "".
@@ -400,6 +414,33 @@ func (w *work) exec(a *compiledAction) string {
 		if old := w.st.resp.Status; old != a.status {
 			w.note(a, []byte(strconv.Itoa(old)), true, []byte(a.value), true)
 			w.st.resp.Status = a.status
+		}
+	case ActionRedirect:
+		h := w.header()
+		oldLoc := h.Get("Location")
+		h.Set("Location", a.value)
+		oldStatus := w.st.resp.Status
+		w.st.resp.Status = http.StatusFound
+		w.note(a, []byte(oldLoc), oldLoc != "", []byte(a.value), true)
+		if oldStatus != http.StatusFound {
+			w.st.resp.Status = http.StatusFound
+		}
+	case ActionDrop:
+		w.drop = true
+		w.note(a, nil, false, nil, false)
+	case ActionDelay:
+		if a.delay > 0 {
+			time.Sleep(a.delay)
+		}
+		w.note(a, nil, false, []byte(a.value), true)
+	case ActionInject:
+		body := w.x.body(&w.st)
+		next := append(append([]byte(nil), (*body)...), a.value...)
+		w.note(a, *body, true, next, true)
+		*body = next
+		h := w.header()
+		for _, name := range bodyDependentHeaders {
+			h.Del(name)
 		}
 	}
 	return ""

@@ -1107,9 +1107,13 @@ func (s *Server) Handler() http.Handler {
 	// capture-proxy rewrite rule management (stored and compiled; not applied by the proxy yet)
 	mux.HandleFunc("GET /api/traffic/rewrite-rules", s.rewriteListRules)
 	mux.HandleFunc("POST /api/traffic/rewrite-rules", s.rewriteCreateRule)
+	mux.HandleFunc("POST /api/traffic/rewrite-rules/reorder", s.rewriteReorderRules)
+	mux.HandleFunc("POST /api/traffic/rewrite-rules/test", s.rewriteTestRule)
+	mux.HandleFunc("GET /api/traffic/rewrite-rules/{id}", s.rewriteGetRule)
 	mux.HandleFunc("PUT /api/traffic/rewrite-rules/{id}", s.rewriteUpdateRule)
 	mux.HandleFunc("DELETE /api/traffic/rewrite-rules/{id}", s.rewriteDeleteRule)
 	mux.HandleFunc("POST /api/traffic/rewrite-rules/{id}/toggle", s.rewriteToggleRule)
+	mux.HandleFunc("POST /api/traffic/rewrite-rules/{id}/duplicate", s.rewriteDuplicateRule)
 
 	// out-of-band callback evidence (capture endpoint is open; these reads are
 	// behind the normal JWT auth like every other /api route)

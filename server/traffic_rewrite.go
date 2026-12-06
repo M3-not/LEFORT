@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -334,4 +335,155 @@ func (s *Server) rewriteToggleRule(w http.ResponseWriter, r *http.Request) {
 	}
 	s.m.reloadRewriteRules()
 	writeJSON(w, 200, map[string]any{"ok": true, "enabled": req.Enabled})
+}
+
+func (s *Server) rewriteGetRule(w http.ResponseWriter, r *http.Request) {
+	pg := s.pg(w)
+	if pg == nil {
+		return
+	}
+	id, ok := pathInt(r, "id")
+	if !ok {
+		writeErr(w, 400, "bad rule id")
+		return
+	}
+	row, err := pg.GetTrafficRewriteRule(id)
+	if err != nil {
+		rewriteWriteErr(w, err)
+		return
+	}
+	writeJSON(w, 200, s.m.rewriteRuleDTO(row))
+}
+
+func (s *Server) rewriteDuplicateRule(w http.ResponseWriter, r *http.Request) {
+	pg := s.pg(w)
+	if pg == nil {
+		return
+	}
+	id, ok := pathInt(r, "id")
+	if !ok {
+		writeErr(w, 400, "bad rule id")
+		return
+	}
+	stored, err := pg.GetTrafficRewriteRule(id)
+	if err != nil {
+		rewriteWriteErr(w, err)
+		return
+	}
+	rule, err := decodeRewriteRule(stored)
+	if err != nil {
+		rewriteWriteErr(w, rewriteInvalid(err))
+		return
+	}
+	rule.ID, rule.Enabled = 0, false
+	rule.Name = strings.TrimSpace(rule.Name) + " (copy)"
+	rule.Priority++
+	if err := rewrite.Validate(rule); err != nil {
+		rewriteWriteErr(w, rewriteInvalid(err))
+		return
+	}
+	row, err := pg.CreateTrafficRewriteRule(encodeRewriteRule(rule))
+	if err != nil {
+		rewriteWriteErr(w, err)
+		return
+	}
+	s.m.reloadRewriteRules()
+	writeJSON(w, 200, s.m.rewriteRuleDTO(row))
+}
+
+func (s *Server) rewriteReorderRules(w http.ResponseWriter, r *http.Request) {
+	pg := s.pg(w)
+	if pg == nil {
+		return
+	}
+	var req struct {
+		IDs []int64 `json:"ids"`
+	}
+	if err := decode(w, r, &req); err != nil {
+		writeErr(w, 400, err.Error())
+		return
+	}
+	if err := pg.ReorderTrafficRewriteRules(req.IDs); err != nil {
+		rewriteWriteErr(w, err)
+		return
+	}
+	s.m.reloadRewriteRules()
+	writeJSON(w, 200, map[string]any{"ok": true, "order": req.IDs})
+}
+
+// rewriteTestRule runs an unsaved rule against an operator-supplied sample
+// request/response. It never touches the live proxy or the database.
+func (s *Server) rewriteTestRule(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Rule    rewriteRuleReq `json:"rule"`
+		Request struct {
+			Method  string              `json:"method"`
+			URL     string              `json:"url"`
+			Headers map[string][]string `json:"headers"`
+			Body    string              `json:"body"`
+		} `json:"request"`
+		Response struct {
+			Status  int                 `json:"status"`
+			Headers map[string][]string `json:"headers"`
+			Body    string              `json:"body"`
+		} `json:"response"`
+	}
+	if err := decode(w, r, &req); err != nil {
+		writeErr(w, 400, err.Error())
+		return
+	}
+	rule, err := req.Rule.rule(nil)
+	if err != nil {
+		rewriteWriteErr(w, rewriteInvalid(err))
+		return
+	}
+	rule.ID, rule.Enabled = 0, true
+	if err := rewrite.Validate(rule); err != nil {
+		rewriteWriteErr(w, rewriteInvalid(err))
+		return
+	}
+	set := rewrite.Compile([]rewrite.Rule{rule}, rewrite.Options{})
+	rawURL := strings.TrimSpace(req.Request.URL)
+	if rawURL == "" {
+		rawURL = "http://sample.local/"
+	}
+	u, err := url.Parse(rawURL)
+	if err != nil {
+		writeErr(w, 400, "request.url is invalid")
+		return
+	}
+	method := strings.TrimSpace(req.Request.Method)
+	if method == "" {
+		method = http.MethodGet
+	}
+	status := req.Response.Status
+	if status == 0 {
+		status = 200
+	}
+	in := rewrite.Input{
+		Request:  rewrite.Request{Method: method, URL: u, Header: http.Header(req.Request.Headers), Body: []byte(req.Request.Body)},
+		Response: rewrite.Response{Status: status, Header: http.Header(req.Response.Headers), Body: []byte(req.Response.Body)},
+	}
+	reqRes := set.Apply(rewrite.PhaseRequest, in)
+	respRes := set.Apply(rewrite.PhaseResponse, rewrite.Input{Request: reqRes.Request, Response: reqRes.Response})
+	lines := append(append([]rewrite.TraceLine{}, reqRes.Lines...), respRes.Lines...)
+	writeJSON(w, 200, map[string]any{
+		"changed":  reqRes.Changed || respRes.Changed,
+		"drop":     reqRes.Drop,
+		"request":  requestDTO(reqRes.Request),
+		"response": responseDTO(respRes.Response),
+		"lines":    lines,
+	})
+}
+
+func requestDTO(r rewrite.Request) map[string]any {
+	raw := ""
+	if r.URL != nil {
+		raw = r.URL.String()
+	}
+	return map[string]any{"method": r.Method, "url": raw, "headers": r.Header, "body": string(r.Body)}
+}
+
+func responseDTO(r rewrite.Response) map[string]any {
+	return map[string]any{"status": r.Status, "headers": r.Header, "body": string(r.Body)}
 }

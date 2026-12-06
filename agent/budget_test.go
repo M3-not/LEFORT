@@ -104,13 +104,35 @@ func TestDispatchStopsUnderOneWorkerEstimate(t *testing.T) {
 }
 
 func TestBudgetUnsetUsesSaneDefaults(t *testing.T) {
-	for _, v := range []string{"", "0", "abc"} {
-		for _, k := range []string{"LEFORT_TASK_BUDGET_TOKENS", "LEFORT_TASK_BUDGET_TURNS", "LEFORT_INTENT_BUDGET_TOKENS", "LEFORT_INTENT_BUDGET_TURNS"} {
-			t.Setenv(k, v)
+	keys := []string{
+		"MARVIA_BUDGET_TOKENS", "MARVIA_BUDGET_REQUESTS",
+		"MARVIA_INTENT_BUDGET_TOKENS", "MARVIA_INTENT_BUDGET_REQUESTS",
+		"LEFORT_BUDGET_TOKENS", "LEFORT_BUDGET_REQUESTS",
+		"LEFORT_TASK_BUDGET_TOKENS", "LEFORT_TASK_BUDGET_TURNS",
+		"LEFORT_INTENT_BUDGET_TOKENS", "LEFORT_INTENT_BUDGET_REQUESTS", "LEFORT_INTENT_BUDGET_TURNS",
+	}
+	clear := func() {
+		for _, k := range keys {
+			t.Setenv(k, "")
 		}
-		if NewBudgetLedger(BudgetsFromEnv()) == nil {
-			t.Fatalf("env %q: got no ledger, want the sane default budget", v)
-		}
+	}
+	clear()
+	if NewBudgetLedger(BudgetsFromEnv()) == nil {
+		t.Fatal("unset env: got no ledger, want the sane default budget")
+	}
+	// Explicit 0 in both task dimensions means fully unlimited: no ledger.
+	clear()
+	t.Setenv("MARVIA_BUDGET_TOKENS", "0")
+	t.Setenv("MARVIA_BUDGET_REQUESTS", "0")
+	if NewBudgetLedger(BudgetsFromEnv()) != nil {
+		t.Fatal("both dimensions 0: got a ledger, want fully unlimited")
+	}
+	// Invalid values fall back to the finite defaults.
+	clear()
+	t.Setenv("MARVIA_BUDGET_TOKENS", "abc")
+	t.Setenv("MARVIA_BUDGET_REQUESTS", "-5")
+	if NewBudgetLedger(BudgetsFromEnv()) == nil {
+		t.Fatal("invalid env: got no ledger, want the sane default budget")
 	}
 	// Without a budget on ctx the planner input and the worker turns are unchanged.
 	ctx := context.Background()
@@ -120,6 +142,77 @@ func TestBudgetUnsetUsesSaneDefaults(t *testing.T) {
 	}
 	if got := (&Worker{maxTurns: 40}).turnCap(ctx); got != 40 {
 		t.Fatalf("worker turns without budget = %d, want 40", got)
+	}
+}
+
+func TestBudgetDimensionsAreIndependent(t *testing.T) {
+	// Tokens unlimited, requests capped.
+	task, intent := NewBudget(0, 100), NewBudget(0, 100)
+	if !task.TokensUnlimited() || task.TurnsUnlimited() {
+		t.Fatalf("task = %+v", task)
+	}
+	l := NewBudgetLedger(task, intent)
+	if l == nil {
+		t.Fatal("tokens unlimited + requests capped must still be metered")
+	}
+	spend(l, 50_000_000) // far beyond any token default
+	if st := l.State(); st.Remaining.Tokens != Unlimited || !st.Dispatch {
+		t.Fatalf("tokens unlimited should not stop dispatch: %+v", st)
+	}
+	for i := 0; i < 100; i++ { // exhaust the request dimension
+		l.Record(llm.Usage{})
+	}
+	if st := l.State(); st.Dispatch {
+		t.Fatalf("request cap exhausted but dispatch allowed: %+v", st)
+	}
+
+	// Requests unlimited, tokens capped.
+	task, intent = NewBudget(1_000_000, 0), NewBudget(1_000_000, 0)
+	if task.TokensUnlimited() || !task.TurnsUnlimited() {
+		t.Fatalf("task = %+v", task)
+	}
+	l = NewBudgetLedger(task, intent)
+	spend(l, 1_000_000)
+	if st := l.State(); st.Dispatch {
+		t.Fatalf("token cap exhausted but dispatch allowed: %+v", st)
+	}
+
+	// Both unlimited: no ledger at all.
+	if NewBudgetLedger(NewBudget(0, 0), NewBudget(0, 0)) != nil {
+		t.Fatal("fully unlimited budget must not create a ledger")
+	}
+}
+
+func TestBudgetBoundaryExactAndMidRequest(t *testing.T) {
+	l := NewBudgetLedger(NewBudget(1_000_000, 100), NewBudget(1_000_000, 100))
+	spend(l, 1_000_000-20_000) // exactly at the wrap-up reserve
+	st := l.State()
+	if !st.AtMargin || st.Dispatch {
+		t.Fatalf("exact reserve boundary: %+v", st)
+	}
+	// Mid-request overrun clamps the intent to zero, never negative.
+	m := l.StartIntent()
+	m.Record(llm.Usage{InputTokens: 50_000})
+	if got := m.Remaining(); got.Tokens != 0 {
+		t.Fatalf("over-limit intent remaining = %+v, want zero tokens", got)
+	}
+	if !m.Exhausted() {
+		t.Fatal("over-limit intent must be exhausted")
+	}
+}
+
+func TestBudgetsFromEnvPerDimension(t *testing.T) {
+	t.Setenv("MARVIA_BUDGET_TOKENS", "0")
+	t.Setenv("MARVIA_BUDGET_REQUESTS", "250")
+	t.Setenv("MARVIA_INTENT_BUDGET_TOKENS", "1000")
+	t.Setenv("MARVIA_INTENT_BUDGET_REQUESTS", "25")
+	task, intent := BudgetsFromEnv()
+	if !task.TokensUnlimited() || task.Turns != 250 {
+		t.Fatalf("task = %+v, want unlimited tokens / 250 requests", task)
+	}
+	// The finite intent token default must not cap an unlimited task token budget.
+	if !intent.TokensUnlimited() || intent.Turns != 25 {
+		t.Fatalf("intent = %+v, want unlimited tokens / 25 requests", intent)
 	}
 }
 

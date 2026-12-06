@@ -211,10 +211,16 @@ inspected when no database is configured.
 
 | Variable | Type | Default | Description |
 | --- | --- | --- | --- |
-| `LEFORT_TASK_BUDGET_TOKENS` | int | `0` | Whole-task token cap (`0` = unlimited). |
-| `LEFORT_TASK_BUDGET_TURNS` | int | `0` | Whole-task turn cap. |
-| `LEFORT_INTENT_BUDGET_TOKENS` | int | `0` | Per-worker token cap. |
-| `LEFORT_INTENT_BUDGET_TURNS` | int | `0` | Per-worker turn cap. |
+| `MARVIA_BUDGET_TOKENS` | int | `2000000` | Whole-task token cap. `0` = unlimited tokens (independent of the request cap). |
+| `MARVIA_BUDGET_REQUESTS` | int | `1000` | Whole-task request (turn) cap. `0` = unlimited requests. |
+| `MARVIA_INTENT_BUDGET_TOKENS` | int | `500000` | Per-worker token cap. `0` = unlimited. |
+| `MARVIA_INTENT_BUDGET_REQUESTS` | int | `100` | Per-worker request cap. `0` = unlimited. |
+
+Unset variables use the finite defaults above; an explicit `0` disables that
+dimension only (tokens `0` + requests `1000` means unlimited tokens but 1000
+requests). Both `0` means fully unlimited and no ledger is created. The
+deprecated `LEFORT_BUDGET_*`, `LEFORT_TASK_BUDGET_*` and
+`LEFORT_INTENT_BUDGET_*` aliases are still accepted.
 
 ### Egress and evasion
 

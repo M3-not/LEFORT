@@ -41,7 +41,18 @@ const (
 )
 
 // Budget caps tokens and turns; a dimension equal to Unlimited has no cap.
+// The two dimensions are independent: tokens may be unlimited while turns are
+// capped, and vice versa.
 type Budget struct{ Tokens, Turns int64 }
+
+// TokensUnlimited reports whether the token dimension has no cap.
+func (b Budget) TokensUnlimited() bool { return b.Tokens == Unlimited }
+
+// TurnsUnlimited reports whether the turn (request) dimension has no cap.
+func (b Budget) TurnsUnlimited() bool { return b.Turns == Unlimited }
+
+// Unlimited reports whether both dimensions have no cap.
+func (b Budget) Unlimited() bool { return b.TokensUnlimited() && b.TurnsUnlimited() }
 
 // Spend is what a level has consumed.
 type Spend struct{ Tokens, Turns int64 }
@@ -89,19 +100,52 @@ func addUsage(s Spend, u llm.Usage) Spend {
 	return Spend{s.Tokens + int64(u.InputTokens+u.OutputTokens), s.Turns + 1}
 }
 
-// BudgetsFromEnv reads LEFORT_TASK_BUDGET_{TOKENS,TURNS} and
-// LEFORT_INTENT_BUDGET_{TOKENS,TURNS}. Unset, 0 or invalid falls back to the
-// sane non-zero defaults, so a task is never left without a budget.
+// BudgetsFromEnv reads the task and intent budgets. Each dimension is
+// independent:
+//
+//	MARVIA_BUDGET_TOKENS    whole-task token cap      (0 = unlimited)
+//	MARVIA_BUDGET_REQUESTS  whole-task request cap    (0 = unlimited)
+//	MARVIA_INTENT_BUDGET_TOKENS   per-worker token cap   (0 = unlimited)
+//	MARVIA_INTENT_BUDGET_REQUESTS per-worker request cap (0 = unlimited)
+//
+// The LEFORT_* spellings are accepted as deprecated aliases:
+// LEFORT_BUDGET_TOKENS / LEFORT_TASK_BUDGET_TOKENS,
+// LEFORT_BUDGET_REQUESTS / LEFORT_TASK_BUDGET_TURNS, and the intent pair.
+//
+// An unset variable uses the sane finite default. An explicit 0 means
+// unlimited for that dimension only. An invalid or negative value falls back
+// to the default. When a task dimension is unlimited, the matching intent
+// dimension is also unlimited: a child cap must never turn an explicitly
+// unlimited parent into a finite budget.
 func BudgetsFromEnv() (task, intent Budget) {
-	env := func(k string, def int64) int64 {
-		n, _ := strconv.ParseInt(strings.TrimSpace(os.Getenv(k)), 10, 64)
-		if n <= 0 {
+	taskTokens := budgetEnv([]string{"MARVIA_BUDGET_TOKENS", "LEFORT_BUDGET_TOKENS", "LEFORT_TASK_BUDGET_TOKENS"}, DefaultTaskBudgetTokens)
+	taskReqs := budgetEnv([]string{"MARVIA_BUDGET_REQUESTS", "LEFORT_BUDGET_REQUESTS", "LEFORT_TASK_BUDGET_TURNS"}, DefaultTaskBudgetTurns)
+	intentTokens := budgetEnv([]string{"MARVIA_INTENT_BUDGET_TOKENS", "LEFORT_INTENT_BUDGET_TOKENS"}, DefaultIntentBudgetTokens)
+	intentReqs := budgetEnv([]string{"MARVIA_INTENT_BUDGET_REQUESTS", "LEFORT_INTENT_BUDGET_REQUESTS", "LEFORT_INTENT_BUDGET_TURNS"}, DefaultIntentBudgetTurns)
+	task, intent = NewBudget(taskTokens, taskReqs), NewBudget(intentTokens, intentReqs)
+	if task.TokensUnlimited() {
+		intent.Tokens = Unlimited
+	}
+	if task.TurnsUnlimited() {
+		intent.Turns = Unlimited
+	}
+	return task, intent
+}
+
+// budgetEnv returns the first set value among keys. Empty is treated as unset.
+func budgetEnv(keys []string, def int64) int64 {
+	for _, k := range keys {
+		raw, ok := os.LookupEnv(k)
+		if !ok || strings.TrimSpace(raw) == "" {
+			continue
+		}
+		n, err := strconv.ParseInt(strings.TrimSpace(raw), 10, 64)
+		if err != nil || n < 0 {
 			return def
 		}
-		return n
+		return n // 0 is a real value: unlimited
 	}
-	return NewBudget(env("LEFORT_TASK_BUDGET_TOKENS", DefaultTaskBudgetTokens), env("LEFORT_TASK_BUDGET_TURNS", DefaultTaskBudgetTurns)),
-		NewBudget(env("LEFORT_INTENT_BUDGET_TOKENS", DefaultIntentBudgetTokens), env("LEFORT_INTENT_BUDGET_TURNS", DefaultIntentBudgetTurns))
+	return def
 }
 
 // BudgetLedger meters one task. The total is restored from llm_usage when the
@@ -117,7 +161,7 @@ type BudgetLedger struct {
 
 // NewBudgetLedger returns nil when no budget is set: callers then change nothing.
 func NewBudgetLedger(task, intent Budget) *BudgetLedger {
-	if task == NewBudget(0, 0) && intent == NewBudget(0, 0) {
+	if task.Unlimited() {
 		return nil
 	}
 	return &BudgetLedger{task: task, intent: intent}

@@ -4,6 +4,20 @@
 export type TaskStatus = "created" | "queued" | "running" | "paused" | "done" | "failed" | "timeout";
 export type EngineMode = "exploring" | "paused" | "stalled" | "idle";
 
+export interface TaskBudget {
+  task_id: string;
+  tokens_used: number;
+  tokens_limit: number;
+  tokens_unlimited: boolean;
+  requests_used: number;
+  requests_limit: number;
+  requests_unlimited: boolean;
+  remaining_tokens: number;
+  remaining_requests: number;
+  at_margin: boolean;
+  dispatch: boolean;
+}
+
 export interface Task {
   id: string;
   name?: string; // optional task name; empty/absent = untitled, display falls back to the description

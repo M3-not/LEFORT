@@ -8,6 +8,50 @@ import (
 	"github.com/M3-not/lefort/llmrec"
 )
 
+// BudgetView is the live budget snapshot exposed to the UI. A limit of 0 with
+// the matching Unlimited flag set means that dimension is uncapped.
+type BudgetView struct {
+	TaskID            string `json:"task_id"`
+	TokensUsed        int64  `json:"tokens_used"`
+	TokensLimit       int64  `json:"tokens_limit"`
+	TokensUnlimited   bool   `json:"tokens_unlimited"`
+	RequestsUsed      int64  `json:"requests_used"`
+	RequestsLimit     int64  `json:"requests_limit"`
+	RequestsUnlimited bool   `json:"requests_unlimited"`
+	RemainingTokens   int64  `json:"remaining_tokens"`
+	RemainingRequests int64  `json:"remaining_requests"`
+	AtMargin          bool   `json:"at_margin"`
+	Dispatch          bool   `json:"dispatch"`
+}
+
+// BudgetView returns the live budget snapshot for taskID. When no budget is
+// configured the limits are reported as unlimited and the usage is read from
+// the llm_usage ledger so the UI still shows consumption.
+func (e *Engine) BudgetView(taskID string) BudgetView {
+	v := BudgetView{TaskID: taskID, TokensUnlimited: true, RequestsUnlimited: true, Dispatch: true}
+	l := e.budgetFor(taskID)
+	if l == nil {
+		if e != nil && e.m != nil && e.m.pg != nil {
+			if tokens, turns, err := e.m.pg.TaskLLMSpend(taskID); err == nil {
+				v.TokensUsed, v.RequestsUsed = tokens, turns
+			}
+		}
+		return v
+	}
+	st := l.State()
+	v.TokensUsed, v.RequestsUsed = st.Spent.Tokens, st.Spent.Turns
+	v.TokensUnlimited, v.RequestsUnlimited = st.Task.TokensUnlimited(), st.Task.TurnsUnlimited()
+	if !v.TokensUnlimited {
+		v.TokensLimit = st.Task.Tokens
+	}
+	if !v.RequestsUnlimited {
+		v.RequestsLimit = st.Task.Turns
+	}
+	v.RemainingTokens, v.RemainingRequests = st.Remaining.Tokens, st.Remaining.Turns
+	v.AtMargin, v.Dispatch = st.AtMargin, st.Dispatch
+	return v
+}
+
 // Hierarchical run budgets (agent/budget.go), off unless an LEFORT_*_BUDGET_* env
 // var is set. Every helper here is a no-op when budgetFor returns nil.
 

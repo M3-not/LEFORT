@@ -40,7 +40,7 @@ boundary and trusted proxies. No password or token value is ever logged there.
 | Untrusted-output boundary | on by default; `LEFORT_UNTRUSTED_BOUNDARY=0\|false\|off\|no` disables it | `agent/untrusted_boundary.go` |
 | Trusted proxies for login rate limit | `LEFORT_TRUSTED_PROXIES` (comma-separated IPs/CIDRs; empty trusts none) | `server.ParseTrustedProxies` |
 | Target user agent | `LEFORT_TARGET_USER_AGENT` (applied by non-`off` noise profiles) | `egress.ProfileByName` |
-| Budgets | `LEFORT_TASK_BUDGET_TOKENS` / `_TURNS`, `LEFORT_INTENT_BUDGET_TOKENS` / `_TURNS` | `agent/budget.go` |
+| Budgets | `MARVIA_BUDGET_TOKENS` / `_REQUESTS`, `MARVIA_INTENT_BUDGET_TOKENS` / `_REQUESTS` (LEFORT_* aliases) | `agent/budget.go` |
 | Live model judge test | `LEFORT_REVIEW_LIVE_CONFIG` (opt-in integration test only) | `server/intercept_live_test.go` |
 
 Agent profiles, providers, notifications and other runtime settings live in the database

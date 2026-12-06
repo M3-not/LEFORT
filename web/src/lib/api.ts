@@ -93,6 +93,7 @@ import type {
   TamperHooksListResp,
   TamperHookVersion,
   Task,
+  TaskBudget,
   TaskArchive,
   TaskArchivePage,
   TaskAssetMutation,
@@ -318,6 +319,7 @@ export const api = {
       active: r.active ?? "",
     })),
   task: (id: string) => get<Task>(`/tasks/${encodeURIComponent(id)}`),
+  taskBudget: (id: string) => get<TaskBudget>(`/tasks/${encodeURIComponent(id)}/budget`),
   createTask: (input: {
     name?: string;
     categoryId?: number;

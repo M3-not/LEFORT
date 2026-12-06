@@ -38,6 +38,7 @@ import type {
   NewAssetType,
   Stats,
   Task,
+  TaskBudget,
   TaskConstraint,
   TaskGoal,
   TaskNode,
@@ -101,6 +102,40 @@ function StatCard({
   );
 }
 
+function BudgetMeter({
+  label,
+  used,
+  limit,
+  unlimited,
+  remaining,
+}: {
+  label: string;
+  used: number;
+  limit: number;
+  unlimited: boolean;
+  remaining: number;
+}) {
+  const pct = unlimited || limit <= 0 ? 0 : Math.min(100, Math.round((used / limit) * 100));
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-baseline justify-between text-sm">
+        <span className="text-muted-foreground">{label}</span>
+        <span className="tabular-nums">
+          {formatTokens(used)} / {unlimited ? t("unlimited") : formatTokens(limit)}
+        </span>
+      </div>
+      {unlimited ? (
+        <div className="h-2 rounded-full bg-muted" />
+      ) : (
+        <Progress value={pct} />
+      )}
+      <span className="text-xs text-muted-foreground">
+        {unlimited ? t("No cap configured for this dimension") : t("{remaining} remaining", { remaining: formatTokens(remaining) })}
+      </span>
+    </div>
+  );
+}
+
 export function OverviewTab({ taskId }: { taskId: string }) {
   const [task, setTask] = React.useState<Task | null>(null);
   const [stats, setStats] = React.useState<Stats | null>(null);
@@ -126,6 +161,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
   const [scopeErr, setScopeErr] = React.useState("");
   // Token usage per model (from the always-on llm_usage metering ledger, exact per call).
   const [modelTokens, setModelTokens] = React.useState<ModelTokenStat[]>([]);
+  const [budget, setBudget] = React.useState<TaskBudget | null>(null);
   // Goal management: goal list + add form + inline edit state.
   const [goals, setGoals] = React.useState<TaskGoal[]>([]);
   const [goalText, setGoalText] = React.useState("");
@@ -151,6 +187,14 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       setModelTokens(resp.models);
     } catch {
       // Ignore: without PG the endpoint errors and the card stays empty
+    }
+  }, [taskId]);
+
+  const loadBudget = React.useCallback(async () => {
+    try {
+      setBudget(await api.taskBudget(taskId));
+    } catch {
+      // Ignore: the endpoint 503s without a running engine and the card stays empty.
     }
   }, [taskId]);
 
@@ -398,11 +442,13 @@ export function OverviewTab({ taskId }: { taskId: string }) {
     void load();
     void loadScope();
     void loadTokens();
+    void loadBudget();
     void loadGoals();
     void loadConstraints();
     const stopPolling = setVisibleInterval(() => {
       void load();
       void loadTokens();
+      void loadBudget();
       void loadGoals();
       void loadConstraints();
     }, 3000);
@@ -410,7 +456,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       cancelled = true;
       stopPolling();
     };
-  }, [taskId, loadScope, loadTokens, loadGoals, loadConstraints]);
+  }, [taskId, loadScope, loadTokens, loadBudget, loadGoals, loadConstraints]);
 
   const running = intents.filter((i) => i.state === "running");
   const open = intents.filter((i) => i.state === "open");
@@ -1089,6 +1135,37 @@ export function OverviewTab({ taskId }: { taskId: string }) {
           sub={t("all intents of this task")}
         />
       </div>
+
+      {budget && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <CoinsIcon className="size-4 text-primary" /> {t("Budget consumption")}
+            </CardTitle>
+            <CardDescription>
+              {budget.at_margin
+                ? t("At the wrap-up reserve: no new workers will be dispatched.")
+                : t("Live consumption of this scan. A limit of 0 means unlimited for that dimension only.")}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4 sm:grid-cols-2">
+            <BudgetMeter
+              label={t("Tokens")}
+              used={budget.tokens_used}
+              limit={budget.tokens_limit}
+              unlimited={budget.tokens_unlimited}
+              remaining={budget.remaining_tokens}
+            />
+            <BudgetMeter
+              label={t("Requests")}
+              used={budget.requests_used}
+              limit={budget.requests_limit}
+              unlimited={budget.requests_unlimited}
+              remaining={budget.remaining_requests}
+            />
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

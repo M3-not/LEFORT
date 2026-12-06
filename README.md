@@ -198,10 +198,10 @@ inspected when no database is configured.
 
 | Variable | Type | Default | Description |
 | --- | --- | --- | --- |
-| `LEFORT_LLM_PROVIDER` | string | auto | Provider (`anthropic`, `openai`, `ollama`, …). |
+| `LEFORT_LLM_PROVIDER` | string | auto | Provider (`anthropic`, `openai`, `openai-responses`, `ollama`, `gapgpt`, `bedrock-gateway`). |
 | `LEFORT_LLM_MODEL` | string | — | Default model. |
 | `LEFORT_LLM_BASE_URL` | URL | — | OpenAI-compatible base URL. |
-| `LEFORT_LLM_API_KEY` | string | — | API key (also `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`). |
+| `LEFORT_LLM_API_KEY` | string | — | API key (also `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `GAPGPT_API_KEY`). |
 | `LEFORT_LLM_PROXY` | URL | — | Outbound proxy for LLM calls. |
 | `LEFORT_LLM_STREAM` | bool | on | Stream completions. |
 | `LEFORT_LLM_CUSTOM_HEADERS` | JSON | — | Extra request headers. |

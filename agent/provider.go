@@ -35,10 +35,15 @@ import (
 
 // Config describes the LLM backend resolved from the environment.
 type Config struct {
-	Format  llm.Format
-	BaseURL string
-	APIKey  string
-	Model   string
+	Format llm.Format
+	// ProviderKey is the operator-facing provider name ("anthropic", "openai",
+	// "openai-responses", "ollama", "gapgpt", "bedrock-gateway"). It survives
+	// the mapping of OpenAI-compatible providers onto llm.FormatOpenAI, so the
+	// UI and logs can still tell GapGPT from OpenAI.
+	ProviderKey string
+	BaseURL     string
+	APIKey      string
+	Model       string
 	// Proxy routes all LLM requests through the given proxy URL (http/https/socks5,
 	// optionally with user:pass@ credentials). Empty means direct — it does NOT
 	// fall back to the standard *_PROXY environment variables.
@@ -100,6 +105,9 @@ type Config struct {
 	// global policy → built-in default, resolved server-side). See RetryConfig for
 	// the per-layer semantics; zero values = fully inherit the built-in defaults.
 	Retry RetryConfig
+	// httpClient is a test seam: when set, NewProvider uses it instead of
+	// building one from Proxy. Production code leaves it nil.
+	httpClient *http.Client
 }
 
 // RetryConfig holds the retry parameters that travel with one LLM config. The
@@ -151,6 +159,10 @@ const FormatBedrockGateway llm.Format = "bedrock-gateway"
 // provider appends /chat/completions to. Must never end up empty: with an
 // empty BaseURL, the SDK would fall back to OpenAI's public endpoint.
 const DefaultOllamaBaseURL = "http://127.0.0.1:11434/v1"
+
+// DefaultGapGPTBaseURL is GapGPT's OpenAI-compatible API root. GapGPT accepts
+// the Chat Completions wire format, so the adapter maps onto llm.FormatOpenAI.
+const DefaultGapGPTBaseURL = "https://api.gapgpt.app/v1"
 
 // ollamaPlaceholderKey is sent as the Bearer token when no key is configured.
 // Ollama ignores authorization, but a concrete value keeps the SDK from
@@ -248,9 +260,10 @@ func FromEnv() (Config, bool) {
 	}
 
 	c := Config{
-		BaseURL: os.Getenv("LEFORT_LLM_BASE_URL"),
-		Model:   os.Getenv("LEFORT_LLM_MODEL"),
-		Proxy:   strings.TrimSpace(os.Getenv("LEFORT_LLM_PROXY")),
+		ProviderKey: prov,
+		BaseURL:     os.Getenv("LEFORT_LLM_BASE_URL"),
+		Model:       os.Getenv("LEFORT_LLM_MODEL"),
+		Proxy:       strings.TrimSpace(os.Getenv("LEFORT_LLM_PROXY")),
 		// Streaming by default; LEFORT_LLM_STREAM=false/0/off explicitly switches to
 		// non-streaming.
 		Stream: !isFalsy(os.Getenv("LEFORT_LLM_STREAM")),
@@ -278,6 +291,20 @@ func FromEnv() (Config, bool) {
 		if c.Model == "" {
 			c.Model = "llama3.2"
 		}
+	case "gapgpt":
+		c.Format = llm.FormatOpenAI
+		c.ProviderKey = "gapgpt"
+		c.APIKey = strings.TrimSpace(os.Getenv("GAPGPT_API_KEY"))
+		if c.APIKey == "" {
+			c.APIKey = strings.TrimSpace(os.Getenv("MARVIA_LLM_API_KEY"))
+		}
+		c.BaseURL = strings.TrimRight(strings.TrimSuffix(strings.TrimSpace(c.BaseURL), "/chat/completions"), "/")
+		if c.BaseURL == "" {
+			c.BaseURL = DefaultGapGPTBaseURL
+		}
+		if c.Model == "" {
+			c.Model = "gpt-4o-mini"
+		}
 	case "bedrock-gateway":
 		c.Format = FormatBedrockGateway
 		c.APIKey = strings.TrimSpace(os.Getenv("LEFORT_LLM_API_KEY"))
@@ -287,6 +314,7 @@ func FromEnv() (Config, bool) {
 		}
 	default:
 		c.Format = llm.FormatAnthropic
+		c.ProviderKey = "anthropic"
 		c.APIKey = anthKey
 		if c.Model == "" {
 			c.Model = "claude-opus-4-8"
@@ -305,15 +333,17 @@ func FromEnv() (Config, bool) {
 // endpoint path itself), so a full endpoint URL is tolerated.
 func ConfigFrom(provider, model, baseURL, apiKey, proxy string) Config {
 	c := Config{
-		Model:   strings.TrimSpace(model),
-		BaseURL: strings.TrimRight(strings.TrimSpace(baseURL), "/"),
-		APIKey:  strings.TrimSpace(apiKey),
-		Proxy:   strings.TrimSpace(proxy),
-		Stream:  true, // streaming by default; the caller overrides per profile
+		ProviderKey: strings.TrimSpace(provider),
+		Model:       strings.TrimSpace(model),
+		BaseURL:     strings.TrimRight(strings.TrimSpace(baseURL), "/"),
+		APIKey:      strings.TrimSpace(apiKey),
+		Proxy:       strings.TrimSpace(proxy),
+		Stream:      true, // streaming by default; the caller overrides per profile
 	}
 	switch strings.TrimSpace(provider) {
 	case "openai":
 		c.Format = llm.FormatOpenAI
+		c.ProviderKey = "openai"
 		// provider appends "/chat/completions"; tolerate a full endpoint URL.
 		c.BaseURL = strings.TrimRight(strings.TrimSuffix(c.BaseURL, "/chat/completions"), "/")
 		if c.Model == "" {
@@ -321,6 +351,7 @@ func ConfigFrom(provider, model, baseURL, apiKey, proxy string) Config {
 		}
 	case "openai-responses":
 		c.Format = llm.FormatOpenAIResponses
+		c.ProviderKey = "openai-responses"
 		// provider appends "/responses"; tolerate a full endpoint URL.
 		c.BaseURL = strings.TrimRight(strings.TrimSuffix(c.BaseURL, "/responses"), "/")
 		if c.Model == "" {
@@ -328,6 +359,7 @@ func ConfigFrom(provider, model, baseURL, apiKey, proxy string) Config {
 		}
 	case "ollama":
 		c.Format = FormatOllama
+		c.ProviderKey = "ollama"
 		// Ollama's OpenAI-compatible endpoint lives at /v1 and the provider
 		// appends "/chat/completions". Never leave it empty: an empty BaseURL
 		// would let the SDK fall back to OpenAI's public endpoint with this
@@ -338,10 +370,23 @@ func ConfigFrom(provider, model, baseURL, apiKey, proxy string) Config {
 		}
 	case "bedrock-gateway":
 		c.Format = FormatBedrockGateway
+		c.ProviderKey = "bedrock-gateway"
 		// No public-provider defaults: an absent URL, model or token fails closed.
 		c.BaseURL = strings.TrimRight(strings.TrimSuffix(strings.TrimSuffix(c.BaseURL, "/invoke-with-response-stream"), "/invoke"), "/")
+	case "gapgpt":
+		c.Format = llm.FormatOpenAI
+		c.ProviderKey = "gapgpt"
+		// GapGPT is OpenAI-compatible: the provider appends /chat/completions.
+		c.BaseURL = strings.TrimRight(strings.TrimSuffix(c.BaseURL, "/chat/completions"), "/")
+		if c.BaseURL == "" {
+			c.BaseURL = DefaultGapGPTBaseURL
+		}
+		if c.Model == "" {
+			c.Model = "gpt-4o-mini"
+		}
 	default:
 		c.Format = llm.FormatAnthropic
+		c.ProviderKey = "anthropic"
 		// provider appends "/v1/messages".
 		c.BaseURL = strings.TrimRight(strings.TrimSuffix(c.BaseURL, "/v1/messages"), "/")
 		if c.Model == "" {
@@ -364,6 +409,9 @@ func isFalsy(s string) bool {
 // Provider returns the short provider name
 // ("anthropic"/"openai"/"openai-responses"/"ollama").
 func (c Config) Provider() string {
+	if c.ProviderKey != "" {
+		return c.ProviderKey
+	}
 	switch c.Format {
 	case llm.FormatOpenAI:
 		return "openai"
@@ -381,9 +429,13 @@ func (c Config) Provider() string {
 // limiter lives on the single provider instance — so planner + all workers +
 // main agent (which share this provider) are bounded by one shared rate limit.
 func (c Config) NewProvider() (llm.Provider, error) {
-	client, err := quotaAwareHTTPClient(c.Proxy, c.SessionHeaderKey, c.UserAgent)
-	if err != nil {
-		return nil, err
+	client := c.httpClient
+	if client == nil {
+		var err error
+		client, err = quotaAwareHTTPClient(c.Proxy, c.SessionHeaderKey, c.UserAgent)
+		if err != nil {
+			return nil, err
+		}
 	}
 	wireFormat := c.Format
 	baseURL := c.BaseURL

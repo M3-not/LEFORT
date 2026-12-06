@@ -2758,11 +2758,15 @@ func (s *Server) pgListModels(w http.ResponseWriter, r *http.Request) {
 
 	var candidates []candidate
 	switch provider {
-	case "openai", "openai-responses":
+	case "openai", "openai-responses", "gapgpt":
 		// Responses API shares the OpenAI model list at /v1/models; tolerate a full
 		// endpoint URL of either format.
 		if baseURL == "" {
-			baseURL = "https://api.openai.com/v1"
+			if provider == "gapgpt" {
+				baseURL = agent.DefaultGapGPTBaseURL
+			} else {
+				baseURL = "https://api.openai.com/v1"
+			}
 		}
 		b := strings.TrimRight(strings.TrimSuffix(strings.TrimSuffix(baseURL, "/chat/completions"), "/responses"), "/")
 		candidates = append(candidates, candidate{b + "/models", bearerHdr()})

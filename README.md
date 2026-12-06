@@ -161,6 +161,19 @@ Go binary itself does not read `.env`.
 There is no built-in database fallback: startup fails with a message naming the config path it
 inspected when no database is configured.
 
+### Portable mode
+
+`--portable` runs the binary folder-contained: config, JWT/secret keys, skills and the data
+directory all resolve under one directory next to the executable. It is auto-detected when a
+`data/` directory or a `PORTABLE` marker sits beside a distributed binary. An environment
+variable the operator sets explicitly still wins, so an override is never silently replaced.
+No path in configuration needs to be absolute.
+
+> Current limitation: storage is PostgreSQL in both modes. True zero-dependency portable scans
+> need the SQLite backend, which is **not yet ported** — the PostgreSQL query layer relies on
+> JSONB, array columns, `= ANY(...)`, `DISTINCT ON` and other PostgreSQL-only SQL. See
+> `PHASE3_REPORT.md` for the migration plan and status.
+
 ### Core server
 
 | Variable | Type | Default | Description |
@@ -210,6 +223,11 @@ inspected when no database is configured.
 | `LEFORT_LLM_STREAM` | bool | on | Stream completions. |
 | `LEFORT_LLM_CUSTOM_HEADERS` | JSON | — | Extra request headers. |
 | `LEFORT_LLM_PRIVATE_ENDPOINTS` | CSV `host:port` | — | Private addresses the model-list fetch may reach. |
+
+**GapGPT** is a first-class OpenAI-compatible provider alongside OpenAI, Anthropic, Ollama and
+Bedrock-gateway. Select it in **System → LLM**, set the API key (and optionally a base URL and
+model; the default base is `https://api.gapgpt.app/v1`), and use the connection test. Its token
+usage flows through the same metering ledger that feeds the budget display.
 
 ### Budgets
 
@@ -269,6 +287,34 @@ deprecated `LEFORT_BUDGET_*`, `LEFORT_TASK_BUDGET_*` and
 | `LEFORT_SUBDOMAIN_MAX_WORDS` | int | — | Subdomain word cap. |
 | `LEFORT_EVASION_STRATEGIES` | path | `data/evasion/strategies.yaml` | Evasion strategy file. |
 | `LEFORT_JWT_WORDLIST` | path | `data/wordlists/jwt-secrets.txt` | JWT secret wordlist. |
+
+### Out-of-band callbacks (OOB)
+
+The OOB receiver confirms blind/out-of-band vulnerabilities (JWT `jku`/`x5u`, gRPC reflection,
+deserialization). The capture listener is open by design so a target can reach it; **retrieving
+and deleting captured evidence requires the normal API token**. Bodies are size-limited,
+content-sniffed, and never executed or followed. Tokens are cryptographically random (256-bit)
+and expire.
+
+| Variable | Type | Default | Description |
+| --- | --- | --- | --- |
+| `MARVIA_OOB_BASE_URL` | URL | — | **Externally reachable** callback base URL. Required for any target outside the local Docker network; when unset, OOB-dependent tests fail closed and the UI warns. Never auto-detected. |
+| `MARVIA_OOB_LISTEN` | addr | `:8789` | Capture listener address (expose this port in Compose). |
+| `MARVIA_OOB_API_TOKEN` | string | — | Optional bearer for the capture API (the main API JWT also works). |
+| `MARVIA_OOB_MAX_BODY_BYTES` | int | `1048576` | Maximum captured body size (1 MiB). |
+| `MARVIA_OOB_TOKEN_TTL` | duration | `24h` | Callback-token lifetime. |
+| `MARVIA_OOB_RETENTION` | duration | `168h` | Auto-purge captured hits after this window (7 days). |
+| `MARVIA_OOB_RATE_LIMIT` | int | `120` | Hits per source IP per minute. |
+
+Evidence is viewable in the UI under **System → OOB Evidence** (`/system/oob`).
+
+### Rewrite rules
+
+Rules rewrite proxied requests and responses on the MITM proxy (port 8788) and take effect
+immediately after save. Match on method, host, path/body regex, header, content-type and status;
+act by replacing body/headers/status, redirecting, dropping, delaying, or injecting. Manage them
+at **Functions → Rewrite Rules** (`/function/traffic/rewrite`); the API lives under
+`/api/traffic/rewrite-rules` and includes a `/test` preview, `/reorder`, and `/{id}/duplicate`.
 
 ### Task archive (S3)
 

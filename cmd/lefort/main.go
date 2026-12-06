@@ -23,6 +23,7 @@ import (
 	"github.com/M3-not/lefort/agent"
 	"github.com/M3-not/lefort/config"
 	"github.com/M3-not/lefort/egress"
+	"github.com/M3-not/lefort/internal/portable"
 	"github.com/M3-not/lefort/server"
 )
 
@@ -138,8 +139,29 @@ func run() int {
 		resumeKind    = flag.String("resume-kind", "", "with -resume, limit the listing to one kind: subdomain | port | credential | vulnerability | attempt")
 		resumeDB      = flag.String("resume-db", "", "with -resume, memory database path (default: the intel.memory_path config)")
 		resumeJSON    = flag.Bool("resume-json", false, "with -resume, print JSON")
+		// Folder-contained run mode: every filesystem path (config, keys, skills,
+		// data) resolves under one directory next to the executable. Auto-detected
+		// for a distributed binary that ships a data/ directory or a PORTABLE marker.
+		portableMode = flag.Bool("portable", false, "folder-contained mode: keep config, keys, skills and data in one directory next to the executable (auto-detected when data/ or PORTABLE sits beside the binary)")
 	)
 	flag.Parse()
+
+	// Resolve portable mode before any path is read. Environment variables the
+	// operator set explicitly still win, so an override is never silently replaced.
+	if portable.Detect(*portableMode, config.BaseDir()) {
+		layout, lerr := portable.Resolve(config.BaseDir())
+		if lerr != nil {
+			slog.Error("[portable] resolve layout failed", "err", lerr)
+			return 1
+		}
+		set, aerr := layout.Apply()
+		if aerr != nil {
+			slog.Error("[portable] apply layout failed", "err", aerr)
+			return 1
+		}
+		*dataDir = layout.DataDir
+		slog.Info("[portable] folder-contained mode", "root", layout.Root, "data", layout.DataDir, "env_set", set)
+	}
 
 	// hand the build version and source revision to the server package so
 	// GET /api/health can report them to the frontend top bar.

@@ -112,6 +112,7 @@ var targetBearingTools = map[string]bool{
 	"deser_scan":          true,
 	"graphql_audit":       true,
 	"ws_fuzz":             true,
+	"grpc_oob":            true,
 }
 
 // BuiltinToolSeeds dedupes and merges each agent's built-in tool set into the seed

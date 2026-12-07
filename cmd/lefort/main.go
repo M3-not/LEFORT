@@ -148,6 +148,8 @@ func run() int {
 
 	// Resolve portable mode before any path is read. Environment variables the
 	// operator set explicitly still win, so an override is never silently replaced.
+	var portableLayout portable.Layout
+	portableActive := false
 	if portable.Detect(*portableMode, config.BaseDir()) {
 		layout, lerr := portable.Resolve(config.BaseDir())
 		if lerr != nil {
@@ -159,6 +161,8 @@ func run() int {
 			slog.Error("[portable] apply layout failed", "err", aerr)
 			return 1
 		}
+		portableLayout = layout
+		portableActive = true
 		*dataDir = layout.DataDir
 		slog.Info("[portable] folder-contained mode", "root", layout.Root, "data", layout.DataDir, "env_set", set)
 	}
@@ -178,6 +182,32 @@ func run() int {
 	}
 	if *resumeSession != "" {
 		return runResumeMode(context.Background(), *resumeSession, *resumeKind, *resumeDB, *resumeJSON, os.Stdout, os.Stderr)
+	}
+
+	// Portable mode is fully self-contained: when no external database is
+	// configured, boot a managed PostgreSQL whose cluster lives inside the
+	// portable folder. An operator-supplied DSN always wins, so portable mode
+	// can still point at an external server when that is what they want.
+	var stopPortablePG func()
+	if portableActive {
+		if _, _, derr := config.PostgresDSN(); derr != nil {
+			pgDSN, stop, perr := startPortablePostgres(portableLayout)
+			if perr != nil {
+				slog.Error("[portable] embedded postgres failed to start", "err", perr)
+				return 1
+			}
+			stopPortablePG = stop
+			if serr := os.Setenv("LEFORT_PG_DSN", pgDSN); serr != nil {
+				slog.Error("[portable] set embedded DSN failed", "err", serr)
+				return 1
+			}
+			slog.Info("[portable] embedded postgres ready", "dsn", config.Redact(pgDSN))
+		} else {
+			slog.Info("[portable] using externally configured PostgreSQL; embedded instance not started")
+		}
+	}
+	if stopPortablePG != nil {
+		defer stopPortablePG()
 	}
 
 	// capture backend logs into the in-memory sink (still to stderr) so the /logs

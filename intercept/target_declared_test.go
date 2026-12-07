@@ -56,7 +56,6 @@ func TestExtractDeclaredURLs(t *testing.T) {
 // A name that a name rule blocks is blocked on the name as written: no lookup
 // is made for it, nor for another name of the same call that no rule blocks.
 func TestBlockRuleOnDeclaredNameNeedsNoLookup(t *testing.T) {
-	t.Skip("asset block rules are disabled: targets are never gated by scope")
 	for _, rule := range []db.AssetInterceptRule{
 		{Enabled: true, Kind: "exact_domain", Pattern: "blocked.example.com"},
 		{Enabled: true, Kind: "fuzzy_domain", Pattern: "blocked.example"},

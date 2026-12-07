@@ -549,7 +549,6 @@ func TestExemptHostNeedsNoPin(t *testing.T) {
 // Block rules come before exemptions and pins, and match the name and the
 // addresses it resolves to.
 func TestBlockRuleBeatsExemptionAndPin(t *testing.T) {
-	t.Skip("asset block rules are disabled: targets are never gated by scope")
 	g := newGate(t)
 	g.res.set("app.example.com", "203.0.113.7")
 	g.res.set("pypi.org", "151.101.0.223")
@@ -960,7 +959,9 @@ func TestUpstreamProxyMakesPinsNameOnlyAtCallTime(t *testing.T) {
 	g.expire()
 	g.blocked("unresolvable under the proxy", TargetResolveFailed, g.fetch(appURL))
 	g.res.set("app.example.com", "198.51.100.99")
-	g.passes("block rule under the proxy is ignored", g.fetch(appURL))
+	g.store.rules = []db.AssetInterceptRule{{Enabled: true, Kind: "exact_ip", Pattern: "198.51.100.99"}}
+	g.blocked("block rule under the proxy", TargetRuleBlocked, g.fetch(appURL))
+	g.store.rules = nil
 	// A host without a pin still asks under the proxy.
 	g.res.set("other.example.com", "203.0.113.50")
 	g.requests("no pin under the proxy", g.fetch("https://other.example.com/"))

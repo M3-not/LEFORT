@@ -1,9 +1,11 @@
 .git
+.cache
 **/node_modules
 web/.next
 web/out
 server/webui/dist
 /lefort
+/marvia
 /data
 keys
 backups

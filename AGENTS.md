@@ -1,12 +1,12 @@
-# AGENTS.md — working in the LEFORT repository
+# AGENTS.md — working in the MARVIA repository
 
-This file is for coding agents (and humans) who need to change LEFORT without
+This file is for coding agents (and humans) who need to change MARVIA without
 re-learning the whole tree. Read it before editing. It describes the layout,
 how to run the checks, the agent loop, and the safety boundary the code assumes.
 
 ## What this repository is
 
-LEFORT is an LLM-driven autonomous penetration-testing platform. The backend is
+MARVIA is an LLM-driven autonomous penetration-testing platform. The backend is
 Go (`go.mod` module `github.com/M3-not/marvia`), the UI is a Next.js app under
 `web/` that is embedded into the binary with `go:embed`, and PostgreSQL is the
 system of record. Agent capabilities come from the `norma` SDK

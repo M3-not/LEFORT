@@ -1,8 +1,8 @@
-# LEFORT
+# MARVIA
 
 **Autonomous, LLM-driven penetration testing that keeps its receipts.**
 
-LEFORT is a self-hosted multi-agent offensive-security platform. A planner explores a
+MARVIA is a self-hosted multi-agent offensive-security platform. A planner explores a
 target surface, workers run real tools, and every finding stays bound to the assets and
 HTTP traffic that prove it. It is built for authorized engagements only.
 
@@ -15,7 +15,7 @@ security policy, and [docs/](docs/) for architecture and operations notes.
 
 ## What it does
 
-LEFORT is a complete, working system: the backend, the embedded Next.js console, the recording
+MARVIA is a complete, working system: the backend, the embedded Next.js console, the recording
 proxy, and the offline intelligence CLI all build from this checkout.
 
 ### Core agent loop
@@ -102,7 +102,7 @@ cd LEFORT
 cp .env.example .env
 # edit .env: set POSTGRES_PASSWORD and, optionally, an LLM API key
 docker compose up -d --build
-docker compose logs lefort | grep "Setup token"
+docker compose logs marvia | grep "Setup token"
 ```
 
 Open <http://localhost:8787>, paste the setup token, and choose the console password.
@@ -128,10 +128,10 @@ mkdir -p server/webui/dist
 cp -r web/out/. server/webui/dist/
 
 # 4. Binary
-CGO_ENABLED=0 go build -tags embedui -o lefort ./cmd/marvia
+CGO_ENABLED=0 go build -tags embedui -o marvia ./cmd/marvia
 
 # 5. Run
-./lefort
+./marvia
 ```
 
 Open <http://localhost:8787>. `./build.sh` performs steps 3 and 4 in one command.
@@ -145,6 +145,12 @@ Configuration comes from a JSON file (`LEFORT_CONFIG`, else `./config.json`, els
 next to the binary) and from environment variables. Environment variables win over the file.
 `config.example.json` documents every block. The Docker path reads `.env` through Compose; the
 Go binary itself does not read `.env`.
+
+> **Env prefix:** `MARVIA_*` is the primary prefix. The historical `LEFORT_*` names are still
+> accepted as deprecated aliases (MARVIA wins when both are set; one deprecation warning is
+> logged at startup). The tables below keep the legacy spelling for continuity; prefix a name
+> with `MARVIA_` instead of `LEFORT_` to use the primary form. The full inventory is in
+> [PHASE3_REPORT.md](PHASE3_REPORT.md#environment-variable--config-inventory).
 
 ### Database
 

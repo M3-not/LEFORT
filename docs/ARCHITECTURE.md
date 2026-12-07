@@ -1,4 +1,4 @@
-# LEFORT architecture (code-level companion)
+# MARVIA architecture (code-level companion)
 
 The README's [Architecture](https://github.com/M3-not/LEFORT#architecture) section has the
 component diagram and the 10,000-foot view. This document records the code-level map,

@@ -1,6 +1,6 @@
-# Local LEFORT systemd deployment
+# Local MARVIA systemd deployment
 
-This guide describes how to deploy LEFORT locally under `systemd` using the example unit at `docs/examples/lefort.service`.
+This guide describes how to deploy MARVIA locally under `systemd` using the example unit at `docs/examples/lefort.service`.
 
 ## Placeholders and defaults
 

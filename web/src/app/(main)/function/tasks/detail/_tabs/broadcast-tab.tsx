@@ -12,6 +12,7 @@ import {
   CompassIcon,
   FlagIcon,
   FlaskConicalIcon,
+  GraduationCapIcon,
   LayersIcon,
   LightbulbIcon,
   type LucideIcon,
@@ -91,6 +92,12 @@ const KIND_META: Record<string, KindMeta> = {
     icon: LayersIcon,
     dot: "bg-teal-500",
     chip: "bg-teal-500/15 text-teal-600 dark:text-teal-400",
+  },
+  lesson: {
+    label: t("Lesson"),
+    icon: GraduationCapIcon,
+    dot: "bg-cyan-500",
+    chip: "bg-cyan-500/15 text-cyan-600 dark:text-cyan-400",
   },
 };
 

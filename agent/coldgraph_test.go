@@ -3,7 +3,7 @@ package agent
 import (
 	"testing"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // helper: intent/fact node

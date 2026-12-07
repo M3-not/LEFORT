@@ -7,10 +7,10 @@ import (
 	"time"
 
 	actool "github.com/Autumn-27/norma/tool"
-	"github.com/M3-not/lefort/cloud"
-	"github.com/M3-not/lefort/graphql"
-	"github.com/M3-not/lefort/memory"
-	"github.com/M3-not/lefort/postex"
+	"github.com/M3-not/marvia/cloud"
+	"github.com/M3-not/marvia/graphql"
+	"github.com/M3-not/marvia/memory"
+	"github.com/M3-not/marvia/postex"
 )
 
 // findAttackPaths exposes chain.FindAttackPaths as an MCP tool.

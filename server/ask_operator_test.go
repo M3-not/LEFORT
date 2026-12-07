@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/M3-not/lefort/intercept"
+	"github.com/M3-not/marvia/intercept"
 )
 
 // A worker's image_path is read from its run directory tasks/<id>/i<N>; the copy is

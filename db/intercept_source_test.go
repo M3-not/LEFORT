@@ -3,8 +3,8 @@ package db_test
 import (
 	"testing"
 
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/intercept"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/intercept"
 )
 
 // The judge writer (package intercept) and the decision_source readers (package

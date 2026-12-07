@@ -28,7 +28,7 @@ import (
 
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/transcript"
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // Compactor performs background cold-node compaction for many explorations.

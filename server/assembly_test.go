@@ -7,8 +7,8 @@ import (
 	"testing"
 
 	actool "github.com/Autumn-27/norma/tool"
-	"github.com/M3-not/lefort/agent"
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/agent"
+	"github.com/M3-not/marvia/db"
 )
 
 // hasSkillTool reports whether the packed tool set contains the Skill meta-tool.

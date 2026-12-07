@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // Pure tests for the F3 data envelope (#124): no database.

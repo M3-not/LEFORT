@@ -25,7 +25,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/traffic/rewrite"
+	"github.com/M3-not/marvia/traffic/rewrite"
 	"github.com/gorilla/websocket"
 	mproxy "github.com/lqqyt2423/go-mitmproxy/proxy"
 )

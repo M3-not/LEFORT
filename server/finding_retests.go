@@ -13,9 +13,9 @@ import (
 	"unicode/utf8"
 
 	actool "github.com/Autumn-27/norma/tool"
-	"github.com/M3-not/lefort/agent"
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/intercept"
+	"github.com/M3-not/marvia/agent"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/intercept"
 )
 
 func (s *Server) listActiveFindingRetests(w http.ResponseWriter, r *http.Request) {

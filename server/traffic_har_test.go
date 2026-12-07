@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/M3-not/lefort/traffic"
+	"github.com/M3-not/marvia/traffic"
 )
 
 func TestTrafficHAREndpointsRoundTripFilterAndErrors(t *testing.T) {

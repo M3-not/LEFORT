@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/M3-not/lefort/chatbridge"
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/chatbridge"
+	"github.com/M3-not/marvia/db"
 )
 
 // HTTP API of the inbound chat bridges. Mounted behind requireAuth like the

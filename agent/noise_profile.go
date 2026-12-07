@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/M3-not/lefort/egress"
+	"github.com/M3-not/marvia/egress"
 )
 
 // noiseProfileHeader starts the code-owned noise block. The block is appended to

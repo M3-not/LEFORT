@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // testDB opens a DB connection, skipping if PG is unavailable.

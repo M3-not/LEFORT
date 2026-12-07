@@ -9,7 +9,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 const maxFindingFollowUpRunes = 4000

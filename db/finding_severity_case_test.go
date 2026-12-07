@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/M3-not/lefort/notify"
+	"github.com/M3-not/marvia/notify"
 )
 
 // A model can write the severity of report_finding as "High" or " critical ".

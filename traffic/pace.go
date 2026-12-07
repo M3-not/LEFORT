@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/M3-not/lefort/egress"
+	"github.com/M3-not/marvia/egress"
 	mproxy "github.com/lqqyt2423/go-mitmproxy/proxy"
 )
 

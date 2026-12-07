@@ -15,8 +15,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/M3-not/lefort/agent"
-	pgdb "github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/agent"
+	pgdb "github.com/M3-not/marvia/db"
 	"github.com/klauspost/compress/zstd"
 )
 

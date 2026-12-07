@@ -16,9 +16,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/M3-not/lefort/agent"
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/traffic"
+	"github.com/M3-not/marvia/agent"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/traffic"
 )
 
 func trafficEvidenceServer(t *testing.T) (*Server, *db.RecordedFinding, func(string, string, string) *httptest.ResponseRecorder) {

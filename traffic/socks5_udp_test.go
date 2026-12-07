@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/egress"
-	"github.com/M3-not/lefort/intercept"
+	"github.com/M3-not/marvia/egress"
+	"github.com/M3-not/marvia/intercept"
 )
 
 func startUDPEchoServer(t *testing.T, addr string) (*net.UDPConn, *atomic.Int32) {

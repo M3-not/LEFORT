@@ -10,9 +10,9 @@ import (
 	"github.com/Autumn-27/norma/agentcore"
 	"github.com/Autumn-27/norma/harness"
 	"github.com/Autumn-27/norma/llm"
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/intercept"
-	"github.com/M3-not/lefort/sidequestion"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/intercept"
+	"github.com/M3-not/marvia/sidequestion"
 )
 
 // captureRun drives one agent turn-to-completion over Session.Prompt and emits a

@@ -9,8 +9,8 @@ import (
 	"testing"
 
 	actool "github.com/Autumn-27/norma/tool"
-	"github.com/M3-not/lefort/agent"
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/agent"
+	"github.com/M3-not/marvia/db"
 )
 
 func workflowCall(t *testing.T, ctx context.Context, tool actool.CoreTool, input any, wantError bool) string {

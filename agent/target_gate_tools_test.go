@@ -3,7 +3,7 @@ package agent
 import (
 	"testing"
 
-	"github.com/M3-not/lefort/intercept"
+	"github.com/M3-not/marvia/intercept"
 )
 
 // The domain tools read and write the platform's own records (the exploration

@@ -18,9 +18,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/egress"
-	"github.com/M3-not/lefort/intel"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/egress"
+	"github.com/M3-not/marvia/intel"
 )
 
 // ErrQuotaExhausted is returned when a provider rejects a request for quota or

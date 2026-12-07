@@ -9,7 +9,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/M3-not/lefort/scan"
+	"github.com/M3-not/marvia/scan"
 )
 
 // Doer performs one HTTP request. *http.Client satisfies it; the host injects a

@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/egress"
-	"github.com/M3-not/lefort/traffic"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/egress"
+	"github.com/M3-not/marvia/traffic"
 )
 
 func recordingProxyTestAddr(t *testing.T) string {

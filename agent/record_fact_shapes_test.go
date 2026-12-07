@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // Synthetic replay of the record_fact call shapes a model produces, replayed

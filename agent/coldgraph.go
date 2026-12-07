@@ -19,7 +19,7 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // cgNode is the minimal node view the cold-graph algorithms need.

@@ -16,8 +16,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/M3-not/lefort/traffic/hookvm"
-	"github.com/M3-not/lefort/traffic/rewrite"
+	"github.com/M3-not/marvia/traffic/hookvm"
+	"github.com/M3-not/marvia/traffic/rewrite"
 )
 
 // Opt-in kill switch for constrained Go tampering hooks (P4.2).

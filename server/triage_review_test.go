@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // A triage profile is a stored base_url, so the decision endpoint has to pass the

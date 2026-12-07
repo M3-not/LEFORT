@@ -12,8 +12,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/intel"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/intel"
 	"golang.org/x/text/unicode/norm"
 )
 

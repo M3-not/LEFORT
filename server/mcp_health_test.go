@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // The health columns must reflect the outcome of every connect attempt and

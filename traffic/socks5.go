@@ -16,8 +16,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/M3-not/lefort/egress"
-	"github.com/M3-not/lefort/intercept"
+	"github.com/M3-not/marvia/egress"
+	"github.com/M3-not/marvia/intercept"
 )
 
 // Opt-in environment flags for the SOCKS5 inbound listener (P4.1a).

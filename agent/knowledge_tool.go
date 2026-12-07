@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	actool "github.com/Autumn-27/norma/tool"
-	"github.com/M3-not/lefort/knowledge"
+	"github.com/M3-not/marvia/knowledge"
 )
 
 // knowledgeLookup is a read-only taxonomy lookup shared by the planner and the

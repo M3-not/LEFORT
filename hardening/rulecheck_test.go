@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/intercept"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/intercept"
 )
 
 // parseHardeningRules extracts the [hardening] INSERT tuples directly from

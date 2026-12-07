@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // LogLine is one captured backend log entry exposed by the /api/logs endpoints.

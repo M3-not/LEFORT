@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/intercept"
+	"github.com/M3-not/marvia/intercept"
 )
 
 // open is a profile that does not limit, for the tests of one lever.

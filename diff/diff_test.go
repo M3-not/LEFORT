@@ -3,7 +3,7 @@ package diff
 import (
 	"testing"
 
-	"github.com/M3-not/lefort/dedup"
+	"github.com/M3-not/marvia/dedup"
 )
 
 func f(id int64, path, class, name, sev string) dedup.Finding {

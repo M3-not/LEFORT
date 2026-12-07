@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/traffic/rewrite"
+	"github.com/M3-not/marvia/traffic/rewrite"
 )
 
 func TestTamperHookHeaderAndBodyMutationAndTrace(t *testing.T) {

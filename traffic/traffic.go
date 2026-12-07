@@ -33,8 +33,8 @@ import (
 
 	"github.com/Autumn-27/norma/permission"
 	actool "github.com/Autumn-27/norma/tool"
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/traffic/rewrite"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/traffic/rewrite"
 	mproxy "github.com/lqqyt2423/go-mitmproxy/proxy"
 	_ "modernc.org/sqlite"
 )

@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/intel"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/intel"
 )
 
 // Finding is one match produced by an active scanner. It is a plain data

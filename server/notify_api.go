@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/notify"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/notify"
 )
 
 // This file is the HTTP API for the notification delivery feature. All routes are

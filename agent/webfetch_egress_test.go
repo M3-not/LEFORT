@@ -7,8 +7,8 @@ import (
 	"testing"
 
 	actool "github.com/Autumn-27/norma/tool"
-	"github.com/M3-not/lefort/egress"
-	"github.com/M3-not/lefort/intercept"
+	"github.com/M3-not/marvia/egress"
+	"github.com/M3-not/marvia/intercept"
 )
 
 // pinNoiseOff runs t with the off noise profile, whatever LEFORT_NOISE_PROFILE says.

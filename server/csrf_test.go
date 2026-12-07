@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // csrfRequest builds a request to http://example.com (the httptest default

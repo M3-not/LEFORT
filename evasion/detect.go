@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/M3-not/lefort/egress"
+	"github.com/M3-not/marvia/egress"
 )
 
 // ATTACK techniques reported with evasion findings.

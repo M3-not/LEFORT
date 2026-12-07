@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/enrich"
-	"github.com/M3-not/lefort/intercept"
+	"github.com/M3-not/marvia/enrich"
+	"github.com/M3-not/marvia/intercept"
 )
 
 // F13: the HTTP probe of the enrich engine connects through the pinned dialer.

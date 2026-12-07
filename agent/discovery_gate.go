@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // MinDiscoveryWordlistEntries enforces a real wordlist run (at least 50 entries)

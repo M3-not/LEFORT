@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // Run against this package's own database (db.SuffixTestDatabase, #80): the

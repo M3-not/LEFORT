@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/egress"
-	"github.com/M3-not/lefort/intercept"
+	"github.com/M3-not/marvia/egress"
+	"github.com/M3-not/marvia/intercept"
 )
 
 func makeSockaddrInBytes(family uint16, port uint16, ip [4]byte) []byte {

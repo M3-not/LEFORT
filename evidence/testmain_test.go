@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // Initialize an explicitly configured fresh database before taking the same

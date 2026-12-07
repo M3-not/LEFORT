@@ -15,10 +15,10 @@ import (
 
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/transcript"
-	"github.com/M3-not/lefort/agent"
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/llmpool"
-	"github.com/M3-not/lefort/llmrec"
+	"github.com/M3-not/marvia/agent"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/llmpool"
+	"github.com/M3-not/marvia/llmrec"
 )
 
 type taskAgentBundle struct {

@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/egress"
-	"github.com/M3-not/lefort/intercept"
+	"github.com/M3-not/marvia/egress"
+	"github.com/M3-not/marvia/intercept"
 )
 
 func startEchoServer(t *testing.T, network, addr string) (net.Listener, *atomic.Int32) {

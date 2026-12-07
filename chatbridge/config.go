@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/M3-not/lefort/notify"
+	"github.com/M3-not/marvia/notify"
 )
 
 // The masking convention is the one the notification channels use, so the UI

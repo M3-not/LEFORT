@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/M3-not/lefort/llmrec"
+	"github.com/M3-not/marvia/llmrec"
 )
 
 type recordCaptureHandler struct {

@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // --- asset intercept rule CRUD ---

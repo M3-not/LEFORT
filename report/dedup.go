@@ -1,8 +1,8 @@
 package report
 
 import (
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/dedup"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/dedup"
 )
 
 // DeduplicateFindings collapses a batch of stored findings with the

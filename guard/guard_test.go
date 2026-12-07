@@ -10,8 +10,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/Autumn-27/norma/hook"
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/intercept"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/intercept"
 )
 
 // A guard with no interceptor no longer hard-blocks anything: destructive/exfil

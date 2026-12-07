@@ -12,8 +12,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/M3-not/lefort/archivestore"
-	pgdb "github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/archivestore"
+	pgdb "github.com/M3-not/marvia/db"
 )
 
 // Recreate persisted states at operation boundaries, then run the same recovery

@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/M3-not/lefort/internal/boltutil"
-	"github.com/M3-not/lefort/memory"
+	"github.com/M3-not/marvia/internal/boltutil"
+	"github.com/M3-not/marvia/memory"
 	bolt "go.etcd.io/bbolt"
 )
 

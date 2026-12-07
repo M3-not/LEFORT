@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/M3-not/lefort/agent"
+	"github.com/M3-not/marvia/agent"
 )
 
 // A child process spawned after startup must not see the startup secrets, while

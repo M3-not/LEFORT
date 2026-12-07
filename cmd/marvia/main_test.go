@@ -6,12 +6,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/M3-not/lefort/agent"
+	"github.com/M3-not/marvia/agent"
 )
 
 // The snapshot must be serializable and must not add fields. Password masking
 // itself is config.Redact's contract, covered by config/config_test.go;
-// cmd/lefort only passes its result through to the log line.
+// cmd/marvia only passes its result through to the log line.
 func TestConfigSnapshotSerializesRedactedDSN(t *testing.T) {
 	redacted := "postgres://lefort:***@localhost:5432/lefort?sslmode=disable"
 	s := configSnapshot{

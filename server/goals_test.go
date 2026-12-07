@@ -9,7 +9,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 func TestCreateGoalsNilTask(t *testing.T) {

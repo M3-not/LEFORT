@@ -15,9 +15,9 @@ import (
 	"time"
 
 	"github.com/Autumn-27/norma/llm"
-	"github.com/M3-not/lefort/agent"
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/intercept"
+	"github.com/M3-not/marvia/agent"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/intercept"
 )
 
 // Target-gate opt-in flag, pins and decisions over the real mux and the real
@@ -524,12 +524,12 @@ func TestInterceptDecideRecordsApproverOverHTTP(t *testing.T) {
 		t.Fatalf("decide target row: %d", code)
 	}
 	pins, err := pg.ListTargetPins(scope)
-	if err != nil || len(pins) != 1 || pins[0].DecidedBy != "LEFORT" || pins[0].DecidedFrom != "192.0.2.1" ||
+	if err != nil || len(pins) != 1 || pins[0].DecidedBy != "MARVIA" || pins[0].DecidedFrom != "192.0.2.1" ||
 		!slices.Equal(pins[0].PinnedIPs, []string{"203.0.113.7"}) || pins[0].InterceptID == nil || *pins[0].InterceptID != target {
 		t.Fatalf("pins = %+v, %v; want one pin with the approver and the address", pins, err)
 	}
 	row, err := pg.GetInterceptDetail(target)
-	if err != nil || row == nil || row.Status != "allowed" || row.DecidedBy != "human" || row.Audit.Approver != "LEFORT" || row.Audit.ApproverAddr != "192.0.2.1" {
+	if err != nil || row == nil || row.Status != "allowed" || row.DecidedBy != "human" || row.Audit.Approver != "MARVIA" || row.Audit.ApproverAddr != "192.0.2.1" {
 		t.Fatalf("target row = %+v, %v", row, err)
 	}
 	if code := decide(target, "denied"); code != 409 {
@@ -554,7 +554,7 @@ func TestInterceptDecideRecordsApproverOverHTTP(t *testing.T) {
 	}
 	row, err = pg.GetInterceptDetail(classic)
 	if err != nil || row == nil || row.Status != "allowed" || row.DecidedBy != "human" || row.Audit == nil ||
-		row.Audit.Approver != "LEFORT" || row.Audit.ApproverAddr != "192.0.2.1" || row.Audit.EffectiveAction != "allow" {
+		row.Audit.Approver != "MARVIA" || row.Audit.ApproverAddr != "192.0.2.1" || row.Audit.EffectiveAction != "allow" {
 		t.Fatalf("classic row = %+v, %v; want the approver and the address in its audit", row, err)
 	}
 	if pins, err := pg.ListTargetPins(scope); err != nil || len(pins) != 1 {
@@ -577,8 +577,8 @@ func TestJWTSubject(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := jwtSubject(token, key); got != "LEFORT" {
-		t.Fatalf("subject = %q, want LEFORT", got)
+	if got := jwtSubject(token, key); got != "MARVIA" {
+		t.Fatalf("subject = %q, want MARVIA", got)
 	}
 	if got := jwtSubject(token, []byte("another key, another key, another")); got != "" {
 		t.Fatalf("subject of a token signed with another key = %q, want none", got)

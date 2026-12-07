@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/notify"
+	"github.com/M3-not/marvia/notify"
 )
 
 // Every case in this file connects to a real PostgreSQL (skipped when unavailable).

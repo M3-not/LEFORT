@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/intercept"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/intercept"
 )
 
 // Intercept rules run before the judge: a call a rule covers never reaches the

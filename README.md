@@ -128,7 +128,7 @@ mkdir -p server/webui/dist
 cp -r web/out/. server/webui/dist/
 
 # 4. Binary
-CGO_ENABLED=0 go build -tags embedui -o lefort ./cmd/lefort
+CGO_ENABLED=0 go build -tags embedui -o lefort ./cmd/marvia
 
 # 5. Run
 ./lefort
@@ -368,7 +368,7 @@ Run the backend and the frontend dev server together:
 
 ```bash
 cd web && npm run dev &
-go run ./cmd/lefort
+go run ./cmd/marvia
 ```
 
 The dev server proxies `/api/*` to `http://localhost:8787`; override with `LEFORT_API`.

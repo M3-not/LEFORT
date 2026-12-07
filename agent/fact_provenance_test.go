@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	actool "github.com/Autumn-27/norma/tool"
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // normalizeFactSource: empty is inference, every enum value is kept, case and

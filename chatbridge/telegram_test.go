@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/notify"
+	"github.com/M3-not/marvia/notify"
 )
 
 const testToken = "123456789:AAtest_token-abcdefghijklmnop"

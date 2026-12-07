@@ -1,17 +1,17 @@
-// Command lefort-intel is the offline intelligence CLI for LEFORT findings.
+// Command marvia-intel is the offline intelligence CLI for MARVIA findings.
 //
-// It reads and analyses data LEFORT already recorded. It never contacts a
+// It reads and analyses data MARVIA already recorded. It never contacts a
 // target: the only network access is the NVD API (for CVE/CVSS/CWE lookups),
 // and every subcommand works offline by falling back to the local heuristic
 // scorer and the cached NVD answers.
 //
 // Subcommands:
 //
-//	lefort-intel enrich  --cve CVE-2021-44228 [--class rce] [--title ...] [--offline]
-//	lefort-intel openapi --spec openapi.yaml [--json]
-//	lefort-intel nuclei  --input nuclei.jsonl [--json]
-//	lefort-intel memory  --session eng-1 [--kind vulnerability] [--db path]
-//	lefort-intel diff    --baseline base.json --current head.json [--json|--sarif path]
+//	marvia-intel enrich  --cve CVE-2021-44228 [--class rce] [--title ...] [--offline]
+//	marvia-intel openapi --spec openapi.yaml [--json]
+//	marvia-intel nuclei  --input nuclei.jsonl [--json]
+//	marvia-intel memory  --session eng-1 [--kind vulnerability] [--db path]
+//	marvia-intel diff    --baseline base.json --current head.json [--json|--sarif path]
 //
 // Use against systems you own or are engaged to assess.
 package main
@@ -26,19 +26,20 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"github.com/M3-not/lefort/config"
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/dedup"
-	"github.com/M3-not/lefort/diff"
-	"github.com/M3-not/lefort/intel"
-	"github.com/M3-not/lefort/memory"
-	"github.com/M3-not/lefort/report"
+	"github.com/M3-not/marvia/config"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/dedup"
+	"github.com/M3-not/marvia/diff"
+	"github.com/M3-not/marvia/intel"
+	"github.com/M3-not/marvia/internal/envcompat"
+	"github.com/M3-not/marvia/memory"
+	"github.com/M3-not/marvia/report"
 )
 
-const usage = `lefort-intel — offline analysis for LEFORT findings
+const usage = `marvia-intel — offline analysis for MARVIA findings
 
 Usage:
-  lefort-intel <command> [flags]
+  marvia-intel <command> [flags]
 
 Commands:
   enrich    Look up a CVE (or score a finding heuristically) and print the
@@ -51,13 +52,14 @@ Commands:
   prune-targets
             Drop target-memory entries older than N days (default 90).
 
-Run "lefort-intel <command> -h" for the flags of one command.
+Run "marvia-intel <command> -h" for the flags of one command.
 
-AUTHORIZED TESTING ONLY: use LEFORT solely against systems you own or are
+AUTHORIZED TESTING ONLY: use MARVIA solely against systems you own or are
 engaged to assess.
 `
 
 func main() {
+	envcompat.Promote()
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
 

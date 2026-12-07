@@ -4,17 +4,17 @@ import (
 	"regexp"
 	"sync/atomic"
 
-	"github.com/M3-not/lefort/auth"
-	"github.com/M3-not/lefort/chain"
-	"github.com/M3-not/lefort/cloud"
-	"github.com/M3-not/lefort/coord"
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/evidence"
-	"github.com/M3-not/lefort/graphql"
-	"github.com/M3-not/lefort/memory"
-	"github.com/M3-not/lefort/postex"
-	"github.com/M3-not/lefort/synthesize"
-	"github.com/M3-not/lefort/ws"
+	"github.com/M3-not/marvia/auth"
+	"github.com/M3-not/marvia/chain"
+	"github.com/M3-not/marvia/cloud"
+	"github.com/M3-not/marvia/coord"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/evidence"
+	"github.com/M3-not/marvia/graphql"
+	"github.com/M3-not/marvia/memory"
+	"github.com/M3-not/marvia/postex"
+	"github.com/M3-not/marvia/synthesize"
+	"github.com/M3-not/marvia/ws"
 )
 
 // Capabilities bundles the optional cross-package services the new MCP tools

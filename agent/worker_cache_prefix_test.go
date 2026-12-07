@@ -14,8 +14,8 @@ import (
 
 	"github.com/Autumn-27/norma/llm"
 	actool "github.com/Autumn-27/norma/tool"
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/llmrec"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/llmrec"
 )
 
 type captureReqProvider struct {

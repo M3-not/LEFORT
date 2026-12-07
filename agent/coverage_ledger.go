@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	actool "github.com/Autumn-27/norma/tool"
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // recordCoverage writes one coverage-ledger entry (db/coverage_ledger.go). It is a

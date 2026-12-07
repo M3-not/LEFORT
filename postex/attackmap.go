@@ -9,7 +9,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/M3-not/lefort/memory"
+	"github.com/M3-not/marvia/memory"
 )
 
 // ATTACKFinding is one local observation tagged with an ATT&CK technique.

@@ -6,7 +6,7 @@ known limitations.
 
 ## Environment and baseline
 
-- Repository: `/home/lewis/LEFORT`, Go module `github.com/M3-not/lefort`.
+- Repository: `/home/lewis/LEFORT`, Go module `github.com/M3-not/marvia`.
 - Build environment: Go 1.26.8, module/build cache redirected into the
   workspace (`GOCACHE=$PWD/.cache/gocache`, `GOMODCACHE=$PWD/.cache/gomodcache`,
   `GOPROXY=off`). No network, no Docker, no `psql`/`pg_dump`, no Node/npm in the
@@ -55,8 +55,8 @@ Verification:
 
 ```
 $ go test ./oob/ ./grpcprobe/ -count=1
-ok  github.com/M3-not/lefort/oob        0.004s
-ok  github.com/M3-not/lefort/grpcprobe  0.005s
+ok  github.com/M3-not/marvia/oob        0.004s
+ok  github.com/M3-not/marvia/grpcprobe  0.005s
 ```
 
 The tests cover capture + attribution, auth on evidence retrieval, expiration,
@@ -79,9 +79,9 @@ Verification:
 
 ```
 $ go test ./agent/ -run 'TestBudget|TestBudgets' -count=1
-ok  github.com/M3-not/lefort/agent  0.016s
+ok  github.com/M3-not/marvia/agent  0.016s
 $ go test ./server/ -run 'TestTaskBudget|TestBudgetView' -count=1
-ok  github.com/M3-not/lefort/server 0.059s
+ok  github.com/M3-not/marvia/server 0.059s
 ```
 
 Tests cover all four token/request combinations plus exact-exhaustion and
@@ -106,9 +106,9 @@ Verification:
 
 ```
 $ go test ./traffic/rewrite/ -count=1
-ok  github.com/M3-not/lefort/traffic/rewrite 0.327s
+ok  github.com/M3-not/marvia/traffic/rewrite 0.327s
 $ go test ./server/ -run 'TestRewrite' -count=1
-ok  github.com/M3-not/lefort/server 0.059s
+ok  github.com/M3-not/marvia/server 0.059s
 ```
 
 ## Task 4 — GapGPT provider
@@ -126,7 +126,7 @@ Verification:
 
 ```
 $ go test ./agent/ -run 'TestGapGPT|TestProviderGapGPT' -count=1
-ok  github.com/M3-not/lefort/agent  0.016s
+ok  github.com/M3-not/marvia/agent  0.016s
 ```
 
 The adapter test drives a mocked OpenAI-compatible endpoint and asserts path,
@@ -152,7 +152,7 @@ Verification:
 
 ```
 $ go test ./db/ -run 'TestRSIStatusQueries|TestRenderLessons' -count=1
-ok  github.com/M3-not/lefort/db  0.008s
+ok  github.com/M3-not/marvia/db  0.008s
 ```
 
 ## Task 6 — Portable run mode (partial)
@@ -164,13 +164,13 @@ What changed:
   `Resolve` (all paths derived from the executable directory), `Apply` (sets
   `LEFORT_CONFIG`, `LEFORT_JWT_KEY_DIR`, `LEFORT_SKILL_DIR` only when unset, and
   creates the directories).
-- `cmd/lefort/main.go`: `--portable` flag wired before any path is read.
+- `cmd/marvia/main.go`: `--portable` flag wired before any path is read.
 
 Verification:
 
 ```
 $ go test ./internal/portable/ -count=1
-ok  github.com/M3-not/lefort/internal/portable  0.002s
+ok  github.com/M3-not/marvia/internal/portable  0.002s
 
 $ cp lefort /tmp/marvia-portable-test/ && cd /tmp/marvia-portable-test && ./lefort -portable -addr 127.0.0.1:0
 INFO [portable] folder-contained mode root=/tmp/marvia-portable-test data=/tmp/marvia-portable-test/data env_set="[LEFORT_CONFIG LEFORT_JWT_KEY_DIR LEFORT_SKILL_DIR]"

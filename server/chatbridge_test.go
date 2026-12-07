@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/chatbridge"
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/chatbridge"
+	"github.com/M3-not/marvia/db"
 )
 
 // fakeBridgeTransport is an in-memory chat app. The runner tests use their

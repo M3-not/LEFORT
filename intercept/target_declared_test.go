@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // The declared forms of a call decide first: the URL block rules on the URLs

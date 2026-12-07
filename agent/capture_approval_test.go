@@ -9,9 +9,9 @@ import (
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/permission"
 	"github.com/Autumn-27/norma/tool"
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/guard"
-	"github.com/M3-not/lefort/intercept"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/guard"
+	"github.com/M3-not/marvia/intercept"
 )
 
 // Exercise the actual SDK event -> hook -> execution -> result path. No real

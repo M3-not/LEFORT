@@ -68,7 +68,7 @@ jobs:
           ./build.sh --target "${LEFORT_TARGET_OS}/${LEFORT_TARGET_ARCH}"
       - name: Smoke test Linux amd64 binary
         if: matrix.goos == 'linux' && matrix.goarch == 'amd64'
-        run: dist/lefort-linux-amd64/lefort -h
+        run: dist/marvia-linux-amd64/marvia -h
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: pkg-${{ matrix.goos }}-${{ matrix.goarch }}
@@ -78,7 +78,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: bin-linux-amd64
-          path: dist/lefort-linux-amd64/lefort
+          path: dist/marvia-linux-amd64/marvia
 
   # ③ Collect all zips → create the GitHub Release
   release:
@@ -117,8 +117,8 @@ jobs:
           mkdir -p "$SRC/web"
           cp go.mod go.sum "$SRC/"
           cp web/package-lock.json "$SRC/web/"
-          sbom="dist/lefort-${TAG}.cdx.json"
-          "$SYFT" scan "dir:$SRC" --source-name lefort --source-version "$TAG" -o "cyclonedx-json=$sbom"
+          sbom="dist/marvia-${TAG}.cdx.json"
+          "$SYFT" scan "dir:$SRC" --source-name marvia --source-version "$TAG" -o "cyclonedx-json=$sbom"
           grep -q '"pkg:golang/' "$sbom" || { echo "::error::SBOM has no pkg:golang entries"; exit 1; }
           grep -q '"pkg:npm/' "$sbom" || { echo "::error::SBOM has no pkg:npm entries"; exit 1; }
           echo "SBOM_PATH=$sbom" >> "$GITHUB_ENV"

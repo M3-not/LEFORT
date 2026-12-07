@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/traffic"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/traffic"
 )
 
 // ProxyAddr is the one source of truth for "is there a proxy in the path":

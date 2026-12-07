@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/M3-not/lefort/config"
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/intel"
+	"github.com/M3-not/marvia/config"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/intel"
 )
 
 // The intelligence endpoints wrap the offline analysis layer in intel/: they

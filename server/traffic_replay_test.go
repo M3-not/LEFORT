@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/traffic"
-	"github.com/M3-not/lefort/traffic/rewrite"
+	"github.com/M3-not/marvia/traffic"
+	"github.com/M3-not/marvia/traffic/rewrite"
 )
 
 // replayServer wires a Server like ingestServer. With traffic off,

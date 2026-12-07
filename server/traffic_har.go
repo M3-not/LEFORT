@@ -8,7 +8,7 @@ import (
 	"net/url"
 	"strconv"
 
-	"github.com/M3-not/lefort/traffic"
+	"github.com/M3-not/marvia/traffic"
 )
 
 func parseTrafficPageQuery(q url.Values) traffic.PageQuery {

@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/M3-not/lefort/traffic"
+	"github.com/M3-not/marvia/traffic"
 )
 
 // Ingest caps: a browser tab can produce a burst of entries, but the ingest

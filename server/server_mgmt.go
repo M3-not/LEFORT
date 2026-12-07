@@ -31,10 +31,10 @@ import (
 
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/skill"
-	"github.com/M3-not/lefort/agent"
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/intercept"
-	"github.com/M3-not/lefort/notify"
+	"github.com/M3-not/marvia/agent"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/intercept"
+	"github.com/M3-not/marvia/notify"
 )
 
 // validSkillName checks the agentskills.io name constraints, widened so a skill can

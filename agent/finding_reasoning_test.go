@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // Pure: report_finding advertises counterevidence / confidence_rationale as

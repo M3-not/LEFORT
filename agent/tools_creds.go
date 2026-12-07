@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 
 	actool "github.com/Autumn-27/norma/tool"
-	"github.com/M3-not/lefort/auth"
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/auth"
+	"github.com/M3-not/marvia/db"
 )
 
 // Task credential tools (#3): a per-task record of test accounts. User-declared

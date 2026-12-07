@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/M3-not/lefort/agent"
-	"github.com/M3-not/lefort/chatbridge"
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/agent"
+	"github.com/M3-not/marvia/chatbridge"
+	"github.com/M3-not/marvia/db"
 )
 
 // bridgeCommandServer is a Server with one task and an enabled fake bridge

@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/agent"
-	pgdb "github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/agent"
+	pgdb "github.com/M3-not/marvia/db"
 )
 
 // Root tests of the run-directory layout: no agent working directory is an ancestor

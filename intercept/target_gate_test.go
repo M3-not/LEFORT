@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // fakeStore is the gate's store without a database. approve and revoke do what

@@ -15,7 +15,7 @@ import (
 	"time"
 	"unicode/utf16"
 
-	"github.com/M3-not/lefort/notify"
+	"github.com/M3-not/marvia/notify"
 )
 
 // KindTelegram is the Telegram Bot API transport.

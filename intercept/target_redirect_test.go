@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // Step 1.9: every redirect hop of a platform-owned client goes through the gate.

@@ -11,9 +11,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/traffic"
-	"github.com/M3-not/lefort/traffic/rewrite"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/traffic"
+	"github.com/M3-not/marvia/traffic/rewrite"
 )
 
 // --- capture-proxy constrained Go tampering hooks (P4.2) ---

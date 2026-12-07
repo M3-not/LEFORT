@@ -16,9 +16,9 @@ import (
 	"testing"
 
 	actool "github.com/Autumn-27/norma/tool"
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/guard"
-	"github.com/M3-not/lefort/intercept"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/guard"
+	"github.com/M3-not/marvia/intercept"
 )
 
 // Step 2.1: the WebFetch tool of every agent kind connects through the pinned

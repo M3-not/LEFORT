@@ -9,7 +9,7 @@ import (
 
 	"github.com/Autumn-27/norma/harness"
 	"github.com/Autumn-27/norma/llm"
-	"github.com/M3-not/lefort/llmrec"
+	"github.com/M3-not/marvia/llmrec"
 )
 
 // stopProvider ends every streamed call with the given stop reason and no content,

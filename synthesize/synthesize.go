@@ -18,8 +18,8 @@ import (
 	"time"
 
 	"github.com/Autumn-27/norma/llm"
-	"github.com/M3-not/lefort/egress"
-	"github.com/M3-not/lefort/intel"
+	"github.com/M3-not/marvia/egress"
+	"github.com/M3-not/marvia/intel"
 	"gopkg.in/yaml.v3"
 )
 

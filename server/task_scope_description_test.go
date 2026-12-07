@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/agent"
+	"github.com/M3-not/marvia/agent"
 )
 
 // PG: on an existing database whose add_task_scope row still holds the old

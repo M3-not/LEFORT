@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/M3-not/lefort/llmrec"
+	"github.com/M3-not/marvia/llmrec"
 )
 
 // The transport is the only layer that still sees the wire bodies: norma builds

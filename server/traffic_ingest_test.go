@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/M3-not/lefort/traffic"
+	"github.com/M3-not/marvia/traffic"
 )
 
 // ingestServer wires a Server with a live traffic store, like

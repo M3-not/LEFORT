@@ -10,10 +10,10 @@ import (
 	"time"
 
 	"github.com/Autumn-27/norma/llm"
-	"github.com/M3-not/lefort/agent"
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/guard"
-	"github.com/M3-not/lefort/intercept"
+	"github.com/M3-not/marvia/agent"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/guard"
+	"github.com/M3-not/marvia/intercept"
 )
 
 // Target-gate wiring: every platform-owned session starts on a context that

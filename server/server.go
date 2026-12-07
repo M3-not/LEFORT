@@ -28,19 +28,19 @@ import (
 	"github.com/Autumn-27/norma/llm"
 	actool "github.com/Autumn-27/norma/tool"
 	"github.com/Autumn-27/norma/transcript"
-	"github.com/M3-not/lefort/agent"
-	"github.com/M3-not/lefort/archivestore"
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/egress"
-	"github.com/M3-not/lefort/intel"
-	"github.com/M3-not/lefort/intercept"
-	"github.com/M3-not/lefort/llmpool"
-	"github.com/M3-not/lefort/llmrec"
-	"github.com/M3-not/lefort/report"
-	"github.com/M3-not/lefort/traffic"
+	"github.com/M3-not/marvia/agent"
+	"github.com/M3-not/marvia/archivestore"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/egress"
+	"github.com/M3-not/marvia/intel"
+	"github.com/M3-not/marvia/intercept"
+	"github.com/M3-not/marvia/llmpool"
+	"github.com/M3-not/marvia/llmrec"
+	"github.com/M3-not/marvia/report"
+	"github.com/M3-not/marvia/traffic"
 )
 
-// BuildVersion is the backend application version, injected from cmd/lefort at
+// BuildVersion is the backend application version, injected from cmd/marvia at
 // startup (which in turn gets it from -ldflags "-X main.version=<tag>").
 // Defaults to "dev" for local builds. Exposed to the frontend via GET /api/health.
 var BuildVersion = "dev"

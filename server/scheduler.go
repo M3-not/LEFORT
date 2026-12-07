@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/M3-not/lefort/agent"
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/agent"
+	"github.com/M3-not/marvia/db"
 )
 
 // Scheduler drives P3 triggers: on each tick it fires due interval triggers and

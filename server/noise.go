@@ -4,8 +4,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/egress"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/egress"
 )
 
 // startupNoiseProfile is the noise profile to apply at startup: the stored

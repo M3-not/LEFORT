@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/agent"
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/agent"
+	"github.com/M3-not/marvia/db"
 )
 
 // The worker-side heartbeat must keep a claim alive while it runs and, once

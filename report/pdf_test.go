@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/intel"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/intel"
 )
 
 // checkPDFStructure verifies the pieces a viewer needs: header, trailer, a

@@ -1,4 +1,4 @@
-// lefort-archive-check tests the configured object store without touching tasks.
+// marvia-archive-check tests the configured object store without touching tasks.
 package main
 
 import (
@@ -12,10 +12,12 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/M3-not/lefort/archivestore"
+	"github.com/M3-not/marvia/archivestore"
+	"github.com/M3-not/marvia/internal/envcompat"
 )
 
 func main() {
+	envcompat.Promote()
 	if err := check(); err != nil {
 		log.Fatal(err)
 	}
@@ -29,12 +31,12 @@ func check() error {
 	if s == nil {
 		return fmt.Errorf("S3 archive storage is not configured")
 	}
-	dir, err := os.MkdirTemp("", "lefort-archive-check-")
+	dir, err := os.MkdirTemp("", "marvia-archive-check-")
 	if err != nil {
 		return err
 	}
 	defer os.RemoveAll(dir)
-	data := []byte("LEFORT object storage connectivity check " + time.Now().UTC().Format(time.RFC3339Nano))
+	data := []byte("MARVIA object storage connectivity check " + time.Now().UTC().Format(time.RFC3339Nano))
 	h := sha256.Sum256(data)
 	checksum := hex.EncodeToString(h[:])
 	uri := s.URI(0, time.Now().UnixNano(), checksum)

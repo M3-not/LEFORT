@@ -7,8 +7,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/M3-not/lefort/agent"
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/agent"
+	"github.com/M3-not/marvia/db"
 )
 
 func TestLLMTestDoesNotSendSavedCredentialsThroughChangedProxy(t *testing.T) {

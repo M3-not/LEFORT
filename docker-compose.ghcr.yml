@@ -28,7 +28,7 @@ services:
       retries: 10
     restart: unless-stopped
 
-  lefort:
+  marvia:
     image: ghcr.io/m3-not/lefort:${LEFORT_IMAGE_TAG:-latest}
     # Agent processes run as an unprivileged executor (-exec-uid): no setuid program
     # or file capability may raise them back to root.

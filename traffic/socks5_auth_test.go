@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/egress"
+	"github.com/M3-not/marvia/egress"
 )
 
 // remoteAddrConn reports a chosen remote address so negotiateAuth can be driven

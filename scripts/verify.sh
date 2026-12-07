@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verify LEFORT locally, reproducing the checks from .github/workflows/ci.yml.
+# Verify MARVIA locally, reproducing the checks from .github/workflows/ci.yml.
 #
 # Usage:
 #   scripts/verify.sh [--full] [--security] [--go-only] [--web-only] [--keep-going]
@@ -123,7 +123,7 @@ if want_go; then
 
   if [ "$FULL" -eq 1 ]; then
     RACE_PKGS=(
-      ./agent ./cmd/lefort ./config ./db ./evidence ./guard
+      ./agent ./cmd/marvia ./config ./db ./evidence ./guard
       ./intercept ./llmpool ./llmrec ./mcphttp ./notify ./server
       ./sidequestion ./traffic ./traffic/rewrite
     )

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/M3-not/lefort/intel"
+	"github.com/M3-not/marvia/intel"
 )
 
 type roundTripFunc func(*http.Request) (*http.Response, error)

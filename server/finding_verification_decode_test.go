@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/evidence"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/evidence"
 )
 
 const (

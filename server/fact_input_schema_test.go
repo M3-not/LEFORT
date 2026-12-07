@@ -8,7 +8,7 @@ import (
 	"time"
 
 	actool "github.com/Autumn-27/norma/tool"
-	"github.com/M3-not/lefort/agent"
+	"github.com/M3-not/marvia/agent"
 )
 
 func TestRecordFactInputSchemaUpgrade(t *testing.T) {

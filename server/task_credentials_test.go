@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // Task credentials (#3): declared at creation, listed/upserted/deleted via the

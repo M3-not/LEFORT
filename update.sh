@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# LEFORT update script: (1) Docker update (rebuild the image from this checkout)  (2) local build update (rebuild the binary)
+# MARVIA update script: (1) Docker update (rebuild the image from this checkout)  (2) local build update (rebuild the binary)
 # Counterpart of install.sh: install handles the first-time setup, update upgrades to a new version.
 # No manual DB migration needed — lefort idempotently re-runs schema.sql on every start (with ADD COLUMN/CREATE
 # INDEX IF NOT EXISTS), so "restart equals migrate". Data (pgdata volume, ./data, ./skills) is not affected.
@@ -77,11 +77,11 @@ update_docker(){
   # (pulling it wastes bandwidth, and a major version bump risks compatibility). lefort
   # declares depends_on postgres, so an up with the service name starts pg if needed and leaves a running one untouched.
   info "Building the image from this checkout (lefort only)…"
-  docker compose build lefort
+  docker compose build marvia
   info "Recreating lefort (schema migrates automatically on restart)…"
-  docker compose up -d lefort
+  docker compose up -d marvia
   ok "Update complete → http://localhost:8787"
-  info "View logs: docker compose logs -f lefort"
+  info "View logs: docker compose logs -f marvia"
   info "Clean up old images (optional): docker image prune -f"
 }
 
@@ -98,17 +98,17 @@ update_local(){
     ( cd web && npm ci --ignore-scripts && npm run build:static )
     rm -rf server/webui/dist && mkdir -p server/webui && cp -r web/out server/webui/dist
     info "Recompiling the embedded single binary (version ${BUILD_VERSION})…"
-    CGO_ENABLED=0 go build -tags embedui -trimpath -ldflags "${LDFLAGS}" -o lefort ./cmd/lefort
+    CGO_ENABLED=0 go build -tags embedui -trimpath -ldflags "${LDFLAGS}" -o marvia ./cmd/marvia
   else
     warn "npm not detected: building a backend **without the embedded frontend** (run the frontend separately with npm run dev)"
-    CGO_ENABLED=0 go build -ldflags "${LDFLAGS}" -o lefort ./cmd/lefort
+    CGO_ENABLED=0 go build -ldflags "${LDFLAGS}" -o marvia ./cmd/marvia
   fi
-  ok "Build complete → ./lefort"
-  warn "Restart the running lefort process to take effect (schema migrates automatically on restart)"
+  ok "Build complete → ./marvia"
+  warn "Restart the running marvia process to take effect (schema migrates automatically on restart)"
 }
 
 echo "=============================="
-echo "  LEFORT Update"
+echo "  MARVIA Update"
 echo "  1) Docker update (pull new image and rebuild)"
 echo "  2) Local update (rebuild with go)"
 echo "=============================="

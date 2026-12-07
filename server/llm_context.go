@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/llmrec"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/llmrec"
 )
 
 // pgLLMContextSummary returns aggregated context-size telemetry from

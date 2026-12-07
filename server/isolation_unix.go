@@ -20,7 +20,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/M3-not/lefort/agent"
+	"github.com/M3-not/marvia/agent"
 )
 
 // isolationProbeArg is the argv marker of the self-test probe:

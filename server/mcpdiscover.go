@@ -8,8 +8,8 @@ import (
 
 	"github.com/Autumn-27/norma/mcp"
 	actool "github.com/Autumn-27/norma/tool"
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/mcphttp"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/mcphttp"
 )
 
 // mcpClient is the shared surface of a connected MCP server (stdio, Streamable HTTP,

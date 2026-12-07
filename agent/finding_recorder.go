@@ -3,7 +3,7 @@ package agent
 import (
 	"context"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // FindingRecorder is injected by the host; agents never synthesize or copy

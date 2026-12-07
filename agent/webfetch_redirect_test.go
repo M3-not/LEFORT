@@ -15,9 +15,9 @@ import (
 
 	"github.com/Autumn-27/norma/llm"
 	actool "github.com/Autumn-27/norma/tool"
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/guard"
-	"github.com/M3-not/lefort/intercept"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/guard"
+	"github.com/M3-not/marvia/intercept"
 )
 
 // Step 1.9: the WebFetch tool of every agent kind checks each redirect hop

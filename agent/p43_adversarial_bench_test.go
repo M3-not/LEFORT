@@ -16,9 +16,9 @@ import (
 	"time"
 
 	"github.com/Autumn-27/norma/llm"
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/evidence"
-	"github.com/M3-not/lefort/traffic"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/evidence"
+	"github.com/M3-not/marvia/traffic"
 )
 
 // scriptedStep returns the assistant message and stop reason for one Complete() turn.

@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/agent"
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/agent"
+	"github.com/M3-not/marvia/db"
 )
 
 func newAdmissionTestServer(m *Manager, available func(*Task) bool) *Server {

@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/archivestore"
-	pgdb "github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/archivestore"
+	pgdb "github.com/M3-not/marvia/db"
 )
 
 // An S3-compatible endpoint that answers CreateMultipartUpload with 200 and no

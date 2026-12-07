@@ -6,7 +6,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
 

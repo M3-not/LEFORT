@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/M3-not/lefort/egress"
+	"github.com/M3-not/marvia/egress"
 )
 
 // Opt-in environment flags for the Linux transparent TCP inbound listener (P4.1b).

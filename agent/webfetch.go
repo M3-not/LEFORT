@@ -6,8 +6,8 @@ import (
 	"net/url"
 
 	actool "github.com/Autumn-27/norma/tool"
-	"github.com/M3-not/lefort/egress"
-	"github.com/M3-not/lefort/intercept"
+	"github.com/M3-not/marvia/egress"
+	"github.com/M3-not/marvia/intercept"
 )
 
 // withWebFetch returns tools plus the WebFetch tool of an agent session. Every

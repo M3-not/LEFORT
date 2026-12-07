@@ -7,8 +7,8 @@ import (
 	"time"
 
 	"github.com/Autumn-27/norma/llm"
-	"github.com/M3-not/lefort/agent"
-	pgdb "github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/agent"
+	pgdb "github.com/M3-not/marvia/db"
 )
 
 // With the budget env vars unset the engine runs under the sane default budget:

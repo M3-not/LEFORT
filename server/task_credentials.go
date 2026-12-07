@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/notify"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/notify"
 )
 
 // Task credential HTTP handlers (#3). The agent-side write path is the

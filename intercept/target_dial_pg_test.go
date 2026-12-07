@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // Step 2.1 against PostgreSQL: a connection no pin covers at the dial opens or

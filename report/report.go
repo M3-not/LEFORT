@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // Input bundles what the report needs.

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/M3-not/lefort/intel"
+	"github.com/M3-not/marvia/intel"
 )
 
 const oneShotSpec = `{"openapi":"3.0.0","info":{"title":"Demo","version":"1.0"},

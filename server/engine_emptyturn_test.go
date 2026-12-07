@@ -7,8 +7,8 @@ import (
 	"testing"
 
 	"github.com/Autumn-27/norma/llm"
-	"github.com/M3-not/lefort/agent"
-	"github.com/M3-not/lefort/llmrec"
+	"github.com/M3-not/marvia/agent"
+	"github.com/M3-not/marvia/llmrec"
 )
 
 // stopReasonProvider ends a streamed call with the given stop reason and no

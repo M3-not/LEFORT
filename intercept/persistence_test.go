@@ -3,7 +3,7 @@ package intercept
 import (
 	"testing"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 const customToolApproval = `^(?:create_custom_tool|update_custom_tool)$`

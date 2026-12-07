@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // Human CRUD endpoints for the overview "Goal Management" card. They write the same goal nodes

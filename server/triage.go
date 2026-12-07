@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/M3-not/lefort/agent"
+	"github.com/M3-not/marvia/agent"
 )
 
 // triageClient builds the advisory triage client from the configured profile, or

@@ -1,4 +1,4 @@
-module github.com/M3-not/lefort
+module github.com/M3-not/marvia
 
 go 1.26.8
 

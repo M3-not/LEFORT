@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/M3-not/lefort/egress"
+	"github.com/M3-not/marvia/egress"
 )
 
 // PoCReference is one public proof-of-concept reference attached to a CVE. It

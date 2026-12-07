@@ -3,8 +3,8 @@ package server
 import (
 	"time"
 
-	"github.com/M3-not/lefort/agent"
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/agent"
+	"github.com/M3-not/marvia/db"
 )
 
 // Server-side resolution of the retry policy; see docs/llm-retry-design.md. Of the five layers:

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# LEFORT install script: 1) all-Docker  2) local build & run
+# MARVIA install script: 1) all-Docker  2) local build & run
 set -euo pipefail
 cd "$(cd "$(dirname "$0")" && pwd)"
 
@@ -159,7 +159,7 @@ install_docker(){
   info "building the image from this checkout and starting..."
   docker compose up -d --build
   ok "started → http://localhost:8787"
-  info "view logs: docker compose logs -f lefort"
+  info "view logs: docker compose logs -f marvia"
 }
 
 # ── 2) Local build & run ──────────────────────────────
@@ -213,19 +213,19 @@ JSON
     ( cd web && npm ci --ignore-scripts && npm run build:static )
     rm -rf server/webui/dist && mkdir -p server/webui && cp -r web/out server/webui/dist
     info "compiling embedded single binary..."
-    CGO_ENABLED=0 go build -tags embedui -trimpath -ldflags "${LDFLAGS}" -o lefort ./cmd/lefort
+    CGO_ENABLED=0 go build -tags embedui -trimpath -ldflags "${LDFLAGS}" -o marvia ./cmd/marvia
   else
     warn "npm not detected: building a backend WITHOUT the embedded frontend (run npm run dev separately for the frontend)"
-    CGO_ENABLED=0 go build -ldflags "${LDFLAGS}" -o lefort ./cmd/lefort
+    CGO_ENABLED=0 go build -ldflags "${LDFLAGS}" -o marvia ./cmd/marvia
   fi
-  ok "build complete → ./lefort"
+  ok "build complete → ./marvia"
 
   info "starting... (Ctrl-C to exit)"
-  ./lefort
+  ./marvia
 }
 
 echo "=============================="
-echo "  LEFORT Install"
+echo "  MARVIA Install"
 echo "  1) All-Docker install"
 echo "  2) Run locally (go build)"
 echo "=============================="

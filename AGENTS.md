@@ -7,7 +7,7 @@ how to run the checks, the agent loop, and the safety boundary the code assumes.
 ## What this repository is
 
 LEFORT is an LLM-driven autonomous penetration-testing platform. The backend is
-Go (`go.mod` module `github.com/M3-not/lefort`), the UI is a Next.js app under
+Go (`go.mod` module `github.com/M3-not/marvia`), the UI is a Next.js app under
 `web/` that is embedded into the binary with `go:embed`, and PostgreSQL is the
 system of record. Agent capabilities come from the `norma` SDK
 (`agentcore` / `tool` / `permission` / `harness` / `memory` / `transcript`).
@@ -67,9 +67,9 @@ Notes:
 
 | Path | Responsibility |
 | --- | --- |
-| `cmd/lefort` | Main server binary (HTTP API + embedded UI + traffic proxy). |
-| `cmd/lefort-intel` | Offline CLI: `enrich`, `openapi`, `nuclei`, `memory`. |
-| `cmd/lefort-archive-check` | Task-archive integrity checker. |
+| `cmd/marvia` | Main server binary (HTTP API + embedded UI + traffic proxy). |
+| `cmd/marvia-intel` | Offline CLI: `enrich`, `openapi`, `nuclei`, `memory`. |
+| `cmd/marvia-archive-check` | Task-archive integrity checker. |
 | `server/` | `net/http` routes, JWT auth, SSE, `Manager`, and the engine loop (`engine.go`). Intelligence handlers live in `server/intel.go`. |
 | `agent/` | Goals, planner, worker, main agent, tool assembly, coverage, budgets, compaction, guards. |
 | `db/` | PostgreSQL access (pgx), embedded schema, numbered migrations in `db/migrations/`. |
@@ -144,5 +144,5 @@ server on demand and by the `lefort-intel` CLI.
   `report/pdf_test.go` that checks the rendered text and PDF structure.
 - New API route: register it in `server/server.go` and put the handler in a
   focused file (`server/intel.go` for intelligence routes).
-- New offline command: add a subcommand to `cmd/lefort-intel/main.go` and a test
-  in `cmd/lefort-intel/main_test.go` that calls `run()` with a temp file.
+- New offline command: add a subcommand to `cmd/marvia-intel/main.go` and a test
+  in `cmd/marvia-intel/main_test.go` that calls `run()` with a temp file.

@@ -13,8 +13,8 @@ import (
 	"golang.org/x/net/http2"
 	"golang.org/x/net/http2/h2c"
 
-	"github.com/M3-not/lefort/auth/jwt"
-	"github.com/M3-not/lefort/oob"
+	"github.com/M3-not/marvia/auth/jwt"
+	"github.com/M3-not/marvia/oob"
 )
 
 // startOOB boots a real OOB callback listener on loopback and returns the

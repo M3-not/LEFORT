@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/M3-not/lefort/chatbridge"
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/chatbridge"
+	"github.com/M3-not/marvia/db"
 )
 
 // The inbound chat bridge (issue #5): one long-poll loop per registered

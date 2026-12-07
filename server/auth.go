@@ -21,7 +21,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/bcrypt"
 
-	"github.com/M3-not/lefort/config"
+	"github.com/M3-not/marvia/config"
 )
 
 const (
@@ -190,7 +190,7 @@ func signJWTVersion(key []byte, version int64) (string, error) {
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, sessionClaims{
 		Pwd: version,
 		RegisteredClaims: jwt.RegisteredClaims{
-			Subject:   "LEFORT",
+			Subject:   "MARVIA",
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(jwtTTL)),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
 		},
@@ -677,7 +677,9 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request, getSetting func(s
 		writeErr(w, 400, "Invalid request format")
 		return
 	}
-	if req.Username != "LEFORT" {
+	// MARVIA is the product name; LEFORT stays accepted as a compatibility alias
+	// for clients and scripts written before the rename.
+	if req.Username != "MARVIA" && req.Username != "LEFORT" {
 		writeErr(w, 401, "Incorrect username or password")
 		return
 	}

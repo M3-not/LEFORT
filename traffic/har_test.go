@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/M3-not/lefort/traffic/rewrite"
+	"github.com/M3-not/marvia/traffic/rewrite"
 )
 
 func TestHARRoundTripPlainBase64BinaryEmptyAndLargeBlob(t *testing.T) {

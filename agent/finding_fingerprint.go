@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // findingFingerprintMatch is a deterministic duplicate hit against an already

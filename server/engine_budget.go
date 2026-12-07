@@ -4,8 +4,8 @@ import (
 	"context"
 	"log"
 
-	"github.com/M3-not/lefort/agent"
-	"github.com/M3-not/lefort/llmrec"
+	"github.com/M3-not/marvia/agent"
+	"github.com/M3-not/marvia/llmrec"
 )
 
 // BudgetView is the live budget snapshot exposed to the UI. A limit of 0 with

@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/M3-not/lefort/agent"
-	"github.com/M3-not/lefort/chatbridge"
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/agent"
+	"github.com/M3-not/marvia/chatbridge"
+	"github.com/M3-not/marvia/db"
 )
 
 // Task commands of the chat bridges (issue #5, part 2). Each command calls the

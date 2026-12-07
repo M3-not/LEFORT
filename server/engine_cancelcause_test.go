@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/agent"
+	"github.com/M3-not/marvia/agent"
 )
 
 func TestWaitBlocksUntilDetachedInflightEnds(t *testing.T) {

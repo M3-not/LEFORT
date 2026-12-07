@@ -14,10 +14,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/M3-not/lefort/agent"
-	"github.com/M3-not/lefort/archivestore"
-	pgdb "github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/traffic"
+	"github.com/M3-not/marvia/agent"
+	"github.com/M3-not/marvia/archivestore"
+	pgdb "github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/traffic"
 )
 
 const taskArchivePollInterval = 2 * time.Second

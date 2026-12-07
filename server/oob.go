@@ -3,7 +3,7 @@ package server
 import (
 	"net/http"
 
-	"github.com/M3-not/lefort/oob"
+	"github.com/M3-not/marvia/oob"
 )
 
 // oobConfig describes the callback receiver to the UI. The base URL is the

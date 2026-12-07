@@ -1,4 +1,4 @@
-// Command lefort runs the LEFORT backend: the dual PostgreSQL graph stores,
+// Command marvia runs the MARVIA backend: the dual PostgreSQL graph stores,
 // the event-driven exploration engine, and the JSON HTTP API consumed by the
 // shadcn/ui frontend.
 package main
@@ -20,11 +20,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/M3-not/lefort/agent"
-	"github.com/M3-not/lefort/config"
-	"github.com/M3-not/lefort/egress"
-	"github.com/M3-not/lefort/internal/portable"
-	"github.com/M3-not/lefort/server"
+	"github.com/M3-not/marvia/agent"
+	"github.com/M3-not/marvia/config"
+	"github.com/M3-not/marvia/egress"
+	"github.com/M3-not/marvia/internal/envcompat"
+	"github.com/M3-not/marvia/internal/portable"
+	"github.com/M3-not/marvia/server"
 )
 
 // configSnapshot is the single startup log line describing the effective
@@ -67,11 +68,11 @@ var version = "dev"
 var revision = ""
 
 const banner = `
-    _    ____ _____ _______  __
-   / \  |  _ \_   _| ____\ \/ /
-  / _ \ | |_) || | |  _|  \  /
- / ___ \|  _ < | | | |___ /  \
-/_/   \_\_| \_\|_| |_____/_/\_\
+ __  __    _    ____  __     __ ___    _
+|  \/  |  / \  |  _ \ \ \   / /|_ _|  / \
+| |\/| | / _ \ | |_) | \ \ / /  | |  / _ \
+| |  | |/ ___ \|  _ <   \ V /   | | / ___ \
+|_|  |_/_/   \_\_| \_\   \_/   |___/_/   \_\
 `
 
 // printBanner writes the startup banner + version/runtime info to stdout. A
@@ -90,13 +91,15 @@ func printBanner(addr string, oneShot bool) {
 	// The intelligence layer (CVE/CVSS/ATT&CK enrichment, PDF reports) is
 	// analysis only; it never contacts a target. The banner states the
 	// authorization boundary once, at startup, where it cannot be missed.
-	fmt.Println("  AUTHORIZED TESTING ONLY — use LEFORT solely against systems you own or are engaged to assess.")
+	fmt.Println("  AUTHORIZED TESTING ONLY — use MARVIA solely against systems you own or are engaged to assess.")
 	fmt.Println()
 }
 
 // main maps run's result onto the process exit code. The body lives in a
 // function that can *return* rather than os.Exit, so its own defers still run.
 func main() {
+	// Make MARVIA_* the primary env prefix; LEFORT_* stays a deprecated alias.
+	envcompat.Promote()
 	// Started as the Bash shim or as an MCP drop command: drop the identity and exec
 	// the real program. It returns only for an ordinary start.
 	server.RunExecShimIfRequested(os.Args)

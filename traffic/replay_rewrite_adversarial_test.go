@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/M3-not/lefort/traffic/rewrite"
+	"github.com/M3-not/marvia/traffic/rewrite"
 )
 
 func advHeaderValue(hs []ReplayHeader, name string) string {

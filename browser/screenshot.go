@@ -11,7 +11,7 @@ import (
 
 	_ "image/jpeg" // register JPEG decoder for screenshots
 
-	"github.com/M3-not/lefort/scan"
+	"github.com/M3-not/marvia/scan"
 )
 
 // Options controls one capture.

@@ -9,8 +9,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/M3-not/lefort/dedup"
-	"github.com/M3-not/lefort/report"
+	"github.com/M3-not/marvia/dedup"
+	"github.com/M3-not/marvia/report"
 )
 
 // Class is one diff classification.
@@ -219,7 +219,7 @@ func SARIF(rep Report) ([]byte, error) {
 		"runs": []map[string]any{{
 			"tool": map[string]any{"driver": map[string]any{
 				"name": "LEFORT-diff", "version": "1.0",
-				"informationUri": "https://github.com/M3-not/lefort",
+				"informationUri": "https://github.com/M3-not/marvia",
 				"rules":          ruleList,
 			}},
 			"results": results,

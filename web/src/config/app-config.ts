@@ -5,11 +5,11 @@ import { t } from "@/i18n";
 const currentYear = new Date().getFullYear();
 
 export const APP_CONFIG = {
-  name: "LEFORT",
+  name: "MARVIA",
   version: packageJson.version,
-  copyright: `© ${currentYear}, LEFORT.`,
+  copyright: `© ${currentYear}, MARVIA.`,
   meta: {
-    title: t("LEFORT — Autonomous Penetration Testing Console"),
+    title: t("MARVIA — Autonomous Penetration Testing Console"),
     description: t("Console for the LLM-driven autonomous penetration testing system"),
   },
 };

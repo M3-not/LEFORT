@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/Autumn-27/norma/llm"
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // ContextTelemetryEnv switches per-call context size telemetry into llm_context.

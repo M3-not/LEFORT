@@ -24,8 +24,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/M3-not/lefort/config"
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/config"
+	"github.com/M3-not/marvia/db"
 )
 
 // ctxKey is the unexported context key type to avoid collisions.

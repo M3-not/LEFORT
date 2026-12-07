@@ -30,7 +30,7 @@ import (
 	acperm "github.com/Autumn-27/norma/permission"
 	actool "github.com/Autumn-27/norma/tool"
 	"github.com/Autumn-27/norma/transcript"
-	"github.com/M3-not/lefort/llmrec"
+	"github.com/M3-not/marvia/llmrec"
 )
 
 // Config describes the LLM backend resolved from the environment.

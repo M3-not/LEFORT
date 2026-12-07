@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/M3-not/lefort/internal/boltutil"
+	"github.com/M3-not/marvia/internal/boltutil"
 	bolt "go.etcd.io/bbolt"
 )
 

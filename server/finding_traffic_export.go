@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/evidence"
-	"github.com/M3-not/lefort/report"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/evidence"
+	"github.com/M3-not/marvia/report"
 )
 
 func writeFindingsEvidenceZip(out io.Writer, findings []*db.DBFinding, stage string, now time.Time) error {

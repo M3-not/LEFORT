@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/M3-not/lefort/egress"
+	"github.com/M3-not/marvia/egress"
 	"github.com/gorilla/websocket"
 )
 

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/M3-not/lefort/intel"
+	"github.com/M3-not/marvia/intel"
 )
 
 func TestFromNucleiPreservesMetadata(t *testing.T) {

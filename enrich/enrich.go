@@ -22,10 +22,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/M3-not/lefort/coord"
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/egress"
-	"github.com/M3-not/lefort/intercept"
+	"github.com/M3-not/marvia/coord"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/egress"
+	"github.com/M3-not/marvia/intercept"
 
 	"github.com/miekg/dns"
 	"github.com/projectdiscovery/dnsx/libs/dnsx"

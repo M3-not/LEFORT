@@ -33,8 +33,8 @@ RUN go mod download
 COPY . .
 # Reuse the frontend built above; build.sh skips its own frontend step.
 COPY --from=web /src/web/out ./server/webui/dist
-ARG LEFORT_VERSION=dev
-ARG LEFORT_REVISION=
+ARG MARVIA_VERSION=dev
+ARG MARVIA_REVISION=
 ARG TARGETOS
 ARG TARGETARCH
 # Same flags as the release binaries job (LEFORT_COMPRESS=0, -trimpath,
@@ -42,9 +42,9 @@ ARG TARGETARCH
 RUN LEFORT_SKIP_FRONTEND=1 \
     LEFORT_SKIP_NPM_CI=1 \
     LEFORT_COMPRESS=0 \
-    LEFORT_OUTPUT=/out/lefort \
-    LEFORT_BUILD_VERSION="${LEFORT_VERSION}" \
-    LEFORT_REVISION="${LEFORT_REVISION}" \
+    LEFORT_OUTPUT=/out/marvia \
+    LEFORT_BUILD_VERSION="${MARVIA_VERSION}" \
+    LEFORT_REVISION="${MARVIA_REVISION}" \
     bash ./build.sh --target "${TARGETOS:-linux}/${TARGETARCH:-amd64}"
 
 # ------------------------------------------------------- third-party tools ---
@@ -162,11 +162,11 @@ RUN set -eux; \
 # ---------------------------------------------------------------- runtime ---
 FROM python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
 ARG TARGETARCH
-ARG LEFORT_VERSION=dev
-ARG LEFORT_REVISION=
-LABEL org.opencontainers.image.title="LEFORT" \
-      org.opencontainers.image.version="${LEFORT_VERSION}" \
-      org.opencontainers.image.revision="${LEFORT_REVISION}"
+ARG MARVIA_VERSION=dev
+ARG MARVIA_REVISION=
+LABEL org.opencontainers.image.title="MARVIA" \
+      org.opencontainers.image.version="${MARVIA_VERSION}" \
+      org.opencontainers.image.revision="${MARVIA_REVISION}"
 # Common tools: ripgrep / curl / vim, plus a set of recon staples (add/remove as needed).
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates ripgrep curl wget vim git jq unzip xz-utils \
@@ -292,12 +292,12 @@ RUN npm install -g "@playwright/mcp@${PLAYWRIGHT_MCP_VERSION}" "@playwright/cli@
 ENV PLAYWRIGHT_BROWSERS_PATH=/root/.cache/ms-playwright
 WORKDIR /app
 # Binary compiled from source in the build stage above.
-COPY --from=build /out/lefort /app/lefort
+COPY --from=build /out/marvia /app/marvia
 # Daemon startup script: relaunches the process after a crash and forwards SIGTERM
 # to lefort — docker stop only signals PID 1; without forwarding, lefort never receives it,
 # cannot shut down gracefully, and is hard-killed by SIGKILL after 10 seconds.
 COPY start.sh /app/start.sh
-RUN chmod +x /app/lefort /app/start.sh && mkdir -p -m 0700 /app/keys \
+RUN chmod +x /app/marvia /app/start.sh && mkdir -p -m 0700 /app/keys \
     && chmod 0711 /root
 # No setuid or setgid programs (su, passwd, mount, bbot's chrome_sandbox, ...): an
 # agent process runs as the executor and must not regain root through one, even

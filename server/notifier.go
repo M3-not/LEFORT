@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/M3-not/lefort/db"
-	"github.com/M3-not/lefort/notify"
+	"github.com/M3-not/marvia/db"
+	"github.com/M3-not/marvia/notify"
 )
 
 // Global setting keys (stored in the settings key-value table, no dedicated table needed).

@@ -23,8 +23,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/M3-not/lefort/intel"
-	"github.com/M3-not/lefort/scan"
+	"github.com/M3-not/marvia/intel"
+	"github.com/M3-not/marvia/scan"
 )
 
 // ErrCapabilityMissing is returned when no Nuclei binary can be located. The

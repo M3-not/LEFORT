@@ -17,7 +17,7 @@ page: ...` in `server/auth.go`).
 From source (no embedded UI):
 
 ```bash
-go run ./cmd/lefort                       # backend only, 127.0.0.1:8787
+go run ./cmd/marvia                       # backend only, 127.0.0.1:8787
 cd web && npm run dev                    # UI on :5173, /api proxied to the backend
 # or: ./dev.sh                           # both, plus the traffic proxy on :8788
 ```

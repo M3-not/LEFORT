@@ -9,7 +9,7 @@ import (
 	"syscall"
 	"testing"
 
-	pgdb "github.com/M3-not/lefort/db"
+	pgdb "github.com/M3-not/marvia/db"
 )
 
 // A named pipe or a socket left in the task workspace by a command must not

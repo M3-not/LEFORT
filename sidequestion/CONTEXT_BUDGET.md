@@ -48,7 +48,7 @@ Validation commands (standalone test database only):
 
 ```sh
 go test -race ./sidequestion ./db ./server -run 'TestSide|TestCheckpoint|TestSnapshot|TestBuildRequest|TestService|TestMainSide|TestTaskArchive' -count=1
-go build ./cmd/lefort
+go build ./cmd/marvia
 npx tsc --noEmit
 npm run build -- --webpack
 ```

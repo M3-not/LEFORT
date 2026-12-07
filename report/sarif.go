@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/db"
 )
 
 // SARIF 2.1.0 export. Findings map to one run's results; the rule id is derived
@@ -169,7 +169,7 @@ func SARIF(fs []*db.DBFinding, enrichment map[int64]db.FindingEnrichment) ([]byt
 			Tool: sarifTool{Driver: sarifDriver{
 				Name:           "LEFORT",
 				Version:        "1.0",
-				InformationURI: "https://github.com/M3-not/lefort",
+				InformationURI: "https://github.com/M3-not/marvia",
 				Rules:          ruleList,
 			}},
 			Results: results,

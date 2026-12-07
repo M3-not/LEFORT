@@ -16,8 +16,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/M3-not/lefort/archivestore"
-	pgdb "github.com/M3-not/lefort/db"
+	"github.com/M3-not/marvia/archivestore"
+	pgdb "github.com/M3-not/marvia/db"
 )
 
 func TestRemoteArchiveLifecycle(t *testing.T) {

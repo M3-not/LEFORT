@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# LEFORT cross-platform release builder.
+# MARVIA cross-platform release builder.
 #
 # The default mode builds one target and embeds the already-exported frontend.
 # `./build.sh --release` builds and packages all supported desktop/server targets.
@@ -9,7 +9,7 @@
 #   LEFORT_TARGET_ARCH=amd64           One target arch in single-target mode.
 #   LEFORT_TARGETS=linux/amd64,...     Comma-separated targets for multi-target mode.
 #   LEFORT_BUILD_VERSION=vX.Y.Z        Version embedded in the binary and archive name.
-#   LEFORT_OUTPUT=/path/to/lefort       Explicit binary path in single-target mode.
+#   LEFORT_OUTPUT=/path/to/marvia       Explicit binary path in single-target mode.
 #   LEFORT_OUTPUT_DIR=dist             Directory for default binary paths.
 #   LEFORT_PACKAGE=1                   Create a zip archive for each target.
 #   LEFORT_PACKAGE_DIR=dist            Directory for release archives.
@@ -188,7 +188,7 @@ package_binary() {
   mkdir -p "$package_root"
   cp "$binary" "$package_root/"
   # The guardian start script is the official entry point: the page's one-click
-  # update relies on it to relaunch the process after it exits; running the lefort
+  # update relies on it to relaunch the process after it exits; running the marvia
   # binary directly means it never comes back up after an update. Ship only the one
   # matching the target OS.
   if [ "$goos" = "windows" ]; then
@@ -218,12 +218,12 @@ build_target() {
     *) die "unsupported OS: $goos (supported: linux, darwin, windows)" ;;
   esac
 
-  binary_name="lefort"
-  [ "$goos" = "windows" ] && binary_name="lefort.exe"
+  binary_name="marvia"
+  [ "$goos" = "windows" ] && binary_name="marvia.exe"
   if [ -n "${LEFORT_OUTPUT:-}" ] && [ "$LEFORT_RELEASE" != "1" ]; then
     output="$LEFORT_OUTPUT"
   else
-    output="${LEFORT_OUTPUT_DIR}/lefort-${goos}-${goarch}/${binary_name}"
+    output="${LEFORT_OUTPUT_DIR}/marvia-${goos}-${goarch}/${binary_name}"
   fi
   mkdir -p "$(dirname "$output")"
 
@@ -239,7 +239,7 @@ build_target() {
     -trimpath \
     -ldflags "${LDFLAGS}" \
     -o "$output" \
-    ./cmd/lefort
+    ./cmd/marvia
 
   compress_binary "$output" "$goos"
   if command -v file >/dev/null 2>&1; then file "$output"; fi

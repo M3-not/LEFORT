@@ -8,8 +8,8 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"github.com/M3-not/lefort/config"
-	"github.com/M3-not/lefort/intel"
+	"github.com/M3-not/marvia/config"
+	"github.com/M3-not/marvia/intel"
 )
 
 // runOpenAPIMode parses an OpenAPI 3.x / Swagger 2.0 document and prints its

@@ -6,6 +6,7 @@ import { CpuIcon, FlaskConicalIcon, KeyboardIcon, RadioTowerIcon, SearchIcon, Sh
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { DemoSeedCard } from "@/components/demo-seed-card";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -295,6 +296,8 @@ export default function SystemSettingsPage() {
         <h1 className="text-xl font-semibold tracking-tight">{t("System settings")}</h1>
         <p className="text-muted-foreground text-sm">{t("Global runtime switches")}</p>
       </div>
+
+      <DemoSeedCard />
 
       {/* Multi-column instead of grid: the web search card is several times taller than the others and
           its height varies with the selected backend (brave/tavily key inputs are conditional). A grid

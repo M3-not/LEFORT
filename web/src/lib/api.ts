@@ -135,6 +135,7 @@ import type {
   SharedBrowserInput,
   SharedBrowserStatus,
 } from "@/lib/types";
+import type { DemoSeedResult, HealthDetailed, RunDiff, TaskOutcome } from "@/lib/types";
 
 // Combined file data per attachment upload; matches maxChatUpload in server/chatupload.go.
 const MAX_CHAT_UPLOAD_BYTES = 512 * 1024 * 1024;
@@ -328,6 +329,7 @@ export const api = {
     })),
   task: (id: string) => get<Task>(`/tasks/${encodeURIComponent(id)}`),
   taskBudget: (id: string) => get<TaskBudget>(`/tasks/${encodeURIComponent(id)}/budget`),
+  taskOutcome: (id: string) => get<TaskOutcome>(`/tasks/${encodeURIComponent(id)}/outcome`),
   taskLessons: (id: string) => get<TaskLessons>(`/tasks/${encodeURIComponent(id)}/lessons`),
   rsiStatus: () => get<RSIStatus>("/rsi/status"),
   oobConfig: () => get<OOBConfig>("/oob/config"),
@@ -335,6 +337,11 @@ export const api = {
   oobRegistrations: () =>
     get<{ registrations: OOBRegistration[] | null }>("/oob/registrations").then((r) => arr(r.registrations)),
   oobDeleteHits: (token: string) => del<{ deleted: number }>(`/oob/hits/${encodeURIComponent(token)}`),
+  healthDetailed: () => get<HealthDetailed>("/health/detailed"),
+  tasksDiff: (base: string, compare: string) =>
+    get<RunDiff>(`/tasks/diff?base=${encodeURIComponent(base)}&compare=${encodeURIComponent(compare)}`),
+  demoSeed: () => post<DemoSeedResult>("/demo/seed", {}),
+  demoClear: () => del<DemoSeedResult>("/demo/seed"),
   createTask: (input: {
     name?: string;
     categoryId?: number;
@@ -675,7 +682,7 @@ export const api = {
   // exportFindings triggers the findings page export and downloads the file. scope=selected
   // sends ids (a finding_id list); scope=filtered sends the current filters (the FindingQuery filter fields); scope=all ignores filters.
   exportFindings: async (opts: {
-    format: "md-single" | "md-zip" | "csv" | "json";
+    format: "md-single" | "md-zip" | "csv" | "json" | "sarif";
     scope: "filtered" | "all" | "selected";
     filters?: Omit<FindingQuery, "page" | "pageSize">;
     ids?: string[];
@@ -1132,6 +1139,35 @@ export const api = {
     });
     if (!r.ok) throw new Error(t("Report failed: {error}", { error: r.status }));
     return r.text();
+  },
+  // reportExport downloads the task report in the chosen format. format=pdf accepts
+  // preset=executive|technical; format=md|csv|sarif ignore the preset.
+  reportExport: async (
+    task: string,
+    format: "pdf" | "md" | "csv" | "sarif",
+    preset?: "executive" | "technical",
+  ) => {
+    const p = new URLSearchParams({ format });
+    if (task) p.set("task", task);
+    if (preset) p.set("preset", preset);
+    const token = getToken();
+    const r = await fetch(`/api/report?${p.toString()}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!r.ok) throw new Error(t("Export failed: {error}", { error: r.status }));
+    const blob = await r.blob();
+    const disp = r.headers.get("Content-Disposition") ?? "";
+    const m = disp.match(/filename="?([^"]+)"?/);
+    const ext = format === "md" ? "md" : format;
+    const filename = m?.[1] ?? `report-${task || "task"}.${ext}`;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
   },
   chatMentions: (kind: string, query: string, signal?: AbortSignal, cursor = "") =>
     http<{ items: ChatMention[]; next_cursor?: string }>(

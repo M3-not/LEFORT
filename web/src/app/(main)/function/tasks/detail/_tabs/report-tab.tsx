@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { CheckIcon, CopyIcon, FileTextIcon } from "lucide-react";
+import { CheckIcon, CopyIcon, DownloadIcon, FileTextIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { Markdown } from "@/components/markdown";
@@ -16,6 +16,7 @@ export function ReportTab({ taskId }: { taskId: string }) {
   const [report, setReport] = React.useState<string>("");
   const [loading, setLoading] = React.useState(true);
   const [copied, setCopied] = React.useState(false);
+  const [exporting, setExporting] = React.useState<string>("");
 
   React.useEffect(() => {
     let active = true;
@@ -45,6 +46,18 @@ export function ReportTab({ taskId }: { taskId: string }) {
       setTimeout(() => setCopied(false), 1500);
     } else {
       toast.error(t("Copy failed; please select the text and copy it manually"));
+    }
+  }
+
+  async function exportAs(format: "pdf" | "md" | "csv" | "sarif", preset?: "executive" | "technical") {
+    const key = preset ?? format;
+    setExporting(key);
+    try {
+      await api.reportExport(taskId, format, preset);
+    } catch (e) {
+      toast.error(`${t("Export failed")}: ${(e as Error).message}`);
+    } finally {
+      setExporting("");
     }
   }
 
@@ -85,6 +98,23 @@ export function ReportTab({ taskId }: { taskId: string }) {
           )}
         </div>
       </CardHeader>
+      <div className="flex flex-wrap gap-2 border-t px-6 py-3">
+        <Button size="sm" variant="outline" disabled={!!exporting} onClick={() => void exportAs("pdf", "executive")}>
+          <DownloadIcon /> {t("Executive PDF")}
+        </Button>
+        <Button size="sm" variant="outline" disabled={!!exporting} onClick={() => void exportAs("pdf", "technical")}>
+          <DownloadIcon /> {t("Technical PDF")}
+        </Button>
+        <Button size="sm" variant="outline" disabled={!!exporting} onClick={() => void exportAs("md")}>
+          <DownloadIcon /> {t("Markdown")}
+        </Button>
+        <Button size="sm" variant="outline" disabled={!!exporting} onClick={() => void exportAs("csv")}>
+          <DownloadIcon /> {t("CSV")}
+        </Button>
+        <Button size="sm" variant="outline" disabled={!!exporting} onClick={() => void exportAs("sarif")}>
+          <DownloadIcon /> {t("SARIF (JSON)")}
+        </Button>
+      </div>
       <CardContent>{content}</CardContent>
     </Card>
   );

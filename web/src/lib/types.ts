@@ -18,6 +18,30 @@ export interface TaskBudget {
   dispatch: boolean;
 }
 
+// TaskOutcome is the per-task production/cost baseline (GET /api/tasks/{id}/outcome).
+export interface TaskOutcome {
+  task_id: number;
+  status: string;
+  category_id: number;
+  company_id: number;
+  findings: {
+    total: number;
+    confirmed: number;
+    open: number;
+    false_positive: number;
+    duplicate: number;
+    critical: number;
+    high: number;
+    medium: number;
+    low: number;
+  };
+  retests: { reproduced: number; fixed: number; inconclusive: number };
+  tokens: { input_tokens: number; output_tokens: number; cache_read_tokens: number; cache_write_tokens: number };
+  tool_calls: number;
+  skill_misses: number;
+  wall_seconds: number;
+}
+
 // RSI (recursive self-improvement) lesson library. The loop extracts
 // evidence-gated lessons from closed tasks; the mode switch decides whether
 // those lessons are merely logged (shadow) or appended to prompts (inject).
@@ -2126,4 +2150,92 @@ export interface SharedBrowserInput {
   code?: string;
   text?: string;
   keyCode?: number;
+}
+
+// ---- System health (GET /api/health/detailed) ----
+export interface HealthDetailed {
+  ok: boolean;
+  checked_at: string;
+  runtime: {
+    version: string;
+    build?: string;
+    go_version: string;
+    uptime_seconds: number;
+    active_tasks: number;
+    queued_tasks: number;
+    workers: number;
+    rsi_mode: string;
+  };
+  database: {
+    mode: string;
+    connected: boolean;
+    ping_ms?: number;
+    migrations_applied?: number;
+    latest_migration?: number;
+    error?: string;
+    migration_error?: string;
+  };
+  proxy: {
+    running: boolean;
+    listen_addr?: string;
+    proxy_addr?: string;
+    index_size_bytes?: number;
+    exchanges?: number;
+    error?: string;
+  };
+  oob: {
+    running: boolean;
+    fail_closed: boolean;
+    configured: boolean;
+    listen_addr?: string;
+    base_url?: string;
+    registrations?: number;
+    hits?: number;
+    error?: string;
+  };
+  llm_pool: {
+    enabled?: boolean;
+    provider_count?: number;
+    default_profile?: string;
+    chain?: unknown[];
+  };
+}
+
+// ---- Run-to-run diff (GET /api/tasks/diff) ----
+export interface RunDiffFinding {
+  ID: number;
+  Scheme: string;
+  Host: string;
+  Port: number;
+  Path: string;
+  VulnClass: string;
+  Name: string;
+  Summary: string;
+  Severity: string;
+}
+
+export interface RunDiff {
+  baseline: string;
+  current: string;
+  results: { class: string; fingerprint: string; finding: RunDiffFinding }[];
+  summary: {
+    new: number;
+    fixed: number;
+    regressed: number;
+    unchanged: number;
+    by_severity: Record<string, Record<string, number>>;
+  };
+}
+
+// ---- Demo engagement seed (POST/DELETE /api/demo/seed) ----
+export interface DemoSeedResult {
+  seeded?: boolean;
+  cleared?: boolean;
+  already?: boolean;
+  company_id?: number;
+  initial_task?: number;
+  retest_task?: number;
+  task_ids?: string[];
+  findings_count?: number;
+  tasks_deleted?: number;
 }

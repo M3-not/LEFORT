@@ -818,6 +818,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/auth/change-password", s.authChangePassword)
 
 	mux.HandleFunc("GET /api/health", s.health)
+	mux.HandleFunc("GET /api/health/detailed", s.healthDetailed)
 	mux.HandleFunc("GET /api/ready", s.ready)
 	mux.HandleFunc("GET /coord/status", s.coordStatus)
 	mux.HandleFunc("GET /api/stats", s.stats)
@@ -827,6 +828,7 @@ func (s *Server) Handler() http.Handler {
 
 	mux.HandleFunc("GET /api/tasks", s.listTasks)
 	mux.HandleFunc("POST /api/tasks", s.createTask)
+	mux.HandleFunc("GET /api/tasks/diff", s.tasksDiff)
 	mux.HandleFunc("GET /api/skill-gaps", s.skillGaps)
 	mux.HandleFunc("GET /api/task-categories", s.pgListTaskCategories)
 	mux.HandleFunc("POST /api/task-categories", s.pgCreateTaskCategory)
@@ -1184,7 +1186,7 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, map[string]any{"ok": true})
 		return
 	}
-	out := map[string]any{"ok": true, "service": "lefort", "version": BuildVersion, "build": currentBuildInfo(BuildVersion, BuildCommit)}
+	out := map[string]any{"ok": true, "service": "marvia", "version": BuildVersion, "build": currentBuildInfo(BuildVersion, BuildCommit)}
 	// The web UI shows a banner on every page for a degraded isolation (isolation.go).
 	if s.isolation.Mode != "" {
 		out["isolation"] = s.isolation
@@ -2658,6 +2660,14 @@ func (s *Server) findingsExport(w http.ResponseWriter, r *http.Request) {
 	case "csv":
 		setDownload("text/csv; charset=utf-8", "findings-"+stamp+".csv")
 		_, _ = w.Write(report.FindingsCSV(fs))
+	case "sarif":
+		body, err := report.SARIF(fs, enrichment)
+		if err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+		setDownload("application/sarif+json; charset=utf-8", "findings-"+stamp+".sarif")
+		_, _ = w.Write(body)
 	case "json":
 		assets := s.resolveFindingAssets(fs)
 		out := make([]FindingDTO, 0, len(fs))
@@ -4784,6 +4794,29 @@ func (s *Server) getReport(w http.ResponseWriter, r *http.Request) {
 	if cb := s.m.ChainBuilder(); cb != nil {
 		_ = cb.IngestEvidence(r.Context(), s.evidenceStore(), 1000)
 		in.AttackPaths = cb.Markdown()
+	}
+	if strings.EqualFold(r.URL.Query().Get("format"), "sarif") {
+		// SARIF is a finding-level format; load the standalone findings rows for
+		// this task (the same source the findings export uses) so the CLI and the
+		// report tab stay identical.
+		var fs []*db.DBFinding
+		if s.m.pg != nil {
+			var err error
+			fs, err = s.m.pg.ListFindingsForExport(db.FindingFilter{TaskID: t.ID}, nil)
+			if err != nil {
+				writeErr(w, 500, "sarif report failed: "+err.Error())
+				return
+			}
+		}
+		body, err := report.SARIF(fs, enrichment)
+		if err != nil {
+			writeErr(w, 500, "sarif report failed: "+err.Error())
+			return
+		}
+		w.Header().Set("Content-Type", "application/sarif+json; charset=utf-8")
+		w.WriteHeader(200)
+		_, _ = w.Write(body)
+		return
 	}
 	if strings.EqualFold(r.URL.Query().Get("format"), "pdf") {
 		body, err := report.PDF(in)

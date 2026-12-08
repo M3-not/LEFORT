@@ -512,6 +512,36 @@ func (t *Traffic) ProxyAddr() string {
 	return "http://" + t.addr
 }
 
+// Addr returns the raw listen address the recording proxy binds (for example
+// ":8788"). It is empty on a nil receiver.
+func (t *Traffic) Addr() string {
+	if t == nil {
+		return ""
+	}
+	return t.addr
+}
+
+// Healthy reports whether the traffic SQLite index answers a ping.
+func (t *Traffic) Healthy(ctx context.Context) bool {
+	if t == nil || t.db == nil {
+		return false
+	}
+	return t.db.PingContext(ctx) == nil
+}
+
+// IndexSize returns the size in bytes of the traffic SQLite index file, or 0
+// when it cannot be read.
+func (t *Traffic) IndexSize() int64 {
+	if t == nil {
+		return 0
+	}
+	fi, err := os.Stat(filepath.Join(t.dir, "_index", "index.sqlite"))
+	if err != nil {
+		return 0
+	}
+	return fi.Size()
+}
+
 // SetUpstreamProxy points every captured request at a global egress proxy
 // (http/https/socks5, optional user:pass in the URL). An empty raw string clears
 // it, restoring direct dialing. The change is atomic and takes effect on the next

@@ -204,6 +204,9 @@ func run() int {
 				slog.Error("[portable] set embedded DSN failed", "err", serr)
 				return 1
 			}
+			// Tell the server which database mode is active so the health
+			// dashboard can report external vs portable-embedded honestly.
+			_ = os.Setenv("LEFORT_DB_MODE", "portable-embedded")
 			slog.Info("[portable] embedded postgres ready", "dsn", config.Redact(pgDSN))
 		} else {
 			slog.Info("[portable] using externally configured PostgreSQL; embedded instance not started")

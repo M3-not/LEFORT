@@ -55,6 +55,20 @@ type migration struct {
 	checksum string // hex SHA-256 of the file content
 }
 
+// MigrationStatus reports how many migrations are recorded and the latest
+// applied version. It is read-only and used by the health dashboard.
+func (d *DB) MigrationStatus(ctx context.Context) (count int, latest int, err error) {
+	if d == nil || d.DB == nil {
+		return 0, 0, fmt.Errorf("db: not open")
+	}
+	err = d.QueryRowContext(ctx,
+		`SELECT count(*), COALESCE(max(version), 0) FROM schema_migrations`).Scan(&count, &latest)
+	if err != nil {
+		return 0, 0, fmt.Errorf("db: migration status: %w", err)
+	}
+	return count, latest, nil
+}
+
 // loadMigrations reads every *.sql file at the root of fsys, sorted by version.
 // A .sql file that does not follow NNNN_slug.sql, or a duplicated version, is
 // an error so a typo cannot silently skip a migration.

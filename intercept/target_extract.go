@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/netip"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -54,6 +55,24 @@ func toolSet(names ...string) map[string]bool {
 		m[n] = true
 	}
 	return m
+}
+
+// NoTargetTool reports whether name is a tool whose input names no network
+// target, so the gate does not scan it. It is exported so the agent-side tool
+// classification can be cross-checked against the gate (see
+// agent.TestTargetBearingToolsAreGated). The gate itself stays deny-by-default:
+// a name that is not in this set is scanned.
+func NoTargetTool(name string) bool { return noTargetTools[name] }
+
+// NoTargetTools returns the names the gate treats as target-free, sorted for
+// stable test output.
+func NoTargetTools() []string {
+	out := make([]string, 0, len(noTargetTools))
+	for name := range noTargetTools {
+		out = append(out, name)
+	}
+	sort.Strings(out)
+	return out
 }
 
 // ExtractTargets returns the network targets a tool call declares in its

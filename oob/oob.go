@@ -128,6 +128,9 @@ type CallbackServer struct {
 	hits  map[string][]Hit
 	order []string // registration order, for stable listing
 	rate  map[string]*rateWindow
+
+	obsMu sync.RWMutex
+	onHit func(Registration, Hit) // optional observer, called after a hit is stored
 }
 
 type rateWindow struct {
@@ -147,6 +150,33 @@ func New(cfg Config) *CallbackServer {
 
 // Config returns the effective configuration.
 func (s *CallbackServer) Config() Config { return s.cfg }
+
+// SetHitObserver installs a callback invoked once for every stored hit, after
+// the hit is recorded and the server lock is released. It is how the server
+// turns a callback into an auto-candidate finding. Passing nil removes it.
+// The observer runs on the capture goroutine, so it must be quick and must not
+// call back into the CallbackServer's mutating methods.
+func (s *CallbackServer) SetHitObserver(fn func(Registration, Hit)) {
+	if s == nil {
+		return
+	}
+	s.obsMu.Lock()
+	s.onHit = fn
+	s.obsMu.Unlock()
+}
+
+// notifyHit calls the installed observer, if any.
+func (s *CallbackServer) notifyHit(reg Registration, h Hit) {
+	if s == nil {
+		return
+	}
+	s.obsMu.RLock()
+	fn := s.onHit
+	s.obsMu.RUnlock()
+	if fn != nil {
+		fn(reg, h)
+	}
+}
 
 // URL returns the callback URL for token. token may be empty, in which case a
 // fresh random token is used. An empty BaseURL yields "" (fail closed).
@@ -318,17 +348,19 @@ func (s *CallbackServer) Purge() {
 	}
 }
 
-// record stores one hit, enforcing token validity and per-IP rate limits.
-func (s *CallbackServer) record(token, ip string, h Hit) (Registration, error) {
+// record stores one hit, enforcing token validity and per-IP rate limits. It
+// returns the stored hit (with its assigned id and timestamp) so the caller can
+// notify the observer outside the lock.
+func (s *CallbackServer) record(token, ip string, h Hit) (Registration, Hit, error) {
 	now := s.cfg.Now()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	reg := s.regs[token]
 	if reg == nil {
-		return Registration{}, ErrUnknownToken
+		return Registration{}, Hit{}, ErrUnknownToken
 	}
 	if reg.Expired(now) {
-		return Registration{}, ErrTokenExpired
+		return Registration{}, Hit{}, ErrTokenExpired
 	}
 	if s.cfg.RateLimitPerMinute > 0 {
 		w := s.rate[ip]
@@ -337,7 +369,7 @@ func (s *CallbackServer) record(token, ip string, h Hit) (Registration, error) {
 			s.rate[ip] = w
 		}
 		if w.count >= s.cfg.RateLimitPerMinute {
-			return Registration{}, errRateLimited
+			return Registration{}, Hit{}, errRateLimited
 		}
 		w.count++
 	}
@@ -346,7 +378,7 @@ func (s *CallbackServer) record(token, ip string, h Hit) (Registration, error) {
 	h.ReceivedAt = now
 	h.TestID, h.ScanID, h.FindingID, h.Purpose = reg.TestID, reg.ScanID, reg.FindingID, reg.Purpose
 	s.hits[token] = append(s.hits[token], h)
-	return *reg, nil
+	return *reg, h, nil
 }
 
 var errRateLimited = errors.New("oob: rate limit exceeded")

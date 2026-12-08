@@ -95,7 +95,7 @@ func (s *CallbackServer) capture(w http.ResponseWriter, r *http.Request) {
 	if cid == "" {
 		cid = token
 	}
-	_, err = s.record(token, clientIP(r), Hit{
+	reg, stored, err := s.record(token, clientIP(r), Hit{
 		SourceIP:      clientIP(r),
 		Method:        r.Method,
 		Path:          r.URL.Path,
@@ -122,6 +122,9 @@ func (s *CallbackServer) capture(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(http.StatusOK)
 	_, _ = io.WriteString(w, "ok\n")
+	// Notify after the response is written and the server lock is released, so
+	// a slow observer (a DB write) never blocks the capture path or deadlocks.
+	s.notifyHit(reg, stored)
 }
 
 func (s *CallbackServer) listHits(w http.ResponseWriter, r *http.Request) {

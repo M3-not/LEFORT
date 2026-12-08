@@ -39,6 +39,13 @@ type DBFinding struct {
 	CreatedAt          time.Time
 	TaskDescription    string // populated via LEFT JOIN on tasks
 
+	// Source records how a finding was created: "" for an agent-reported
+	// finding, "oob" for one auto-created from an out-of-band callback hit.
+	// OOBToken is the callback correlation token, unique per finding so repeated
+	// callbacks append evidence instead of creating duplicates.
+	Source   string
+	OOBToken string
+
 	Counterevidence     string // what was tested and did not work; optional, "" = not given
 	ConfidenceRationale string // why the conclusion holds; optional, "" = not given
 }
@@ -128,6 +135,68 @@ func (d *DB) AddFinding(taskID, nodeID int64, vulnclass, name, severity, summary
 	return id, err
 }
 
+// AddOrAppendOOBFinding creates a candidate finding for an out-of-band callback
+// hit, or appends the new evidence to the finding already created for that
+// correlation token. It is idempotent by token: repeated callbacks for the same
+// token never create a second finding. The returned bool reports whether a new
+// finding was created. The finding is stored as a pending (unconfirmed)
+// candidate with source='oob' so an operator can confirm or dismiss it.
+func (d *DB) AddOrAppendOOBFinding(taskID int64, token, vulnclass, name, severity, summary, evidence, worker string, assetIDs []int64) (int64, bool, error) {
+	token = strings.TrimSpace(token)
+	if token == "" {
+		return 0, false, fmt.Errorf("db: oob finding: empty correlation token")
+	}
+	var existing int64
+	err := d.QueryRow(`SELECT id FROM findings WHERE oob_token = $1`, token).Scan(&existing)
+	if err == nil {
+		if uerr := d.appendOOBEvidence(existing, summary, evidence); uerr != nil {
+			return 0, false, uerr
+		}
+		return existing, false, nil
+	}
+	if !errors.Is(err, sql.ErrNoRows) {
+		return 0, false, err
+	}
+	aidsJSON, _ := json.Marshal(assetIDs)
+	if assetIDs == nil {
+		aidsJSON = []byte("[]")
+	}
+	var tid *int64
+	if taskID > 0 {
+		tid = &taskID
+	}
+	var id int64
+	err = d.QueryRow(`INSERT INTO findings
+			(task_id, vulnclass, name, severity, summary, evidence, worker, asset_ids, status, source, oob_token)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'pending', 'oob', $9)
+		ON CONFLICT (oob_token) WHERE oob_token <> '' DO NOTHING
+		RETURNING id`,
+		tid, vulnclass, name, severity, summary, evidence, worker, string(aidsJSON), token).Scan(&id)
+	if errors.Is(err, sql.ErrNoRows) {
+		// A concurrent callback inserted the row first; append to it.
+		if serr := d.QueryRow(`SELECT id FROM findings WHERE oob_token = $1`, token).Scan(&id); serr != nil {
+			return 0, false, serr
+		}
+		if uerr := d.appendOOBEvidence(id, summary, evidence); uerr != nil {
+			return 0, false, uerr
+		}
+		return id, false, nil
+	}
+	if err != nil {
+		return 0, false, err
+	}
+	return id, true, nil
+}
+
+// appendOOBEvidence adds a new callback observation to an existing OOB finding.
+func (d *DB) appendOOBEvidence(id int64, summary, evidence string) error {
+	_, err := d.Exec(`UPDATE findings
+		SET evidence = CASE WHEN evidence = '' THEN $2 ELSE evidence || E'\n\n' || $2 END,
+		    summary  = CASE WHEN summary  = '' THEN $3 ELSE summary END
+		WHERE id = $1`, id, evidence, summary)
+	return err
+}
+
 // findingSelectCols is the column list (with task_description join) every finding
 // list query selects, so scanFinding stays in sync across callers.
 const findingSelectCols = `f.id, f.task_id, f.node_id, f.vulnclass, COALESCE(f.name, ''), f.severity, f.summary,
@@ -135,7 +204,8 @@ const findingSelectCols = `f.id, f.task_id, f.node_id, f.vulnclass, COALESCE(f.n
 	       COALESCE(t.description, '') AS task_description, f.evidence_version, f.report_evidence_version,
 	       f.poe_level, COALESCE(f.verification_status, 'unverified'), COALESCE(f.verification_note, ''),
 	       f.counterevidence, f.confidence_rationale,
- (SELECT count(*) FROM finding_traffic_bindings b WHERE b.finding_id=f.id)`
+ (SELECT count(*) FROM finding_traffic_bindings b WHERE b.finding_id=f.id),
+	       COALESCE(f.source, ''), COALESCE(f.oob_token, '')`
 
 // scanFindings materializes rows selected via findingSelectCols.
 func scanFindings(rows interface {
@@ -148,7 +218,7 @@ func scanFindings(rows interface {
 		f := &DBFinding{}
 		var aidsJSON string
 		if err := rows.Scan(&f.ID, &f.TaskID, &f.NodeID, &f.VulnClass, &f.Name, &f.Severity,
-			&f.Summary, &f.Evidence, &f.Worker, &aidsJSON, &f.Status, &f.ReportState, &f.CreatedAt, &f.TaskDescription, &f.EvidenceVersion, &f.ReportEvidenceVersion, &f.PoELevel, &f.VerificationStatus, &f.VerificationNote, &f.Counterevidence, &f.ConfidenceRationale, &f.TrafficCount); err != nil {
+			&f.Summary, &f.Evidence, &f.Worker, &aidsJSON, &f.Status, &f.ReportState, &f.CreatedAt, &f.TaskDescription, &f.EvidenceVersion, &f.ReportEvidenceVersion, &f.PoELevel, &f.VerificationStatus, &f.VerificationNote, &f.Counterevidence, &f.ConfidenceRationale, &f.TrafficCount, &f.Source, &f.OOBToken); err != nil {
 			return nil, err
 		}
 		_ = json.Unmarshal([]byte(aidsJSON), &f.AssetIDs)
@@ -620,7 +690,7 @@ func (d *DB) ListFindingsForExport(f FindingFilter, ids []int64) ([]*DBFinding, 
 		var aidsJSON string
 		if err := rows.Scan(&f.ID, &f.TaskID, &f.NodeID, &f.VulnClass, &f.Name, &f.Severity,
 			&f.Summary, &f.Evidence, &f.Worker, &aidsJSON, &f.Status, &f.ReportState, &f.CreatedAt,
-			&f.TaskDescription, &f.EvidenceVersion, &f.ReportEvidenceVersion, &f.PoELevel, &f.VerificationStatus, &f.VerificationNote, &f.Counterevidence, &f.ConfidenceRationale, &f.TrafficCount, &f.Report); err != nil {
+			&f.TaskDescription, &f.EvidenceVersion, &f.ReportEvidenceVersion, &f.PoELevel, &f.VerificationStatus, &f.VerificationNote, &f.Counterevidence, &f.ConfidenceRationale, &f.TrafficCount, &f.Source, &f.OOBToken, &f.Report); err != nil {
 			return nil, err
 		}
 		_ = json.Unmarshal([]byte(aidsJSON), &f.AssetIDs)
@@ -773,7 +843,7 @@ func (d *DB) GetFinding(id int64) (*DBFinding, error) {
 		WHERE f.id = $1`, id).Scan(
 		&f.ID, &f.TaskID, &f.NodeID, &f.VulnClass, &f.Name, &f.Severity,
 		&f.Summary, &f.Evidence, &f.Worker, &aidsJSON, &f.Status, &f.ReportState, &f.CreatedAt,
-		&f.TaskDescription, &f.EvidenceVersion, &f.ReportEvidenceVersion, &f.PoELevel, &f.VerificationStatus, &f.VerificationNote, &f.Counterevidence, &f.ConfidenceRationale, &f.TrafficCount, &f.Report)
+		&f.TaskDescription, &f.EvidenceVersion, &f.ReportEvidenceVersion, &f.PoELevel, &f.VerificationStatus, &f.VerificationNote, &f.Counterevidence, &f.ConfidenceRationale, &f.TrafficCount, &f.Source, &f.OOBToken, &f.Report)
 	if err == sql.ErrNoRows {
 		return nil, nil
 	}

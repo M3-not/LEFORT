@@ -7,11 +7,17 @@ target surface, workers run real tools, and every finding stays bound to the ass
 HTTP traffic that prove it. It is built for authorized engagements only.
 
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-6b34db)](LICENSE)
-[![Go](https://img.shields.io/github/go-mod/go-version/M3-not/LEFORT?color=6b34db)](go.mod)
-[![CI](https://github.com/M3-not/LEFORT/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/M3-not/LEFORT/actions/workflows/ci.yml)
+[![Go](https://img.shields.io/github/go-mod/go-version/M3-not/MARVIA?color=6b34db)](go.mod)
+[![CI](https://github.com/M3-not/MARVIA/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/M3-not/MARVIA/actions/workflows/ci.yml)
 
 See [INSTALL.md](INSTALL.md) for the detailed install guide, [SECURITY.md](SECURITY.md) for the
 security policy, and [docs/](docs/) for architecture and operations notes.
+
+**v1.0 release:** see [RELEASE_v1.0.md](RELEASE_v1.0.md) for the feature map, verification
+matrix and roadmap. To explore MARVIA without a live target or LLM credits, use the
+**One-Click Demo**: Dashboard → *Load Demo Engagement* (or `POST /api/demo/seed`). It seeds a
+tagged `[DEMO]` engagement locally, makes zero outbound connections, and can be removed with
+*Clear Demo Data*.
 
 ## What it does
 
@@ -50,9 +56,11 @@ proxy, and the offline intelligence CLI all build from this checkout.
   cracking, and post-exploitation mapping.
 - **Traffic:** recording MITM proxy, HAR import/export, tamper/rewrite hooks, SOCKS5 (TCP and
   UDP), transparent TCP proxying, and WebSocket capture.
-- **Evidence:** encrypted traffic/evidence store with finding-proof binding.
+- **Evidence:** traffic/evidence store with finding-proof binding. Captured body blobs are
+  integrity-checked on disk (SHA-256), not encrypted at rest; see
+  [Encryption at rest](#encryption-at-rest) for exactly what is sealed.
 - **Dedup and diff:** finding deduplication plus run-to-run differential reports (Markdown and
-  SARIF) through `lefort-intel diff`.
+  SARIF) through `marvia-intel diff`.
 - **Cloud and post-ex:** S3 task archives, EC2/IAM enumeration, Sliver session import, and
   reverse-shell command rendering.
 
@@ -97,8 +105,8 @@ tool is absent.
 ### Docker Compose (recommended)
 
 ```bash
-git clone https://github.com/M3-not/LEFORT.git
-cd LEFORT
+git clone https://github.com/M3-not/MARVIA.git
+cd MARVIA
 cp .env.example .env
 # edit .env: set POSTGRES_PASSWORD and, optionally, an LLM API key
 docker compose up -d --build
@@ -110,11 +118,11 @@ Open <http://localhost:8787>, paste the setup token, and choose the console pass
 ### Local build
 
 ```bash
-git clone https://github.com/M3-not/LEFORT.git
-cd LEFORT
+git clone https://github.com/M3-not/MARVIA.git
+cd MARVIA
 
 # 1. PostgreSQL on 127.0.0.1:5433 (matches config.example.json)
-docker run -d --name lefort-pg -p 127.0.0.1:5433:5432 \
+docker run -d --name marvia-pg -p 127.0.0.1:5433:5432 \
   -e POSTGRES_USER=lefort -e POSTGRES_PASSWORD=lefort -e POSTGRES_DB=lefort \
   postgres:16-alpine
 
@@ -169,16 +177,45 @@ inspected when no database is configured.
 
 ### Portable mode
 
-`--portable` runs the binary folder-contained: config, JWT/secret keys, skills and the data
+`--portable` runs the binary folder-contained: config, JWT/secret keys, skills, logs and the data
 directory all resolve under one directory next to the executable. It is auto-detected when a
 `data/` directory or a `PORTABLE` marker sits beside a distributed binary. An environment
 variable the operator sets explicitly still wins, so an override is never silently replaced.
 No path in configuration needs to be absolute.
 
-> Current limitation: storage is PostgreSQL in both modes. True zero-dependency portable scans
-> need the SQLite backend, which is **not yet ported** — the PostgreSQL query layer relies on
-> JSONB, array columns, `= ANY(...)`, `DISTINCT ON` and other PostgreSQL-only SQL. See
-> `PHASE3_REPORT.md` for the migration plan and status.
+Portable Mode embeds PostgreSQL 18 (`cmd/marvia/portable_pg.go`, via
+`fergusstrange/embedded-postgres`). On first run it downloads the PostgreSQL binaries for the
+host platform into `<portable>/data/pg-cache`; later runs reuse them. The cluster lives in
+`<portable>/data/pgdata`, runtime files in `<portable>/data/pg-runtime`, and the server binds a
+free loopback port. If an operator supplies `LEFORT_PG_DSN` (or a config file), that external
+database wins and the embedded instance is not started. Everything the server writes stays
+inside the portable folder, so a Portable deployment can be moved or deleted as a unit.
+
+Choose the deployment that fits:
+
+- **Docker Compose** — the supported multi-container path with a managed PostgreSQL service;
+  best for a shared host and upgrades via `./update.sh`.
+- **Installed** — a native binary plus an operator-managed PostgreSQL; best for systemd hosts.
+- **Portable** — one folder and one process with an embedded PostgreSQL; best for evaluation,
+  demos and air-gapped copies. The first run needs network access to fetch the PostgreSQL
+  binaries unless the cache is pre-populated.
+
+> Storage is PostgreSQL in every mode. A SQLite dialect is a v2.0 item; the query layer relies on
+> JSONB, array columns, `= ANY(...)`, `DISTINCT ON` and other PostgreSQL-only SQL.
+
+### Encryption at rest
+
+MARVIA is precise about what is encrypted versus what is integrity-checked:
+
+- **Sealed (AES-256-GCM, `db/secrets.go`):** API keys and provider credentials, proxy
+  credentials, MCP environment values, task credentials, captured authentication headers, and
+  the sealed traffic rewrite/tamper rule bodies. Each value uses a fresh nonce and an AAD of
+  `table.column`; the key is `LEFORT_SECRET_KEY` or the generated `secret.key`.
+- **Integrity-checked (SHA-256), not encrypted:** captured traffic and evidence body blobs on
+  disk. They are hashed so tampering is detectable, but anyone with filesystem access can read
+  them. Protect the data directory with host permissions and full-disk encryption.
+- **Server-side encryption (optional):** S3 task archives use SSE (`LEFORT_ARCHIVE_S3_SSE`,
+  `AES256` or `aws:kms`) when enabled.
 
 ### Core server
 
@@ -350,7 +387,7 @@ Internal test-only hooks (for example `LEFORT_SEAL_TEST_HELPER`) are intentional
 
 ## Architecture
 
-LEFORT is a Go backend with an embedded Next.js console and PostgreSQL as the system of record.
+MARVIA is a Go backend with an embedded Next.js console and PostgreSQL as the system of record.
 Each task owns an exploration graph and contributes to a shared asset graph. A single planner
 loop reads the route, queries assets, judges goals and emits intents onto the exploration graph;
 worker goroutines claim intents, run tools, and write results back. Findings, traffic and evidence
@@ -366,7 +403,7 @@ proxy (default `127.0.0.1:8788`) captures HTTP/WebSocket traffic for evidence.
 The `intel/` layer sits outside the agent loop. It enriches findings with CVE/CVSS/ATT&CK/CWE data,
 imports OpenAPI and Nuclei exports, stores engagement memory in SQLite, and renders reports. It is
 analysis-only: the only outbound request is the NVD API, which degrades to a local heuristic when
-offline. The `lefort-intel` CLI exposes the same functionality without the server.
+offline. The `marvia-intel` CLI exposes the same functionality without the server.
 
 ## Development
 
@@ -413,7 +450,7 @@ focused, add tests next to the code, and run `./scripts/verify.sh` before openin
 
 ## License
 
-LEFORT is released under the GNU Affero General Public License v3.0. See [LICENSE](LICENSE).
+MARVIA is released under the GNU Affero General Public License v3.0. See [LICENSE](LICENSE).
 
-> **Authorized testing only.** Use LEFORT solely against systems you own or are explicitly
+> **Authorized testing only.** Use MARVIA solely against systems you own or are explicitly
 > engaged to assess. The scope and target gates exist to keep work inside an approved engagement.

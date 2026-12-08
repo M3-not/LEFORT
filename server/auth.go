@@ -180,7 +180,7 @@ type sessionClaims struct {
 	jwt.RegisteredClaims
 }
 
-// signJWT issues a 7-day HS256 token for user LEFORT at password version 0.
+// signJWT issues a 7-day HS256 token for user MARVIA at password version 0.
 func signJWT(key []byte) (string, error) {
 	return signJWTVersion(key, 0)
 }

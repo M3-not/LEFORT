@@ -178,7 +178,7 @@ func TestSharedBrowserArgsHardening(t *testing.T) {
 	}
 	tmpl := &x509.Certificate{
 		SerialNumber:          big.NewInt(1),
-		Subject:               pkix.Name{CommonName: "LEFORT Test Capture CA"},
+		Subject:               pkix.Name{CommonName: "MARVIA Test Capture CA"},
 		NotBefore:             time.Now().Add(-time.Hour),
 		NotAfter:              time.Now().Add(time.Hour),
 		IsCA:                  true,

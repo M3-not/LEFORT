@@ -19,14 +19,14 @@ intents on the exploration graph; workers claim intents and execute them.
 
 ## Safety boundary (read this first)
 
-LEFORT is for **authorized testing only**. The startup banner says so, and the
+MARVIA is for **authorized testing only**. The startup banner says so, and the
 scope/target gates exist to keep work inside an approved engagement. Do not add
 features that scan or attack a target without the operator's explicit action and
 the existing scope gate.
 
 The `intel/` layer (CVE/CVSS/ATT&CK enrichment, OpenAPI and Nuclei import, PDF
 reports, engagement memory) is deliberately **analysis-only**. It works on
-findings LEFORT already recorded or on exports the operator supplies. It never
+findings MARVIA already recorded or on exports the operator supplies. It never
 contacts a target; the only outbound request is the NVD API, which degrades to a
 local heuristic when offline.
 
@@ -106,7 +106,7 @@ Notes:
 
 The **main agent** (`agent/mainagent.go`) is the human-in-the-loop path used by
 the UI chat. The `intel/` layer sits outside this loop: it is called by the
-server on demand and by the `lefort-intel` CLI.
+server on demand and by the `marvia-intel` CLI.
 
 ## Findings → enrichment → report
 

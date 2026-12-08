@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # MARVIA update script: (1) Docker update (rebuild the image from this checkout)  (2) local build update (rebuild the binary)
 # Counterpart of install.sh: install handles the first-time setup, update upgrades to a new version.
-# No manual DB migration needed — lefort idempotently re-runs schema.sql on every start (with ADD COLUMN/CREATE
+# No manual DB migration needed — MARVIA idempotently re-runs schema.sql on every start (with ADD COLUMN/CREATE
 # INDEX IF NOT EXISTS), so "restart equals migrate". Data (pgdata volume, ./data, ./skills) is not affected.
 set -euo pipefail
 cd "$(cd "$(dirname "$0")" && pwd)"
@@ -73,12 +73,12 @@ update_docker(){
     || die "docker buildx not detected; the image build needs it (see the Docker section of the README)"
   [ -f .env ] || die ".env not found; run ./install.sh first to complete the initial deployment"
 
-  # Touch only lefort: postgres is pinned to 16-alpine and does not need upgrading along
+  # Touch only marvia: postgres is pinned to 16-alpine and does not need upgrading along
   # (pulling it wastes bandwidth, and a major version bump risks compatibility). lefort
   # declares depends_on postgres, so an up with the service name starts pg if needed and leaves a running one untouched.
-  info "Building the image from this checkout (lefort only)…"
+  info "Building the image from this checkout (marvia only)…"
   docker compose build marvia
-  info "Recreating lefort (schema migrates automatically on restart)…"
+  info "Recreating marvia (schema migrates automatically on restart)…"
   docker compose up -d marvia
   ok "Update complete → http://localhost:8787"
   info "View logs: docker compose logs -f marvia"

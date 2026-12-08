@@ -1,4 +1,4 @@
-# Recursive self-improvement in LEFORT
+# Recursive self-improvement in MARVIA
 
 Status: measurement and shadow memory only. There is no harness search, no
 automatic adoption, and no self-modifying code in this repository.
@@ -119,5 +119,5 @@ Specific ideas referenced above:
 - A Safety in Self-Evolving Agents survey, arXiv:2610.00093 (why properties
   must survive accumulation and cross-context reuse, not just entry screening).
 
-Only ideas are borrowed. LEFORT code is independent Go and Python; no source
+Only ideas are borrowed. MARVIA code is independent Go and Python; no source
 from harness2 or the referenced projects is copied.

@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-const assessmentUserAgent = "LEFORT-Assessment/1.0"
+const assessmentUserAgent = "MARVIA-Assessment/1.0"
 
 var (
 	assessmentReference = regexp.MustCompile(`^[A-Za-z0-9._-]{0,64}$`)

@@ -475,7 +475,7 @@ func notifyTestMessage(baseURL string) notify.Message {
 			Name:      "Test message · channel configuration OK",
 			VulnClass: "Connectivity test",
 			Severity:  "low",
-			Summary:   "This is a test message for an LEFORT notification channel; receiving it means the channel is configured correctly.",
+			Summary:   "This is a test message for an MARVIA notification channel; receiving it means the channel is configured correctly.",
 			Assets:    []string{"lefort.example.com"},
 			DetailURL: baseURL,
 		}},

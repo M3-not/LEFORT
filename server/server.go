@@ -315,7 +315,7 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 		// Vulnerability IM push delivery engine. Sits beside the Scheduler but independent: push latency demands (3s)
 		// differ from the triggers' business cadence, and neither's failures drag the other down — a stuck push must not affect agent triggers.
 		go newNotifier(s).Run(s.ctx)
-		// Inbound chat bridges: an operator drives LEFORT from a chat app. Off until a bridge is enabled,
+		// Inbound chat bridges: an operator drives MARVIA from a chat app. Off until a bridge is enabled,
 		// and only allowlisted chats are served; long polling only, so no inbound port is opened.
 		s.chatBridges = newChatBridgeRunner(m.pg)
 		s.chatBridges.handlers = s.chatBridgeHandlers
@@ -4793,6 +4793,7 @@ func (s *Server) getReport(w http.ResponseWriter, r *http.Request) {
 		Title: t.Description, Goal: t.Goal, GeneratedAt: time.Now(),
 		AssetCounts: counts, Findings: findings, Coverage: ledger,
 		Quality: quality, Enrichment: enrichment,
+		Preset: r.URL.Query().Get("preset"),
 	}
 	if cb := s.m.ChainBuilder(); cb != nil {
 		_ = cb.IngestEvidence(r.Context(), s.evidenceStore(), 1000)
@@ -4828,6 +4829,23 @@ func (s *Server) getReport(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		writePDF(w, intelPDFFilename("report", time.Now()), body)
+		return
+	}
+	if strings.EqualFold(r.URL.Query().Get("format"), "csv") {
+		var fs []*db.DBFinding
+		if s.m.pg != nil {
+			var err error
+			fs, err = s.m.pg.ListFindingsForExport(db.FindingFilter{TaskID: t.ID}, nil)
+			if err != nil {
+				writeErr(w, 500, "csv report failed: "+err.Error())
+				return
+			}
+		}
+		body := report.FindingsCSV(fs)
+		w.Header().Set("Content-Type", "text/csv; charset=utf-8")
+		w.Header().Set("Content-Disposition", `attachment; filename="report-`+time.Now().Format("20060102-150405")+`.csv"`)
+		w.WriteHeader(200)
+		_, _ = w.Write(body)
 		return
 	}
 	md := report.Markdown(in)

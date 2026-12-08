@@ -75,3 +75,8 @@ data/
 
 # local build caches
 .cache/
+
+# local test/build logs and temp dirs
+*.log
+.tmpgo/
+.tmpcache/

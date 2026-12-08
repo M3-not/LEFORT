@@ -388,7 +388,7 @@ func (d *pdfDoc) bytes() []byte {
 	for n := 1; n < total; n++ {
 		fmt.Fprintf(&out, "%010d 00000 n \n", offsets[n])
 	}
-	fmt.Fprintf(&out, "trailer\n<< /Size %d /Root %d 0 R /Info << /Title (%s) /Producer (LEFORT) >> >>\nstartxref\n%d\n%%%%EOF\n",
+	fmt.Fprintf(&out, "trailer\n<< /Size %d /Root %d 0 R /Info << /Title (%s) /Producer (MARVIA) >> >>\nstartxref\n%d\n%%%%EOF\n",
 		total, catalogObj, escapePDF(d.title), xref)
 	return out.Bytes()
 }

@@ -28,7 +28,7 @@ import (
 // chat and message the buttons were sent to, before they expire, and only
 // for a sender the Router let through (an allowed chat, and in a group an
 // allowed user). The nonce is spent in the same statement that checks it, so
-// two presses, or a press and the request being decided in LEFORT, cannot
+// two presses, or a press and the request being decided in MARVIA, cannot
 // both act. Buttons whose request was decided elsewhere, or that expired, are
 // removed from the message by the same loop that pushes.
 
@@ -123,12 +123,12 @@ func (s *Server) closeChatBridgeApprovals(ctx context.Context, kind string, tr c
 		return
 	}
 	for _, a := range rows {
-		reason, outcome := "expired", "The buttons expired. Decide in LEFORT."
+		reason, outcome := "expired", "The buttons expired. Decide in MARVIA."
 		switch {
 		case a.MessageID == "":
 			reason, outcome = "send-failed", ""
 		case a.PendingStatus != "pending":
-			reason, outcome = "decided", "Decided in LEFORT: "+approvalStatusWord(a.PendingStatus)+"."
+			reason, outcome = "decided", "Decided in MARVIA: "+approvalStatusWord(a.PendingStatus)+"."
 		}
 		closed, err := s.m.PG().CloseChatBridgeApproval(ctx, a.ID, reason)
 		if err != nil || !closed || outcome == "" {
@@ -157,7 +157,7 @@ func (s *Server) bridgeApprovalPress(ctx context.Context, req chatbridge.Request
 	}
 	if a == nil {
 		// Unknown, used, expired, or pressed in another chat or message.
-		return chatbridge.CallbackReply{Toast: "This button no longer works. Decide in LEFORT."}
+		return chatbridge.CallbackReply{Toast: "This button no longer works. Decide in MARVIA."}
 	}
 	verb := map[bool]string{true: "Allowed", false: "Blocked"}[allow]
 	var outcome string
@@ -167,12 +167,12 @@ func (s *Server) bridgeApprovalPress(ctx context.Context, req chatbridge.Request
 		outcome = verb + " by " + bridgeUserLabel(req) + "."
 		log.Printf("%s user %s in chat %s %s approval request %d", tag, req.UserID, req.ChatID, strings.ToLower(verb), a.PendingID)
 	case errors.Is(err, intercept.ErrAlreadyDecided):
-		outcome = "Already decided in LEFORT."
+		outcome = "Already decided in MARVIA."
 	case errors.Is(err, db.ErrTargetPinEmpty):
-		outcome = "Could not allow: the request lists no resolved address. Decide in LEFORT."
+		outcome = "Could not allow: the request lists no resolved address. Decide in MARVIA."
 	default:
 		log.Printf("%s decide approval request %d from chat %s: %v", tag, a.PendingID, req.ChatID, err)
-		outcome = "Could not record the decision. Decide in LEFORT."
+		outcome = "Could not record the decision. Decide in MARVIA."
 	}
 	return chatbridge.CallbackReply{Toast: outcome, Edit: a.MessageText + "\n\n" + outcome}
 }

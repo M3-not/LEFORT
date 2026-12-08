@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Backup the LEFORT database (and optionally the data directory) with rotation.
+# Backup the MARVIA database (and optionally the data directory) with rotation.
 #
 # Usage:
 #   scripts/backup.sh [--with-data] [--keep N] [--output-dir DIR]
@@ -12,7 +12,7 @@
 #
 # The database dump runs inside the postgres compose service, so no psql client
 # is needed on the host. Restore:
-#   gunzip -c backups/lefort-db-<ts>.sql.gz | docker compose exec -T postgres \
+#   gunzip -c backups/marvia-db-<ts>.sql.gz | docker compose exec -T postgres \
 #     psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -47,7 +47,7 @@ PGDATABASE_NAME="${POSTGRES_DB:-lefort}"
 
 mkdir -p "$OUTPUT_DIR"
 TS=$(date -u +%Y%m%dT%H%M%SZ)
-DB_OUT="$OUTPUT_DIR/lefort-db-$TS.sql.gz"
+DB_OUT="$OUTPUT_DIR/marvia-db-$TS.sql.gz"
 if [ -e "$DB_OUT" ]; then
   echo "refusing to overwrite $DB_OUT" >&2
   exit 1
@@ -62,15 +62,15 @@ gzip -t "$DB_OUT"
 echo "wrote $DB_OUT ($(du -h "$DB_OUT" | cut -f1))"
 
 if [ "$WITH_DATA" -eq 1 ]; then
-  DATA_OUT="$OUTPUT_DIR/lefort-data-$TS.tar.gz"
+  DATA_OUT="$OUTPUT_DIR/marvia-data-$TS.tar.gz"
   # data/ contains files written by the container (root); unreadable ones make
   # tar exit 2. Fail loudly rather than ship a partial archive.
   # Note: with docker-compose.desktop.yml, data lives in a named Docker volume
   # rather than host ./data; back it up via:
-  #   docker compose -f docker-compose.yml -f docker-compose.desktop.yml cp lefort:/app/data ./data
+  #   docker compose -f docker-compose.yml -f docker-compose.desktop.yml cp marvia:/app/data ./data
   # or archive the Compose project's data volume (check names with
   # `docker compose -f docker-compose.yml -f docker-compose.desktop.yml config --volumes`):
-  #   docker run --rm -v <project>_data:/from:ro -v "$PWD/backups":/to alpine tar -czf /to/lefort-data.tar.gz -C /from .
+  #   docker run --rm -v <project>_data:/from:ro -v "$PWD/backups":/to alpine tar -czf /to/marvia-data.tar.gz -C /from .
   if ! tar -czf "$DATA_OUT" data 2>"$OUTPUT_DIR/.tar.err"; then
     rm -f "$DATA_OUT"
     echo "data archive failed (run as root so container-written files are readable):" >&2
@@ -88,6 +88,6 @@ prune() {
     rm -f "$old"
   done
 }
-prune 'lefort-db-*.sql.gz'
-[ "$WITH_DATA" -eq 1 ] && prune 'lefort-data-*.tar.gz'
+prune 'marvia-db-*.sql.gz'
+[ "$WITH_DATA" -eq 1 ] && prune 'marvia-data-*.tar.gz'
 echo "backup complete ($KEEP newest kept)"

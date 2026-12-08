@@ -25,7 +25,7 @@ stopping=0
 # Forward stop signals to marvia itself.
 #
 # Under Docker this is required: docker stop sends SIGTERM only to PID 1 (this script),
-# never to the child. Without forwarding, lefort never sees the signal and cannot shut down gracefully; after 10 seconds it gets
+# never to the child. Without forwarding, MARVIA never sees the signal and cannot shut down gracefully; after 10 seconds it gets
 # hard-killed by SIGKILL and any running task is cut off mid-flight.
 forward() {
 	stopping=1

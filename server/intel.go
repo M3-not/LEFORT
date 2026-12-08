@@ -292,7 +292,7 @@ func (s *Server) importOpenAPI(w http.ResponseWriter, r *http.Request) {
 //	{ "content": "<jsonl>", "path": "/path/out.jsonl", "task_id": 4, "enrich": true }
 //
 // Each hit becomes a findings row, then is enriched like any other finding.
-// LEFORT does not run Nuclei here: the operator runs the scanner under their own
+// MARVIA does not run Nuclei here: the operator runs the scanner under their own
 // authorization and imports the output.
 func (s *Server) importNuclei(w http.ResponseWriter, r *http.Request) {
 	if s.m == nil || s.m.pg == nil {

@@ -43,6 +43,11 @@ type Input struct {
 	// AttackPaths is the Markdown block produced by chain/ (the attack-path
 	// graph). Empty means the chain layer was off or found no path.
 	AttackPaths string
+
+	// Preset selects the PDF depth: "" / "technical" renders the full report;
+	// "executive" renders a summary-only report (cover, executive summary, top
+	// findings and remediation). It is ignored by the Markdown renderer.
+	Preset string
 }
 
 // reportMaxGaps caps the coverage gap list of the report; the rest is counted.

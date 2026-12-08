@@ -171,9 +171,9 @@ install_local(){
     2)
       ensure_docker
       local pw; pw="$(ask 'Postgres password (press Enter for random)' "$(rand)")"
-      docker run -d --name lefort-pg -p 127.0.0.1:5432:5432 \
+      docker run -d --name marvia-pg -p 127.0.0.1:5432:5432 \
         -e POSTGRES_USER=lefort -e POSTGRES_PASSWORD="$pw" -e POSTGRES_DB=lefort \
-        -v lefort-pg:/var/lib/postgresql/data postgres:16-alpine
+        -v marvia-pg:/var/lib/postgresql/data postgres:16-alpine
       DB_HOST=127.0.0.1 DB_PORT=5432 DB_USER=lefort DB_PASS="$pw" DB_NAME=lefort DB_SSL=disable ;;
     *)
       DB_HOST="$(ask 'Database host' 127.0.0.1)"

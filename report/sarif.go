@@ -167,7 +167,7 @@ func SARIF(fs []*db.DBFinding, enrichment map[int64]db.FindingEnrichment) ([]byt
 		Version: "2.1.0",
 		Runs: []sarifRun{{
 			Tool: sarifTool{Driver: sarifDriver{
-				Name:           "LEFORT",
+				Name:           "MARVIA",
 				Version:        "1.0",
 				InformationURI: "https://github.com/M3-not/marvia",
 				Rules:          ruleList,

@@ -50,7 +50,7 @@ func TestChatBridgeApprovals(t *testing.T) {
 	if !strings.Contains(msg.text, "Approval needed · task #"+task.ID) || !strings.Contains(msg.text, "Tool: bash · worker-1") || !strings.Contains(msg.text, "Risk: ") {
 		t.Fatalf("push text = %q", msg.text)
 	}
-	// Excerpts are off: the request and the reason stay in LEFORT.
+	// Excerpts are off: the request and the reason stay in MARVIA.
 	if strings.Contains(msg.text, "shadow") || strings.Contains(msg.text, "rule says") || strings.Contains(msg.text, "Demo-Secret") {
 		t.Fatalf("push text leaked the request: %q", msg.text)
 	}
@@ -120,7 +120,7 @@ func TestChatBridgeApprovals(t *testing.T) {
 		t.Fatal(err)
 	}
 	s.chatBridgeApprovalTick(ctx, fakeBridgeKind)
-	if edit := fake.edits[msg2.messageID]; !strings.Contains(edit, "Decided in LEFORT: blocked") {
+	if edit := fake.edits[msg2.messageID]; !strings.Contains(edit, "Decided in MARVIA: blocked") {
 		t.Fatalf("edit after a web decision = %q", edit)
 	}
 	press(msg2.rows[0][0].Data, "100", msg2.messageID)

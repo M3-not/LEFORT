@@ -160,7 +160,7 @@ func (m *PoCMapper) getJSON(ctx context.Context, rawURL string, out any) bool {
 		return false
 	}
 	req.Header.Set("Accept", "application/vnd.github+json, application/json")
-	req.Header.Set("User-Agent", "LEFORT-intel/1.0")
+	req.Header.Set("User-Agent", "MARVIA-intel/1.0")
 	resp, err := m.Client.Do(req)
 	if err != nil {
 		return false

@@ -141,6 +141,32 @@ func TestPDFFindingsStructure(t *testing.T) {
 	}
 }
 
+// TestPDFExecutivePreset checks that the executive preset renders a summary-only
+// report (cover, executive summary, top findings, remediation) and omits the
+// deep technical sections the full report carries.
+func TestPDFExecutivePreset(t *testing.T) {
+	fs := sampleFindings()
+	out, err := PDFFindings(fs, PDFOptions{
+		Title: "Acme exec brief", GeneratedAt: time.Date(2026, 3, 2, 9, 0, 0, 0, time.UTC),
+		Preset: "executive",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkPDFStructure(t, out)
+	s := string(out)
+	for _, want := range []string{"Executive Summary", "Findings Overview", "Remediation Roadmap"} {
+		if !strings.Contains(s, want) {
+			t.Errorf("executive report is missing %q", want)
+		}
+	}
+	for _, omit := range []string{"Methodology", "Finding Details", "Compliance Checklist", "Appendix"} {
+		if strings.Contains(s, omit) {
+			t.Errorf("executive report should omit %q", omit)
+		}
+	}
+}
+
 func TestPDFSortsByCVSSDescending(t *testing.T) {
 	fs := sampleFindings()
 	// Explicit scores make the expected order unambiguous: the sort must use

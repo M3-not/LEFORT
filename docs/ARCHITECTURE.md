@@ -1,13 +1,13 @@
 # MARVIA architecture (code-level companion)
 
-The README's [Architecture](https://github.com/M3-not/LEFORT#architecture) section has the
+The README's [Architecture](https://github.com/M3-not/MARVIA#architecture) section has the
 component diagram and the 10,000-foot view. This document records the code-level map,
 the execution flow and the trust boundaries that are easy to miss when reading the
 packages in isolation.
 
 ## 1. The two graphs
 
-LEFORT keeps two linked graphs, both in PostgreSQL (`db/schema.sql`):
+MARVIA keeps two linked graphs, both in PostgreSQL (`db/schema.sql`):
 
 | Graph | Answers | Main tables | Code |
 | --- | --- | --- | --- |

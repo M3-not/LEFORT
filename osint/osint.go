@@ -176,7 +176,7 @@ func (c *Client) doJSON(ctx context.Context, method, rawURL string, headers map[
 		for k, v := range headers {
 			req.Header.Set(k, v)
 		}
-		req.Header.Set("User-Agent", "LEFORT-osint/1.0")
+		req.Header.Set("User-Agent", "MARVIA-osint/1.0")
 		resp, err := c.http.Do(req)
 		if err != nil {
 			return err

@@ -23,6 +23,10 @@ type PDFOptions struct {
 	// Enrichment is keyed by finding id. A missing entry is not an error: the
 	// report scores the finding with the heuristic scorer and says so.
 	Enrichment map[int64]db.FindingEnrichment
+	// Preset selects the report depth: "" / "technical" renders the full report;
+	// "executive" renders a summary-only report (cover, executive summary, top
+	// findings and remediation roadmap).
+	Preset string
 }
 
 // pdfFinding is the normalized shape every report section renders.
@@ -57,6 +61,7 @@ func PDF(in Input) ([]byte, error) {
 	opts := PDFOptions{
 		Title: in.Title, Goal: in.Goal, GeneratedAt: in.GeneratedAt,
 		AssetCounts: in.AssetCounts, Coverage: in.Coverage, Enrichment: in.Enrichment,
+		Preset: in.Preset,
 	}
 	fs := make([]*db.DBFinding, 0, len(in.Findings))
 	for _, n := range in.Findings {
@@ -84,8 +89,18 @@ func PDFFindings(fs []*db.DBFinding, opts PDFOptions) ([]byte, error) {
 	}
 	sortPDFFindings(items)
 
-	doc := newPDFDoc(nz(opts.Title, "Penetration Test Report"), "LEFORT — Penetration Test Report")
+	doc := newPDFDoc(nz(opts.Title, "Penetration Test Report"), "MARVIA — Penetration Test Report")
 	renderCover(doc, opts)
+	if strings.EqualFold(strings.TrimSpace(opts.Preset), "executive") {
+		renderExecutiveSummary(doc, items, opts)
+		top := items
+		if len(top) > 10 {
+			top = top[:10]
+		}
+		renderFindingsTable(doc, top)
+		renderRemediationRoadmap(doc, items)
+		return doc.bytes(), nil
+	}
 	renderExecutiveSummary(doc, items, opts)
 	renderScope(doc, opts)
 	renderMethodology(doc)
@@ -193,7 +208,7 @@ func severityCounts(items []pdfFinding) map[string]int {
 
 func renderCover(doc *pdfDoc, opts PDFOptions) {
 	doc.y = 150
-	doc.textAt(pdfMargin, doc.y, 10, false, "F1", 0.45, "LEFORT — AUTHORIZED SECURITY ASSESSMENT")
+	doc.textAt(pdfMargin, doc.y, 10, false, "F1", 0.45, "MARVIA — AUTHORIZED SECURITY ASSESSMENT")
 	doc.y += 26
 	doc.textAt(pdfMargin, doc.y, 26, true, "F2", 0.05, "Penetration Test Report")
 	doc.y += 34
@@ -205,7 +220,7 @@ func renderCover(doc *pdfDoc, opts PDFOptions) {
 	doc.keyValue("Generated", opts.GeneratedAt.Format("2006-01-02 15:04:05 MST"))
 	doc.keyValue("Classification", "Confidential. Prepared for authorized testing only; findings describe systems the engagement was permitted to assess.")
 	doc.y += 40
-	doc.paragraph("This document is generated from findings LEFORT recorded during the engagement. Every finding lists the evidence that supports it and the confidence in that evidence; an unverified finding is labelled as such rather than presented as confirmed.")
+	doc.paragraph("This document is generated from findings MARVIA recorded during the engagement. Every finding lists the evidence that supports it and the confidence in that evidence; an unverified finding is labelled as such rather than presented as confirmed.")
 	doc.addPage()
 }
 
@@ -267,7 +282,7 @@ func renderScope(doc *pdfDoc, opts PDFOptions) {
 
 func renderMethodology(doc *pdfDoc) {
 	doc.heading("3. Methodology", 1)
-	doc.paragraph("LEFORT runs a dual-graph exploration: a task graph records what is being tested and why, and a coverage graph records which assets and surfaces have been examined. Findings are recorded only when an agent can attach evidence, and each finding carries a proof-of-exploitation level and a verification state.")
+	doc.paragraph("MARVIA runs a dual-graph exploration: a task graph records what is being tested and why, and a coverage graph records which assets and surfaces have been examined. Findings are recorded only when an agent can attach evidence, and each finding carries a proof-of-exploitation level and a verification state.")
 	for _, b := range []string{
 		"Reconnaissance and asset discovery record hosts, ports and web surfaces into the asset graph.",
 		"Each hypothesis becomes a task; results and dead ends are kept so the same check is not repeated blindly.",
@@ -299,7 +314,7 @@ func renderFindingsTable(doc *pdfDoc, items []pdfFinding) {
 		[]string{"#", "Severity", "CVSS", "Finding", "CVE", "ATT&CK"},
 		[]float64{22, 62, 52, 200, 78, 89},
 		rows)
-	doc.paragraph("CVSS values come from NVD when the finding maps to a CVE, and from LEFORT's local heuristic scorer otherwise. The per-finding detail below states which source was used.")
+	doc.paragraph("CVSS values come from NVD when the finding maps to a CVE, and from MARVIA's local heuristic scorer otherwise. The per-finding detail below states which source was used.")
 }
 
 // attackCell renders "T1190 Initial Access" compactly for the table.

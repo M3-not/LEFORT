@@ -1,7 +1,7 @@
 # Red-team expansion
 
 This document describes the twelve capabilities added on the
-`feature/redteam-expansion` branch, how they integrate with the existing LEFORT
+`feature/redteam-expansion` branch, how they integrate with the existing MARVIA
 infrastructure, and the configuration keys that control them. Everything here
 is for **authorized testing only** and stays inside the existing scope gate.
 

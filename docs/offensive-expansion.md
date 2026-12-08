@@ -53,8 +53,8 @@ governor; nothing bypasses the proxy or pacing.
 ## Group 5 — Cloud-native and infrastructure
 
 - `cloud/meta/` — IMDSv1/v2, GCP, Azure, DigitalOcean and Oracle probing through
-  an SSRF vector. Credentials are stored in the encrypted evidence store and
-  redacted in findings. AWS credentials are validated with
+  an SSRF vector. Credentials are sealed with the instance secret key (AES-256-GCM,
+  `db/secrets.go`) and redacted in findings. AWS credentials are validated with
   `sts:GetCallerIdentity` only and never used further.
 - `cloud/k8s/` — discovery of API/kubelet/etcd/dashboard surfaces and checks for
   unauthenticated access, anonymous binding, privileged RBAC, SA-token automount,

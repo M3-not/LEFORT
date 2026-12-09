@@ -85,20 +85,23 @@ func (s *Server) demoSeed(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Initial run: SQLi (critical), XSS (high), headers (medium), errors (low).
-	sqli, _ := pg.AddFinding(initial.ID, 0, "sql-injection", "SQL injection in login form", db.SeverityCritical,
-		"The login endpoint concatenates the username into the SQL query.", "POST /login username=admin' OR '1'='1 returns a session.", "worker", nil)
-	xss, _ := pg.AddFinding(initial.ID, 0, "xss", "Reflected XSS in search", db.SeverityHigh,
-		"The q parameter is reflected without encoding.", "GET /search?q=<script>alert(1)</script>", "worker", nil)
-	_, _ = pg.AddFinding(initial.ID, 0, "security-headers", "Missing security headers", db.SeverityMedium,
-		"Content-Security-Policy and X-Frame-Options are absent.", "Response headers inspected.", "worker", nil)
-	_, _ = pg.AddFinding(initial.ID, 0, "info-disclosure", "Verbose error pages", db.SeverityLow,
-		"Stack traces are returned on malformed input.", "GET /api/items/abc returns a stack trace.", "worker", nil)
+	// Each finding is written both as an exploration finding node (so the task
+	// Findings tab and the task Report show it) and as a standalone findings row
+	// (so the global Findings page, Run Diff and exports show it).
+	sqli := s.seedDemoFinding(pg, initial, "sql-injection", "SQL injection in login form", db.SeverityCritical,
+		"The login endpoint concatenates the username into the SQL query.", "POST /login username=admin' OR '1'='1 returns a session.")
+	xss := s.seedDemoFinding(pg, initial, "xss", "Reflected XSS in search", db.SeverityHigh,
+		"The q parameter is reflected without encoding.", "GET /search?q=<script>alert(1)</script>")
+	_ = s.seedDemoFinding(pg, initial, "security-headers", "Missing security headers", db.SeverityMedium,
+		"Content-Security-Policy and X-Frame-Options are absent.", "Response headers inspected.")
+	_ = s.seedDemoFinding(pg, initial, "info-disclosure", "Verbose error pages", db.SeverityLow,
+		"Stack traces are returned on malformed input.", "GET /api/items/abc returns a stack trace.")
 
 	// Retest run: XSS persists, SQLi is fixed (absent), plus one new finding.
-	xss2, _ := pg.AddFinding(retest.ID, 0, "xss", "Reflected XSS in search", db.SeverityHigh,
-		"The q parameter is still reflected without encoding after remediation.", "GET /search?q=<script>alert(1)</script> still executes.", "worker", nil)
-	_, _ = pg.AddFinding(retest.ID, 0, "open-redirect", "Open redirect on /out", db.SeverityMedium,
-		"The next parameter allows an arbitrary redirect target.", "GET /out?next=https://evil.example redirects off-site.", "worker", nil)
+	xss2 := s.seedDemoFinding(pg, retest, "xss", "Reflected XSS in search", db.SeverityHigh,
+		"The q parameter is still reflected without encoding after remediation.", "GET /search?q=<script>alert(1)</script> still executes.")
+	_ = s.seedDemoFinding(pg, retest, "open-redirect", "Open redirect on /out", db.SeverityMedium,
+		"The next parameter allows an arbitrary redirect target.", "GET /out?next=https://evil.example redirects off-site.")
 
 	ctx := r.Context()
 	if sqli > 0 {
@@ -221,11 +224,35 @@ func (s *Server) seedDemoGraph(pg *db.DB, task *db.Task) error {
 		"The login form is vulnerable to SQL injection.",
 		"The search parameter reflects unencoded input.",
 	} {
-		if _, err := store.AddNode("fact", map[string]any{"summary": fact}, 5, "done", "worker", nil); err != nil {
+		if _, err := store.AddNode("fact", map[string]any{"summary": fact}, 5, "confirmed", "worker", nil); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// seedDemoFinding writes one demo finding as both an exploration finding node
+// (task Findings tab + task Report) and a standalone findings row (global
+// Findings page, Run Diff, exports). It returns the findings-row id.
+func (s *Server) seedDemoFinding(pg *db.DB, task *db.Task, vulnclass, name, severity, summary, evidence string) int64 {
+	var nodeID int64
+	if store := pg.Exploration(task.ExplorationID); store != nil {
+		payload := map[string]any{
+			"vulnclass": vulnclass, "name": name, "severity": severity, "summary": summary,
+			"evidence": map[string]any{"by": "worker", "poc": evidence},
+		}
+		if id, err := store.AddNode("finding", payload, 8, "confirmed", "worker", nil); err == nil {
+			nodeID = id
+		} else {
+			log.Printf("[demo] finding node %q: %v", name, err)
+		}
+	}
+	id, err := pg.AddFinding(task.ID, nodeID, vulnclass, name, severity, summary, evidence, "worker", nil)
+	if err != nil {
+		log.Printf("[demo] finding %q: %v", name, err)
+		return 0
+	}
+	return id
 }
 
 // seedDemoActivity writes a few timeline rows, including a token-usage result
@@ -236,7 +263,7 @@ func (s *Server) seedDemoActivity(pg *db.DB, task *db.Task) {
 		return
 	}
 	_, _ = store.AppendActivity(db.Activity{Worker: "planner", Kind: "text", Summary: "Planner round: emitted 2 intents"})
-	_, _ = store.AppendActivity(db.Activity{Worker: "worker", Kind: "tool", Tool: "http_request", Summary: "GET /login"})
+	_, _ = store.AppendActivity(db.Activity{Worker: "worker", Kind: "tool_use", Tool: "http_request", Summary: "GET /login"})
 	in, out := 1200, 350
 	_, _ = store.AppendActivity(db.Activity{Worker: "worker", Kind: "result", Summary: "Intent completed: login injection confirmed", InputTokens: &in, OutputTokens: &out})
 }
